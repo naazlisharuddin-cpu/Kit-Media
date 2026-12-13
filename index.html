@@ -4,1383 +4,1656 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CELL DIVISION: HANDS-ON CHALLENGE</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Space Grotesk -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <!-- MediaPipe Hands & Camera Utils -->
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            pastelBlue: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              300: '#93c5fd',
+              500: '#3b82f6',
+              700: '#1d4ed8',
+            },
+            pastelPurple: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              200: '#ddd6fe',
+              300: '#c4b5fd',
+              500: '#8b5cf6',
+              700: '#6d28d9',
+            },
+            pastelPink: {
+              50: '#fdf2f8',
+              100: '#fce7f3',
+              200: '#fbcfe8',
+              300: '#f9a8d4',
+              500: '#ec4899',
+              700: '#be185d',
+            }
+          }
+        }
+      }
+    }
+  </script>
 
   <style>
     :root {
-      --pastel-blue: #38BDF8;
-      --pastel-blue-bg: #E0F2FE;
-      --pastel-purple: #A855F7;
-      --pastel-purple-bg: #F3E8FF;
-      --pastel-pink: #EC4899;
-      --pastel-pink-bg: #FCE7F3;
+      --bg-grad: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 52%, #fce7f3 100%);
+      --glass-bg: rgba(255, 255, 255, 0.74);
+      --glass-border: rgba(255, 255, 255, 0.88);
     }
 
-    body {
-      font-family: 'Inter', sans-serif;
-      background: radial-gradient(circle at 15% 20%, #E0F2FE 0%, #F3E8FF 48%, #FCE7F3 100%);
-      min-height: 100vh;
-      overflow-x: hidden;
+    * {
+      box-sizing: border-box;
       user-select: none;
       -webkit-user-select: none;
     }
 
-    h1, h2, .font-display {
-      font-family: 'Space Grotesk', sans-serif;
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-grad);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #1e1b4b;
+      overflow-x: hidden;
     }
 
-    /* Futuristic Holographic Grid Overlay */
-    .holo-grid {
-      background-size: 36px 36px;
-      background-image: 
-        linear-gradient(to right, rgba(168, 85, 247, 0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
-    }
-
-    /* Floating AR Cell Animations */
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-10px) rotate(3deg); }
-    }
-    .animate-float {
-      animation: floatSlow 5s ease-in-out infinite;
-    }
-
-    @keyframes pulseRing {
-      0% { transform: translate(-50%, -50%) scale(0.7); opacity: 0.9; }
-      100% { transform: translate(-50%, -50%) scale(2.1); opacity: 0; }
-    }
-    .cursor-pulse {
-      animation: pulseRing 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* Dashed glowing drop zones */
-    .drop-zone {
-      transition: all 0.25s ease;
-    }
-    .drop-zone.highlight-hover {
-      stroke: #A855F7 !important;
-      stroke-width: 3.5px !important;
-      fill: rgba(168, 85, 247, 0.22) !important;
-      filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.6));
-    }
-    .drop-zone.filled-zone {
-      stroke: #10B981 !important;
-      stroke-dasharray: none !important;
-      fill: rgba(16, 185, 129, 0.08) !important;
-    }
-
-    /* Draggable Biological Items */
-    .bio-piece {
-      cursor: grab;
-      transition: transform 0.12s ease, filter 0.15s ease;
-      touch-action: none;
-    }
-    .bio-piece.grabbed {
-      cursor: grabbing;
-      filter: drop-shadow(0 12px 18px rgba(168, 85, 247, 0.45));
-      z-index: 50;
-    }
-    .bio-piece.placed {
-      cursor: default;
-    }
-
-    /* Virtual Hand Cursor */
-    #virtual-cursor {
-      pointer-events: none;
+    /* Futuristic lab ambient grid & floating orbs */
+    .lab-backdrop {
       position: fixed;
-      top: 0;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(191, 219, 254, 0.65) 0%, transparent 45%),
+        radial-gradient(circle at 82% 18%, rgba(221, 214, 254, 0.7) 0%, transparent 48%),
+        radial-gradient(circle at 55% 88%, rgba(251, 207, 232, 0.68) 0%, transparent 50%),
+        linear-gradient(to right, rgba(139, 92, 246, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(59, 130, 246, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid var(--glass-border);
+      box-shadow: 0 12px 34px -10px rgba(99, 102, 241, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .lab-btn {
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+      box-shadow: 0 6px 0 rgba(109, 40, 217, 0.18), 0 10px 20px -6px rgba(139, 92, 246, 0.28);
+    }
+
+    .lab-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 rgba(109, 40, 217, 0.22), 0 14px 24px -6px rgba(139, 92, 246, 0.36);
+    }
+
+    .lab-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(109, 40, 217, 0.2), 0 4px 10px -4px rgba(139, 92, 246, 0.25);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(139, 92, 246, 0); }
+    }
+
+    .slot-highlight {
+      animation: pulseGlow 1.5s infinite;
+      border-color: #7c3aed !important;
+      background: rgba(237, 233, 254, 0.85) !important;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .animate-float-slow {
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+
+    /* Virtual Hand Cursor Overlay */
+    #handCursor {
+      position: fixed;
       left: 0;
+      top: 0;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      margin-top: -22px;
+      pointer-events: none;
       z-index: 9999;
-      transform: translate(-50%, -50%);
-      transition: width 0.12s ease, height 0.12s ease;
+      display: none;
+      transition: transform 0.04s linear;
     }
 
-    /* Glassmorphism Lab Cards */
-    .lab-card {
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1.5px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 12px 35px -10px rgba(109, 40, 217, 0.14);
+    .cursor-ring {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      border: 3px solid #6d28d9;
+      background: rgba(237, 233, 254, 0.45);
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
     }
 
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.35); border-radius: 999px; }
+    #handCursor.pinching .cursor-ring {
+      transform: scale(0.76);
+      background: rgba(236, 72, 153, 0.55);
+      border-color: #db2777;
+      box-shadow: 0 0 24px rgba(236, 72, 153, 0.85);
+    }
+
+    /* Draggable biological tokens */
+    .bio-token {
+      touch-action: none;
+      transition: transform 0.14s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .bio-token.hovered {
+      transform: scale(1.06);
+      border-color: #8b5cf6;
+      box-shadow: 0 10px 22px -4px rgba(139, 92, 246, 0.42);
+    }
+
+    .bio-token.grabbed {
+      z-index: 950 !important;
+      transform: scale(1.12) rotate(-1.5deg);
+      border-color: #ec4899;
+      box-shadow: 0 18px 32px -6px rgba(236, 72, 153, 0.52);
+    }
+
+    /* MCQ cards */
+    .mcq-card {
+      transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .mcq-card.hand-hover {
+      transform: translateY(-3px) scale(1.015);
+      border-color: #8b5cf6;
+      background: rgba(237, 233, 254, 0.92);
+      box-shadow: 0 12px 24px -6px rgba(139, 92, 246, 0.35);
+    }
+
+    .mirror-video {
+      transform: scaleX(-1);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.28);
+      border-radius: 9999px;
+    }
   </style>
 </head>
-<body class="holo-grid text-slate-800 flex flex-col justify-between">
+<body class="min-h-screen flex flex-col relative">
+  <div class="lab-backdrop"></div>
 
-  <!-- Hidden Video Element for MediaPipe -->
-  <video id="input-video" class="hidden" playsinline></video>
-
-  <!-- Virtual AR Hand Cursor -->
-  <div id="virtual-cursor" class="hidden">
-    <div id="cursor-ring" class="w-12 h-12 rounded-full border-4 border-sky-400 bg-sky-400/20 flex items-center justify-center shadow-[0_0_20px_rgba(56,189,248,0.75)] transition-all duration-100">
-      <div id="cursor-dot" class="w-3 h-3 rounded-full bg-purple-600"></div>
+  <!-- Live Virtual Hand Cursor -->
+  <div id="handCursor" aria-hidden="true">
+    <div class="cursor-ring">
+      <div class="w-2.5 h-2.5 rounded-full bg-indigo-700"></div>
     </div>
-    <span id="cursor-label" class="absolute top-13 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-slate-900/80 text-white shadow">
-      READY
-    </span>
+    <div id="cursorBadge" class="mt-1 text-[10px] font-mono font-bold text-center px-1.5 py-0.5 rounded-full bg-indigo-950/85 text-white whitespace-nowrap shadow">
+      OPEN
+    </div>
   </div>
 
-  <!-- TOP HUD HEADER -->
-  <header class="w-full sticky top-0 z-40 px-3 sm:px-6 pt-3">
-    <div class="max-w-7xl mx-auto lab-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Brand & Title -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-purple-500 to-pink-500 flex items-center justify-center text-white shadow-md">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="9" stroke-dasharray="4 2"/>
-            <path d="M8 8c2 2 6 2 8 0M8 16c2-2 6-2 8 0" stroke-linecap="round"/>
-            <circle cx="12" cy="12" r="2" fill="currentColor"/>
+  <!-- Toast / Status Notification Banner (replaces alert()) -->
+  <div id="toastBanner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[1000] hidden max-w-lg w-[92%] glass-panel rounded-2xl px-4 py-3 border-2 border-pastelPurple-300 text-sm font-semibold text-indigo-950 shadow-xl flex items-center justify-between gap-3">
+    <span id="toastMessage">Lab notification</span>
+    <button onclick="hideToast()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-pastelPurple-100 hover:bg-pastelPurple-200 text-indigo-900">OK</button>
+  </div>
+
+  <!-- TOP HUD BAR -->
+  <header class="relative z-20 w-full px-3 sm:px-6 pt-3 pb-2">
+    <div class="max-w-7xl mx-auto glass-panel rounded-3xl px-4 py-3 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3">
+      <!-- Title & Badge -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-pastelBlue-200 via-pastelPurple-200 to-pastelPink-200 border border-white flex items-center justify-center shadow-inner shrink-0">
+          <!-- Cell Division SVG Icon -->
+          <svg class="w-6 h-6 text-indigo-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="12" r="5.5" class="fill-pastelBlue-100/70" />
+            <circle cx="15.5" cy="12" r="4.5" stroke-dasharray="3 2" class="fill-pastelPink-100/70" />
+            <path d="M7.5 10.5l3 3M10.5 10.5l-3 3" stroke="#7c3aed" stroke-linecap="round"/>
           </svg>
         </div>
-        <div>
-          <h1 class="text-sm sm:text-lg md:text-xl font-extrabold tracking-tight bg-gradient-to-r from-sky-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
-            CELL DIVISION: HANDS-ON CHALLENGE
-          </h1>
-          <p class="text-[11px] sm:text-xs text-slate-500 font-medium">Interactive AR Biology Laboratory • Mitosis &amp; Meiosis</p>
+        <div class="truncate">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-display text-base sm:text-xl font-bold tracking-tight text-indigo-950 truncate">
+              CELL DIVISION: HANDS-ON CHALLENGE
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-pastelPurple-100 text-pastelPurple-700 border border-pastelPurple-200">
+              BIO LAB AR
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-indigo-700/80 font-medium">
+            Pinch to Grab &amp; Select • Alternating Diagram &amp; MCQ Lab
+          </p>
         </div>
       </div>
 
-      <!-- Progress & Score HUD (Visible during active quiz) -->
-      <div id="game-hud" class="hidden flex-1 max-w-md mx-2">
-        <div class="flex justify-between items-center text-xs font-bold mb-1">
-          <span id="progress-text" class="text-purple-700">Question 1/10</span>
-          <span id="part-badge" class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[10px] uppercase tracking-wider">Part A: Cell Diagram</span>
+      <!-- Progress Indicator & Bar -->
+      <div class="flex-1 min-w-[190px] max-w-md w-full order-3 lg:order-2">
+        <div class="flex items-center justify-between text-xs font-bold text-indigo-900 mb-1">
+          <span id="hudQuestionLabel">Question 1/10</span>
+          <span id="hudModeTypeBadge" class="px-2 py-0.5 rounded-full text-[11px] bg-pastelBlue-100 text-pastelBlue-700 border border-pastelBlue-200">
+            READY
+          </span>
         </div>
-        <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden p-0.5">
-          <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-sky-400 via-purple-500 to-pink-500 transition-all duration-500" style="width: 10%;"></div>
+        <div class="w-full h-3 rounded-full bg-white/80 border border-pastelPurple-200 overflow-hidden p-0.5">
+          <div id="hudProgressBar" class="h-full rounded-full bg-gradient-to-r from-sky-400 via-violet-500 to-pink-400 transition-all duration-500" style="width: 0%"></div>
         </div>
       </div>
 
-      <!-- Right Controls: Score + Input Mode Switch -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <div id="score-box" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-50 to-purple-50 border border-purple-200">
-          <span class="text-xs font-semibold text-slate-500">SCORE</span>
-          <span id="score-display" class="text-base sm:text-lg font-extrabold text-purple-700">0</span>
-          <span class="text-xs font-semibold text-slate-400">/100</span>
+      <!-- Score & Camera/Fallback Controls -->
+      <div class="flex items-center gap-2 sm:gap-3 order-2 lg:order-3">
+        <!-- Score Counter -->
+        <div class="px-3.5 py-1.5 rounded-2xl bg-gradient-to-br from-pastelPink-100 to-pastelPurple-100 border border-pastelPink-200 text-center">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-pink-700">Score</div>
+          <div id="hudScore" class="font-mono text-sm sm:text-base font-bold text-indigo-950">0 / 100</div>
         </div>
 
-        <button id="mode-toggle-btn" onclick="toggleInputMode()" class="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm border bg-sky-50 hover:bg-sky-100 text-sky-700 border-sky-200 cursor-pointer" title="Switch between Camera Hand Tracking and Mouse/Touch Mode">
-          <span id="mode-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          <span id="mode-label">Fallback: Mouse/Touch</span>
-        </button>
+        <!-- Camera / Fallback Status & Switch -->
+        <div class="flex flex-col items-end gap-1">
+          <div id="trackingStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+            <span id="trackingDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="trackingStatusText">Fallback Mode (Pointer/Touch)</span>
+          </div>
+          <button id="toggleTrackingBtn" onclick="toggleCameraOrFallback()" class="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-white hover:bg-pastelPurple-100 text-indigo-900 border border-pastelPurple-200 transition cursor-pointer">
+            Enable Camera Hand-Tracking
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- MAIN CONTENT WORKSPACE -->
-  <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 flex flex-col justify-center relative">
+  <!-- MAIN WORKSPACE -->
+  <main class="relative z-10 flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 pb-8 pt-2 flex flex-col gap-4">
 
-    <!-- AR PICTURE-IN-PICTURE CAMERA HUD (Bottom-Right Corner when Camera Active) -->
-    <div id="camera-hud-container" class="hidden fixed bottom-4 right-4 z-30 w-44 sm:w-56 rounded-2xl overflow-hidden lab-card border-2 border-purple-300 shadow-xl">
-      <div class="bg-slate-900/85 text-white px-2.5 py-1 flex items-center justify-between text-[10px] font-bold">
-        <span class="flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          AR HAND TRACKER
-        </span>
-        <span id="gesture-state-pill" class="px-1.5 py-0.5 rounded bg-sky-500/30 text-sky-300">OPEN</span>
-      </div>
-      <div class="relative aspect-video bg-slate-950">
-        <canvas id="ar-preview-canvas" class="w-full h-full object-cover"></canvas>
-      </div>
-      <div class="px-2.5 py-1 bg-white/90 text-[10px] text-slate-600 font-medium text-center">
-        👌 Pinch thumb + index to grab/select
-      </div>
-    </div>
-
-    <!-- SCREEN 1: WELCOME & CALIBRATION START SCREEN -->
-    <section id="start-screen" class="lab-card rounded-3xl p-6 sm:p-10 max-w-4xl mx-auto text-center my-auto">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-sky-100 via-purple-100 to-pink-100 text-purple-800 text-xs font-bold mb-4 border border-purple-200">
-        <span>🧬 SECONDARY SCHOOL BIOLOGY AR LAB</span>
-      </div>
-
-      <h2 class="text-2xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 mb-3 tracking-tight">
-        Master <span class="text-sky-500">Mitosis</span> &amp; <span class="text-pink-500">Meiosis</span> with Your Hands!
-      </h2>
-      <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto mb-6 leading-relaxed">
-        Step into a futuristic AR biology lab. Use real-time hand gestures via your webcam to <strong>pinch, drag, and drop</strong> chromosomes and spindle fibres into dividing cells, then answer rapid-fire gesture quiz questions!
-      </p>
-
-      <!-- Gesture Instructions Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 text-left">
-        <div class="p-4 rounded-2xl bg-sky-50/90 border border-sky-200">
-          <div class="w-9 h-9 rounded-xl bg-sky-500 text-white font-bold flex items-center justify-center mb-2 text-lg">✋</div>
-          <h3 class="font-bold text-slate-800 text-sm mb-1">1. Move Hand Cursor</h3>
-          <p class="text-xs text-slate-600">Hold your open hand in front of the camera to aim the glowing AR cursor across the lab.</p>
-        </div>
-        <div class="p-4 rounded-2xl bg-purple-50/90 border border-purple-200">
-          <div class="w-9 h-9 rounded-xl bg-purple-500 text-white font-bold flex items-center justify-center mb-2 text-lg">👌</div>
-          <h3 class="font-bold text-slate-800 text-sm mb-1">2. Pinch to Grab &amp; Select</h3>
-          <p class="text-xs text-slate-600">Touch your <strong>thumb and index finger</strong> together to pick up chromosomes or select MCQ options.</p>
-        </div>
-        <div class="p-4 rounded-2xl bg-pink-50/90 border border-pink-200">
-          <div class="w-9 h-9 rounded-xl bg-pink-500 text-white font-bold flex items-center justify-center mb-2 text-lg">🧬</div>
-          <h3 class="font-bold text-slate-800 text-sm mb-1">3. Release to Drop</h3>
-          <p class="text-xs text-slate-600">Open your fingers over the dashed cell target zones to snap biological structures into place.</p>
-        </div>
-      </div>
-
-      <!-- Camera Status Banner -->
-      <div id="camera-status-banner" class="hidden mb-5 p-3 rounded-xl text-xs font-semibold"></div>
-
-      <!-- Action Buttons -->
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-        <button id="start-camera-btn" onclick="startWithCamera()" class="w-full sm:w-auto px-7 py-4 rounded-2xl font-extrabold text-white bg-gradient-to-r from-sky-500 via-purple-600 to-pink-500 hover:opacity-95 shadow-lg shadow-purple-500/25 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5 cursor-pointer text-sm sm:text-base">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-          </svg>
-          <span>Start with Camera Hand-Tracking</span>
-        </button>
-
-        <button onclick="startWithFallback()" class="w-full sm:w-auto px-6 py-4 rounded-2xl font-bold text-slate-700 bg-white hover:bg-slate-50 border-2 border-slate-200 transition flex items-center justify-center gap-2 cursor-pointer text-sm sm:text-base">
-          <span>🖱️ Play in Mouse / Touch Mode</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- SCREEN 2: ACTIVE GAMEPLAY SCREEN (PART A & PART B) -->
-    <section id="gameplay-screen" class="hidden w-full flex-col gap-4">
-
-      <!-- Question Prompt Banner -->
-      <div class="lab-card rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 border-l-8 border-purple-500">
-        <div>
-          <div class="flex items-center gap-2 mb-1">
-            <span id="q-number-pill" class="px-2.5 py-0.5 rounded-lg bg-purple-600 text-white text-xs font-extrabold">Q1</span>
-            <span id="q-topic-pill" class="px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold">Mitosis • Metaphase</span>
+    <!-- START / INTRO SCREEN -->
+    <section id="startScreen" class="glass-panel rounded-3xl p-5 sm:p-8 my-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pastelPurple-100 border border-pastelPurple-200 text-pastelPurple-700 text-xs font-bold">
+            <span>🧬 Secondary School Biology • Mitosis &amp; Meiosis</span>
           </div>
-          <h2 id="question-title" class="text-base sm:text-xl font-extrabold text-slate-900">
-            Arrange the chromosomes and spindle fibres to represent Metaphase in Mitosis.
+          <h2 class="font-display text-2xl sm:text-4xl font-bold text-indigo-950 leading-tight">
+            Manipulate Chromosomes &amp; Spindle Fibres With Your Hands!
           </h2>
-        </div>
-        <div id="part-a-counter" class="shrink-0 px-3.5 py-2 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-purple-800 text-center">
-          Placed: <span id="placed-count">0</span> / <span id="total-pieces-count">0</span> structures
-        </div>
-      </div>
+          <p class="text-sm sm:text-base text-indigo-900/85 leading-relaxed">
+            Welcome to the <strong>Hands-On Cell Division Lab</strong>. Face <strong>10 randomized, alternating challenges</strong> mixing interactive <strong>Cell Diagram Arrangement</strong> and <strong>Hand-Gesture Multiple-Choice Questions</strong>. Each question awards <strong>10 points</strong> (100 points total).
+          </p>
 
-      <!-- PART A: INTERACTIVE CELL DIAGRAM WORKSPACE -->
-      <div id="part-a-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        
-        <!-- Left / Top Tray: Scattered Biological Structures -->
-        <div class="lg:col-span-4 lab-card rounded-3xl p-4 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-purple-700">🧬 Biological Structures Tray</h3>
-              <span class="text-[11px] text-slate-500 font-medium">Pinch &amp; drag to cell</span>
-            </div>
-            <p class="text-xs text-slate-500 mb-3">Grab each structure below and place it into its matching dashed zone in the cell.</p>
-          </div>
-
-          <!-- Tray Items Container -->
-          <div id="pieces-tray" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2.5 min-h-[220px] p-2.5 rounded-2xl bg-gradient-to-b from-slate-50/90 to-purple-50/50 border border-dashed border-purple-200">
-            <!-- Dynamically populated draggable cards -->
-          </div>
-
-          <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-            <span>💡 Tip: Match shape &amp; orientation</span>
-            <button onclick="resetCurrentDiagram()" class="text-purple-600 hover:text-purple-800 font-bold underline cursor-pointer">Reset Pieces</button>
-          </div>
-        </div>
-
-        <!-- Right / Main Canvas: Interactive SVG Cell Diagram -->
-        <div class="lg:col-span-8 lab-card rounded-3xl p-3 sm:p-5 flex flex-col items-center justify-center relative overflow-hidden">
-          <div class="w-full flex items-center justify-between text-xs font-bold text-slate-500 mb-2 px-2">
-            <span id="cell-diagram-label" class="text-sky-700">DIPLOID SOMATIC CELL (2n = 4)</span>
-            <span class="text-pink-600">Drop structures onto glowing zones</span>
-          </div>
-
-          <!-- Responsive Interactive Cell SVG -->
-          <div id="cell-stage-wrapper" class="w-full max-w-[660px] aspect-[16/11] relative flex items-center justify-center">
-            <svg id="cell-svg" viewBox="0 0 640 440" class="w-full h-full drop-shadow-sm overflow-visible">
-              <defs>
-                <radialGradient id="cytoplasmGrad" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#FFFFFF" />
-                  <stop offset="65%" stop-color="#F0F9FF" />
-                  <stop offset="100%" stop-color="#F3E8FF" />
-                </radialGradient>
-                <linearGradient id="membraneGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#38BDF8" />
-                  <stop offset="50%" stop-color="#A855F7" />
-                  <stop offset="100%" stop-color="#EC4899" />
-                </linearGradient>
-              </defs>
-
-              <!-- Outer Cell Membrane -->
-              <ellipse id="cell-membrane" cx="320" cy="220" rx="285" ry="195" fill="url(#cytoplasmGrad)" stroke="url(#membraneGrad)" stroke-width="5" />
-              <ellipse cx="320" cy="220" rx="276" ry="186" fill="none" stroke="#C084FC" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.5" />
-
-              <!-- Equator Reference Guide Line -->
-              <line id="equator-guide" x1="320" y1="35" x2="320" y2="405" stroke="#EC4899" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.35" />
-              <text id="equator-label" x="320" y="22" text-anchor="middle" fill="#DB2777" font-size="11" font-weight="700" opacity="0.7">METAPHASE PLATE (EQUATOR)</text>
-
-              <!-- Dynamic Layer for Drop Zones -->
-              <g id="drop-zones-layer"></g>
-
-              <!-- Dynamic Layer for Snapped Biological Structures -->
-              <g id="placed-structures-layer"></g>
-            </svg>
-          </div>
-        </div>
-      </div>
-
-      <!-- PART B: HAND GESTURE MULTIPLE-CHOICE QUIZ WORKSPACE -->
-      <div id="part-b-workspace" class="hidden max-w-4xl mx-auto w-full">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Option Cards A, B, C, D rendered dynamically -->
-          <button data-option="A" onclick="selectMcqOption('A')" class="mcq-card gesture-target lab-card rounded-3xl p-5 sm:p-6 text-left transition-all duration-200 border-2 border-transparent hover:border-purple-400 flex items-start gap-4 cursor-pointer group">
-            <span class="w-11 h-11 rounded-2xl bg-sky-100 text-sky-700 group-hover:bg-sky-500 group-hover:text-white font-extrabold text-lg flex items-center justify-center shrink-0 transition">A</span>
-            <span id="mcq-text-A" class="text-sm sm:text-base font-bold text-slate-800 pt-2 leading-snug">Option A text</span>
-          </button>
-
-          <button data-option="B" onclick="selectMcqOption('B')" class="mcq-card gesture-target lab-card rounded-3xl p-5 sm:p-6 text-left transition-all duration-200 border-2 border-transparent hover:border-purple-400 flex items-start gap-4 cursor-pointer group">
-            <span class="w-11 h-11 rounded-2xl bg-purple-100 text-purple-700 group-hover:bg-purple-500 group-hover:text-white font-extrabold text-lg flex items-center justify-center shrink-0 transition">B</span>
-            <span id="mcq-text-B" class="text-sm sm:text-base font-bold text-slate-800 pt-2 leading-snug">Option B text</span>
-          </button>
-
-          <button data-option="C" onclick="selectMcqOption('C')" class="mcq-card gesture-target lab-card rounded-3xl p-5 sm:p-6 text-left transition-all duration-200 border-2 border-transparent hover:border-purple-400 flex items-start gap-4 cursor-pointer group">
-            <span class="w-11 h-11 rounded-2xl bg-pink-100 text-pink-700 group-hover:bg-pink-500 group-hover:text-white font-extrabold text-lg flex items-center justify-center shrink-0 transition">C</span>
-            <span id="mcq-text-C" class="text-sm sm:text-base font-bold text-slate-800 pt-2 leading-snug">Option C text</span>
-          </button>
-
-          <button data-option="D" onclick="selectMcqOption('D')" class="mcq-card gesture-target lab-card rounded-3xl p-5 sm:p-6 text-left transition-all duration-200 border-2 border-transparent hover:border-purple-400 flex items-start gap-4 cursor-pointer group">
-            <span class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 group-hover:bg-indigo-500 group-hover:text-white font-extrabold text-lg flex items-center justify-center shrink-0 transition">D</span>
-            <span id="mcq-text-D" class="text-sm sm:text-base font-bold text-slate-800 pt-2 leading-snug">Option D text</span>
-          </button>
-        </div>
-        <p class="text-center text-xs text-slate-500 mt-4 font-medium">
-          👌 Hover your hand cursor over an answer card and <strong>pinch</strong> (or click/tap) to lock in your choice!
-        </p>
-      </div>
-
-      <!-- INSTANT FEEDBACK & EXPLANATION DRAWER -->
-      <div id="feedback-banner" class="hidden lab-card rounded-3xl p-5 sm:p-6 border-2 transition-all duration-300">
-        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div class="flex items-start gap-3.5">
-            <div id="feedback-icon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 font-bold">
-              ✅
-            </div>
-            <div>
-              <div class="flex items-center gap-2">
-                <h3 id="feedback-heading" class="text-lg font-extrabold text-emerald-700">Excellent Work! (+10 Points)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div class="p-3.5 rounded-2xl bg-pastelBlue-50/90 border border-pastelBlue-200">
+              <div class="font-bold text-sm text-indigo-950 flex items-center gap-1.5">
+                <span class="w-6 h-6 rounded-lg bg-pastelBlue-200 flex items-center justify-center text-xs">🖐️</span>
+                Pinch to Grab &amp; Select
               </div>
-              <p id="feedback-explanation" class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
-                Scientific explanation appears here.
+              <p class="text-xs text-indigo-800/80 mt-1">
+                Touch your <strong>thumb and index finger</strong> together to grab biological structures or select MCQ options. Release pinch to drop!
+              </p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-pastelPink-50/90 border border-pastelPink-200">
+              <div class="font-bold text-sm text-indigo-950 flex items-center gap-1.5">
+                <span class="w-6 h-6 rounded-lg bg-pastelPink-200 flex items-center justify-center text-xs">🖱️</span>
+                Fallback Mode Ready
+              </div>
+              <p class="text-xs text-indigo-800/80 mt-1">
+                No webcam or camera blocked? <strong>Fallback Mode (Pointer/Touch)</strong> lets you drag tokens and tap/click answers effortlessly.
               </p>
             </div>
           </div>
 
-          <button id="next-question-btn" onclick="nextQuestion()" class="gesture-target w-full md:w-auto shrink-0 px-6 py-3.5 rounded-2xl font-extrabold text-white bg-gradient-to-r from-sky-500 via-purple-600 to-pink-500 hover:opacity-95 shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
-            <span id="next-btn-text">Next Question</span>
-            <span>➔</span>
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <button id="startGameBtn" onclick="startNewSession()" class="lab-btn px-6 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-pink-500 text-white font-display font-bold text-base sm:text-lg cursor-pointer">
+              Launch 10-Question Challenge →
+            </button>
+            <button onclick="requestCameraTracking()" class="px-4 py-3.5 rounded-2xl bg-white/90 hover:bg-pastelBlue-100 text-indigo-900 font-bold text-sm border border-pastelBlue-200 transition cursor-pointer">
+              Test Camera Hand-Tracking
+            </button>
+          </div>
+        </div>
+
+        <!-- Camera Preview & Live Gesture Guide -->
+        <div class="lg:col-span-5 space-y-3">
+          <div class="rounded-3xl bg-indigo-950/95 p-3 border-2 border-white/80 shadow-xl text-white">
+            <div class="flex items-center justify-between text-xs px-1 pb-2">
+              <span class="font-mono font-bold text-pastelBlue-200">OPTICAL HAND SENSOR</span>
+              <span id="previewCamState" class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 font-semibold">
+                Fallback Ready
+              </span>
+            </div>
+            <div class="relative aspect-video rounded-2xl overflow-hidden bg-slate-900 flex items-center justify-center border border-indigo-700/60">
+              <video id="webcamVideo" class="mirror-video w-full h-full object-cover hidden" playsinline autoplay muted></video>
+              <canvas id="landmarkCanvas" class="mirror-video absolute inset-0 w-full h-full pointer-events-none hidden"></canvas>
+              <div id="cameraPlaceholder" class="text-center p-4 space-y-2">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-800/80 flex items-center justify-center text-2xl animate-float-slow">
+                  🔬
+                </div>
+                <p class="text-xs font-semibold text-indigo-200">
+                  Camera off or using Fallback Mode (Pointer/Touch).
+                </p>
+                <p class="text-[11px] text-indigo-300/80">
+                  You can start immediately in Fallback Mode or enable camera hand-tracking anytime.
+                </p>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-3 text-center text-[11px]">
+              <div class="p-2 rounded-xl bg-white/10">
+                <div class="font-bold text-pastelBlue-200">Open Hand</div>
+                <div class="text-indigo-200/80">Aim Cursor</div>
+              </div>
+              <div class="p-2 rounded-xl bg-white/10">
+                <div class="font-bold text-pastelPink-200">Pinch Together</div>
+                <div class="text-indigo-200/80">Grab / Click</div>
+              </div>
+              <div class="p-2 rounded-xl bg-white/10">
+                <div class="font-bold text-pastelPurple-200">Release Pinch</div>
+                <div class="text-indigo-200/80">Drop Token</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTIVE QUESTION STAGE -->
+    <section id="gameStage" class="hidden flex-col gap-4">
+      <!-- Question Header Card -->
+      <div class="glass-panel rounded-3xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="qCategoryPill" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-pastelPurple-100 text-pastelPurple-700 border border-pastelPurple-200">
+              PART A • DIAGRAM
+            </span>
+            <span id="qTopicPill" class="px-3 py-1 rounded-full text-xs font-bold bg-pastelBlue-100 text-pastelBlue-700 border border-pastelBlue-200">
+              Mitosis
+            </span>
+          </div>
+          <h2 id="qPromptText" class="font-display text-lg sm:text-2xl font-bold text-indigo-950 pt-1">
+            Question prompt goes here...
+          </h2>
+          <p id="qSubHint" class="text-xs sm:text-sm text-indigo-800/80">
+            Instruction hint goes here...
+          </p>
+        </div>
+
+        <!-- Mini Camera Pill in Active Play -->
+        <div class="flex items-center gap-2.5 self-start md:self-center bg-white/80 rounded-2xl p-2 border border-pastelPurple-200 shrink-0">
+          <div class="relative w-20 h-14 rounded-xl overflow-hidden bg-indigo-950 flex items-center justify-center border border-indigo-200">
+            <video id="miniWebcamVideo" class="mirror-video w-full h-full object-cover hidden" playsinline autoplay muted></video>
+            <span id="miniCamFallbackIcon" class="text-xs font-mono font-bold text-pastelPurple-200">FALLBACK</span>
+          </div>
+          <div class="text-left pr-1">
+            <div class="text-[11px] font-bold text-indigo-950">Gesture Feed</div>
+            <div id="gestureReadout" class="text-[11px] font-mono text-violet-700 font-semibold">Pointer / Touch</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART A: DIAGRAM ARRANGEMENT CONTAINER -->
+      <div id="diagramContainer" class="hidden flex-col gap-4">
+        <!-- Scattered Draggable Biological Tokens Tray -->
+        <div class="glass-panel rounded-3xl p-3.5 sm:p-4">
+          <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
+              <span>🧬</span> Draggable Biological Structures (Pinch or Drag to Cell Slots)
+            </span>
+            <div class="flex items-center gap-2">
+              <button id="resetTokensBtn" onclick="resetDiagramTokens()" class="px-3 py-1 rounded-xl text-xs font-bold bg-white hover:bg-pastelPink-100 text-indigo-900 border border-pastelPink-200 transition cursor-pointer">
+                Reset Tokens
+              </button>
+              <button id="submitDiagramBtn" onclick="evaluateDiagramPlacement()" class="lab-btn px-4 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-pink-500 text-white text-xs sm:text-sm font-bold cursor-pointer">
+                Check Arrangement ✓
+              </button>
+            </div>
+          </div>
+          <div id="tokenTray" class="min-h-[86px] rounded-2xl bg-white/65 border-2 border-dashed border-pastelPurple-300 p-2.5 flex flex-wrap items-center justify-center gap-2.5 relative">
+            <!-- Tokens injected dynamically -->
+          </div>
+        </div>
+
+        <!-- Animated Cell Diagram & Target Drop Slots -->
+        <div class="glass-panel rounded-3xl p-3 sm:p-5 relative overflow-hidden">
+          <div class="relative w-full max-w-4xl mx-auto aspect-[16/10] sm:aspect-[16/9] rounded-3xl bg-gradient-to-br from-pastelBlue-50/95 via-white/95 to-pastelPink-50/95 border-2 border-pastelPurple-200 shadow-inner overflow-hidden" id="cellArena">
+            <!-- Animated Cell SVG Backdrop -->
+            <svg id="cellSvgBackdrop" viewBox="0 0 800 450" class="w-full h-full pointer-events-none select-none">
+              <defs>
+                <radialGradient id="cytoplasmGrad" cx="50%" cy="50%" r="55%">
+                  <stop offset="0%" stop-color="#eff6ff" stop-opacity="0.95" />
+                  <stop offset="65%" stop-color="#ede9fe" stop-opacity="0.72" />
+                  <stop offset="100%" stop-color="#fce7f3" stop-opacity="0.85" />
+                </radialGradient>
+                <linearGradient id="membraneStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#60a5fa" />
+                  <stop offset="50%" stop-color="#a78bfa" />
+                  <stop offset="100%" stop-color="#f472b6" />
+                </linearGradient>
+              </defs>
+
+              <!-- Subtle Organelle Accents -->
+              <ellipse cx="145" cy="105" rx="28" ry="12" transform="rotate(-22 145 105)" fill="#fbcfe8" fill-opacity="0.55" stroke="#f472b6" stroke-width="1.2" />
+              <ellipse cx="660" cy="350" rx="30" ry="13" transform="rotate(18 660 350)" fill="#bfdbfe" fill-opacity="0.55" stroke="#60a5fa" stroke-width="1.2" />
+              <circle cx="670" cy="95" r="14" fill="#ddd6fe" fill-opacity="0.5" stroke="#8b5cf6" stroke-width="1.2" stroke-dasharray="3 2" />
+
+              <!-- Outer Plasma Membrane -->
+              <ellipse cx="400" cy="225" rx="355" ry="192" fill="url(#cytoplasmGrad)" stroke="url(#membraneStroke)" stroke-width="6" />
+              <ellipse cx="400" cy="225" rx="346" ry="183" fill="none" stroke="#ffffff" stroke-width="2" stroke-opacity="0.8" />
+
+              <!-- Equatorial Metaphase Plate Dashed Line -->
+              <line id="equatorLine" x1="400" y1="55" x2="400" y2="395" stroke="#8b5cf6" stroke-width="2.2" stroke-dasharray="8 7" opacity="0.65" />
+              <text id="equatorLabel" x="400" y="48" text-anchor="middle" fill="#6d28d9" font-size="12" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">
+                EQUATORIAL PLATE
+              </text>
+
+              <!-- Left & Right Centrosome / Pole Markers -->
+              <g id="poleLeftMarker">
+                <circle cx="115" cy="225" r="18" fill="#ddd6fe" stroke="#7c3aed" stroke-width="2.5" />
+                <circle cx="115" cy="225" r="5" fill="#6d28d9" />
+                <text x="115" y="258" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">POLE A</text>
+              </g>
+              <g id="poleRightMarker">
+                <circle cx="685" cy="225" r="18" fill="#fbcfe8" stroke="#db2777" stroke-width="2.5" />
+                <circle cx="685" cy="225" r="5" fill="#be185d" />
+                <text x="685" y="258" text-anchor="middle" fill="#9d174d" font-size="11" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">POLE B</text>
+              </g>
+
+              <!-- Dynamic Spindle Fibre Guide Lines (illuminated when spindle tokens are placed) -->
+              <g id="dynamicSpindleLayer" opacity="0.35" stroke="#8b5cf6" stroke-width="1.8" stroke-dasharray="5 4">
+                <line x1="133" y1="215" x2="365" y2="140" />
+                <line x1="133" y1="225" x2="365" y2="225" />
+                <line x1="133" y1="235" x2="365" y2="310" />
+                <line x1="667" y1="215" x2="435" y2="140" />
+                <line x1="667" y1="225" x2="435" y2="225" />
+                <line x1="667" y1="235" x2="435" y2="310" />
+              </g>
+            </svg>
+
+            <!-- Drop Zones Overlay Layer -->
+            <div id="dropZonesLayer" class="absolute inset-0"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART B: HAND GESTURE MULTIPLE-CHOICE CONTAINER -->
+      <div id="mcqContainer" class="hidden flex-col gap-4">
+        <div class="glass-panel rounded-3xl p-5 sm:p-7">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-800">
+              🎯 Pinch or Click an Option Card (A, B, C, or D)
+            </span>
+            <span class="text-xs font-semibold text-violet-700">
+              10 Points per Question
+            </span>
+          </div>
+          <div id="mcqOptionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- MCQ cards injected dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- FEEDBACK & NEXT QUESTION BANNER -->
+      <div id="feedbackPanel" class="hidden glass-panel rounded-3xl p-4 sm:p-6 border-2 transition-all">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span id="feedbackBadge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase">
+                CORRECT +10 PTS
+              </span>
+              <h3 id="feedbackTitle" class="font-display text-lg sm:text-xl font-bold text-indigo-950">
+                Great cellular precision!
+              </h3>
+            </div>
+            <p id="feedbackExplanation" class="text-xs sm:text-sm text-indigo-900/90 leading-relaxed max-w-3xl">
+              Scientific explanation goes here.
+            </p>
+          </div>
+          <button id="nextQuestionBtn" onclick="advanceQuestion()" class="lab-btn px-6 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-pink-500 text-white font-display font-bold text-sm sm:text-base shrink-0 cursor-pointer">
+            Next Question →
           </button>
         </div>
       </div>
-
     </section>
 
-    <!-- SCREEN 3: FINAL RESULTS SCREEN -->
-    <section id="results-screen" class="hidden lab-card rounded-3xl p-6 sm:p-10 max-w-3xl mx-auto text-center my-auto">
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-100 text-purple-800 text-xs font-extrabold mb-3">
-        🏆 LAB SIMULATION COMPLETE
+    <!-- FINAL RESULTS SCREEN -->
+    <section id="resultsScreen" class="hidden glass-panel rounded-3xl p-6 sm:p-10 my-auto text-center max-w-3xl w-full mx-auto">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pastelPurple-100 border border-pastelPurple-200 text-pastelPurple-700 text-xs font-extrabold uppercase tracking-wider mb-3">
+        🏆 Lab Assessment Complete
       </div>
-
-      <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-2">Final Assessment Report</h2>
-      <p id="completion-message" class="text-sm sm:text-base text-slate-600 max-w-xl mx-auto mb-6">
-        Outstanding mastery of Mitosis and Meiosis!
+      <h2 class="font-display text-2xl sm:text-4xl font-bold text-indigo-950">
+        CELL DIVISION: HANDS-ON CHALLENGE
+      </h2>
+      <p id="completionMessage" class="text-sm sm:text-base text-indigo-800/85 mt-2 max-w-xl mx-auto">
+        Encouraging completion message goes here.
       </p>
 
-      <!-- Score Circle Display -->
-      <div class="w-40 h-40 mx-auto rounded-full bg-gradient-to-tr from-sky-400 via-purple-500 to-pink-500 p-1.5 shadow-xl mb-6">
-        <div class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center">
-          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Score</span>
-          <div class="flex items-baseline">
-            <span id="final-score" class="text-5xl font-extrabold bg-gradient-to-r from-sky-600 to-pink-600 bg-clip-text text-transparent">100</span>
-            <span class="text-lg font-bold text-slate-400">/100</span>
-          </div>
+      <!-- Score & Accuracy Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-7">
+        <div class="p-4 rounded-2xl bg-gradient-to-br from-pastelPurple-100 to-pastelBlue-100 border border-pastelPurple-200">
+          <div class="text-xs font-extrabold uppercase text-indigo-700">Total Score</div>
+          <div id="finalScoreText" class="font-mono text-3xl sm:text-4xl font-bold text-indigo-950 mt-1">0 / 100</div>
         </div>
-      </div>
-
-      <!-- Correct vs Incorrect Breakdown -->
-      <div class="grid grid-cols-2 gap-4 max-w-md mx-auto mb-8">
         <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
-          <div class="text-2xl font-extrabold text-emerald-600" id="final-correct">0</div>
-          <div class="text-xs font-bold text-emerald-800 uppercase tracking-wide">Correct Answers</div>
+          <div class="text-xs font-extrabold uppercase text-emerald-700">Correct</div>
+          <div id="finalCorrectText" class="font-mono text-3xl sm:text-4xl font-bold text-emerald-800 mt-1">0</div>
         </div>
         <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
-          <div class="text-2xl font-extrabold text-rose-600" id="final-incorrect">0</div>
-          <div class="text-xs font-bold text-rose-800 uppercase tracking-wide">Incorrect / Missed</div>
+          <div class="text-xs font-extrabold uppercase text-rose-700">Incorrect</div>
+          <div id="finalIncorrectText" class="font-mono text-3xl sm:text-4xl font-bold text-rose-800 mt-1">0</div>
         </div>
       </div>
 
-      <button id="replay-btn" onclick="restartGame()" class="gesture-target px-8 py-4 rounded-2xl font-extrabold text-white bg-gradient-to-r from-sky-500 via-purple-600 to-pink-500 hover:opacity-95 shadow-lg shadow-purple-500/25 transition transform hover:-translate-y-0.5 cursor-pointer text-base">
-        🔄 Play Again
+      <!-- Per-Question Summary List -->
+      <div id="questionSummaryList" class="text-left space-y-2 max-h-60 overflow-y-auto pr-1 mb-6"></div>
+
+      <button id="playAgainBtn" onclick="startNewSession()" class="lab-btn px-7 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-pink-500 text-white font-display font-bold text-base sm:text-lg cursor-pointer">
+        Play Again (New Randomized Order) ↻
       </button>
     </section>
-
   </main>
 
-  <!-- Floating Drag Ghost Element for Smooth Visual Dragging -->
-  <div id="drag-ghost" class="fixed pointer-events-none z-50 hidden -translate-x-1/2 -translate-y-1/2"></div>
-
-  <!-- Toast Notification -->
-  <div id="toast-msg" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-900/90 text-white text-xs font-bold shadow-lg transition-opacity"></div>
-
   <script>
-    /*************************************************************************
-     * 1. SCIENTIFIC SVG GENERATORS FOR BIOLOGICAL STRUCTURES
-     *************************************************************************/
-    const BioSVG = {
-      // Centrosome / Cell Pole with radiating asters
-      centrosome: (label = "Pole") => `
-        <svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto">
-          <g stroke="#A855F7" stroke-width="2" stroke-linecap="round" opacity="0.75">
-            <line x1="40" y1="8" x2="40" y2="72" />
-            <line x1="8" y1="40" x2="72" y2="40" />
-            <line x1="17" y1="17" x2="63" y2="63" />
-            <line x1="63" y1="17" x2="17" y2="63" />
-          </g>
-          <circle cx="40" cy="40" r="14" fill="#F3E8FF" stroke="#9333EA" stroke-width="2.5"/>
-          <rect x="33" y="36" width="14" height="4" rx="2" fill="#EC4899"/>
-          <rect x="38" y="31" width="4" height="14" rx="2" fill="#38BDF8"/>
-        </svg>`,
+    /**
+     * =========================================================================
+     * CELL DIVISION: HANDS-ON CHALLENGE
+     * Architecture & State Management:
+     * - 5 Diagram Arrangement questions (Part A) + 5 MCQ questions (Part B)
+     * - Independent shuffle of Part A and Part B, then alternating sequence
+     *   (randomly starting with either Diagram or MCQ each session).
+     * - Dual input support: Real-time MediaPipe Hands pinch-to-grab/select
+     *   AND clearly labelled Fallback Mode (Pointer/Touch simulation).
+     * =========================================================================
+     */
 
-      // Spindle Fibres Bundle (Horizontal spanning)
-      spindleBundle: () => `
-        <svg viewBox="0 0 120 70" class="w-20 h-12 mx-auto">
-          <path d="M10,35 Q60,5 110,35" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 3"/>
-          <path d="M10,35 Q60,20 110,35" fill="none" stroke="#A855F7" stroke-width="2"/>
-          <path d="M10,35 L110,35" fill="none" stroke="#EC4899" stroke-width="2"/>
-          <path d="M10,35 Q60,50 110,35" fill="none" stroke="#A855F7" stroke-width="2"/>
-          <path d="M10,35 Q60,65 110,35" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 3"/>
-        </svg>`,
+    // --- Biological SVG Token Templates ---
+    function getTokenSvg(kind) {
+      switch (kind) {
+        case 'chrom_blue':
+          // Duplicated X-shaped chromosome (blue/indigo)
+          return `<svg viewBox="0 0 64 64" class="w-10 h-10 shrink-0">
+            <path d="M18 12 C24 22, 24 42, 18 52" stroke="#2563eb" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <path d="M46 12 C40 22, 40 42, 46 52" stroke="#3b82f6" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <circle cx="32" cy="32" r="6" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+          </svg>`;
+        case 'chrom_pink':
+          // Duplicated X-shaped chromosome (pink/rose)
+          return `<svg viewBox="0 0 64 64" class="w-10 h-10 shrink-0">
+            <path d="M18 12 C24 22, 24 42, 18 52" stroke="#db2777" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <path d="M46 12 C40 22, 40 42, 46 52" stroke="#f472b6" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <circle cx="32" cy="32" r="6" fill="#fef08a" stroke="#d97706" stroke-width="2"/>
+          </svg>`;
+        case 'chrom_purple':
+          // Duplicated X-shaped chromosome (violet/purple)
+          return `<svg viewBox="0 0 64 64" class="w-10 h-10 shrink-0">
+            <path d="M18 12 C24 22, 24 42, 18 52" stroke="#7c3aed" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <path d="M46 12 C40 22, 40 42, 46 52" stroke="#a78bfa" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <circle cx="32" cy="32" r="6" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+          </svg>`;
+        case 'homolog_pair_1':
+          // Homologous pair (bivalent/tetrad) blue + pink side-by-side
+          return `<svg viewBox="0 0 76 64" class="w-12 h-10 shrink-0">
+            <path d="M12 14 C17 23, 17 41, 12 50" stroke="#2563eb" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <path d="M28 14 C23 23, 23 41, 28 50" stroke="#60a5fa" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <circle cx="20" cy="32" r="4.5" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+            <path d="M48 14 C53 23, 53 41, 48 50" stroke="#db2777" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <path d="M64 14 C59 23, 59 41, 64 50" stroke="#f472b6" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <circle cx="56" cy="32" r="4.5" fill="#fef08a" stroke="#d97706" stroke-width="1.5"/>
+          </svg>`;
+        case 'homolog_pair_2':
+          // Homologous pair purple + teal/sky side-by-side
+          return `<svg viewBox="0 0 76 64" class="w-12 h-10 shrink-0">
+            <path d="M12 14 C17 23, 17 41, 12 50" stroke="#7c3aed" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <path d="M28 14 C23 23, 23 41, 28 50" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <circle cx="20" cy="32" r="4.5" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+            <path d="M48 14 C53 23, 53 41, 48 50" stroke="#0284c7" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <path d="M64 14 C59 23, 59 41, 64 50" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <circle cx="56" cy="32" r="4.5" fill="#fef08a" stroke="#d97706" stroke-width="1.5"/>
+          </svg>`;
+        case 'chromatid_left':
+          // Separated sister chromatid moving left toward Pole A
+          return `<svg viewBox="0 0 64 64" class="w-10 h-10 shrink-0">
+            <path d="M38 14 C26 22, 26 42, 38 50" stroke="#2563eb" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+            <circle cx="29" cy="32" r="5" fill="#fde047" stroke="#ca8a04" stroke-width="1.8"/>
+            <path d="M18 32 L8 32 M13 27 L8 32 L13 37" stroke="#6d28d9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>`;
+        case 'chromatid_right':
+          // Separated sister chromatid moving right toward Pole B
+          return `<svg viewBox="0 0 64 64" class="w-10 h-10 shrink-0">
+            <path d="M26 14 C38 22, 38 42, 26 50" stroke="#db2777" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+            <circle cx="35" cy="32" r="5" fill="#fef08a" stroke="#d97706" stroke-width="1.8"/>
+            <path d="M46 32 L56 32 M51 27 L56 32 L51 37" stroke="#be185d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>`;
+        case 'spindle_left':
+          return `<svg viewBox="0 0 64 64" class="w-10 h-10 shrink-0">
+            <line x1="8" y1="32" x2="54" y2="16" stroke="#8b5cf6" stroke-width="3" stroke-dasharray="4 3"/>
+            <line x1="8" y1="32" x2="54" y2="32" stroke="#7c3aed" stroke-width="3"/>
+            <line x1="8" y1="32" x2="54" y2="48" stroke="#8b5cf6" stroke-width="3" stroke-dasharray="4 3"/>
+            <circle cx="8" cy="32" r="5" fill="#7c3aed"/>
+          </svg>`;
+        case 'spindle_right':
+          return `<svg viewBox="0 0 64 64" class="w-10 h-10 shrink-0">
+            <line x1="56" y1="32" x2="10" y2="16" stroke="#ec4899" stroke-width="3" stroke-dasharray="4 3"/>
+            <line x1="56" y1="32" x2="10" y2="32" stroke="#db2777" stroke-width="3"/>
+            <line x1="56" y1="32" x2="10" y2="48" stroke="#ec4899" stroke-width="3" stroke-dasharray="4 3"/>
+            <circle cx="56" cy="32" r="5" fill="#db2777"/>
+          </svg>`;
+        default:
+          return `<svg viewBox="0 0 64 64" class="w-10 h-10 shrink-0"><circle cx="32" cy="32" r="18" fill="#ddd6fe"/></svg>`;
+      }
+    }
 
-      // Replicated Chromosome (X-shaped with two sister chromatids & centromere)
-      chromosomeX: (color = "pink") => {
-        const strokeMain = color === "pink" ? "#EC4899" : "#0284C7";
-        const fillLight = color === "pink" ? "#FCE7F3" : "#E0F2FE";
-        return `
-        <svg viewBox="0 0 70 80" class="w-12 h-14 mx-auto">
-          <path d="M22,12 C28,28 28,52 22,68" fill="none" stroke="${strokeMain}" stroke-width="9" stroke-linecap="round"/>
-          <path d="M48,12 C42,28 42,52 48,68" fill="none" stroke="${strokeMain}" stroke-width="9" stroke-linecap="round"/>
-          <path d="M22,12 C28,28 28,52 22,68" fill="none" stroke="${fillLight}" stroke-width="3" stroke-linecap="round"/>
-          <path d="M48,12 C42,28 42,52 48,68" fill="none" stroke="${fillLight}" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="35" cy="40" r="6" fill="#FACC15" stroke="#854D0E" stroke-width="2"/>
-        </svg>`;
-      },
-
-      // Separated Sister Chromatid (V-shaped moving toward Left or Right pole)
-      chromatidV: (direction = "left", color = "pink") => {
-        const strokeMain = color === "pink" ? "#EC4899" : "#0284C7";
-        const pathD = direction === "left"
-          ? "M52,14 L22,40 L52,66"
-          : "M18,14 L48,40 L18,66";
-        const cx = direction === "left" ? 22 : 48;
-        return `
-        <svg viewBox="0 0 70 80" class="w-12 h-14 mx-auto">
-          <path d="${pathD}" fill="none" stroke="${strokeMain}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="${cx}" cy="40" r="5.5" fill="#FACC15" stroke="#854D0E" stroke-width="2"/>
-        </svg>`;
-      },
-
-      // Homologous Chromosome Pair (Tetrad / Bivalent: Pink + Blue paired side-by-side)
-      tetradPair: () => `
-        <svg viewBox="0 0 95 80" class="w-16 h-14 mx-auto">
-          <!-- Left Homologue (Pink) -->
-          <path d="M20,12 C25,28 25,52 20,68" fill="none" stroke="#EC4899" stroke-width="8" stroke-linecap="round"/>
-          <path d="M38,12 C33,28 33,52 38,68" fill="none" stroke="#EC4899" stroke-width="8" stroke-linecap="round"/>
-          <circle cx="29" cy="40" r="5" fill="#FACC15" stroke="#854D0E" stroke-width="1.8"/>
-          <!-- Right Homologue (Blue) -->
-          <path d="M57,12 C62,28 62,52 57,68" fill="none" stroke="#0284C7" stroke-width="8" stroke-linecap="round"/>
-          <path d="M75,12 C70,28 70,52 75,68" fill="none" stroke="#0284C7" stroke-width="8" stroke-linecap="round"/>
-          <circle cx="66" cy="40" r="5" fill="#FACC15" stroke="#854D0E" stroke-width="1.8"/>
-        </svg>`
-    };
-
-    /*************************************************************************
-     * 2. COMPLETE 10-QUESTION CURRICULUM DATA (PART A & PART B)
-     *************************************************************************/
-    const QUESTIONS = [
-      // ---------------- PART A: ARRANGE THE CELL DIAGRAM (Q1 - Q5) ----------------
+    // --- 5 PART A: DIAGRAM ARRANGEMENT QUESTIONS ---
+    const DIAGRAM_QUESTIONS = [
       {
-        id: 1,
-        part: "A",
-        topic: "Mitosis • Metaphase",
-        cellLabel: "MITOTIC CELL (2n = 4) • METAPHASE",
-        showEquator: true,
-        prompt: "1. Arrange the chromosomes and spindle fibres to represent Metaphase in Mitosis.",
-        explanation: "During Mitosis Metaphase, centrosomes sit at opposite poles and spindle fibres attach to centromeres, aligning all individual replicated chromosomes single-file along the cell equator (metaphase plate).",
-        zones: [
-          { id: "z_pole_l", acceptType: "pole", x: 95, y: 220, w: 72, h: 72, label: "Left Pole" },
-          { id: "z_pole_r", acceptType: "pole", x: 545, y: 220, w: 72, h: 72, label: "Right Pole" },
-          { id: "z_spindle", acceptType: "spindle", x: 320, y: 220, w: 340, h: 170, label: "Spindle Fibres" },
-          { id: "z_chr_1", acceptType: "chrom_x", x: 320, y: 115, w: 66, h: 66, label: "Equator 1" },
-          { id: "z_chr_2", acceptType: "chrom_x", x: 320, y: 185, w: 66, h: 66, label: "Equator 2" },
-          { id: "z_chr_3", acceptType: "chrom_x", x: 320, y: 255, w: 66, h: 66, label: "Equator 3" },
-          { id: "z_chr_4", acceptType: "chrom_x", x: 320, y: 325, w: 66, h: 66, label: "Equator 4" }
+        id: 'diag_metaphase_mitosis',
+        part: 'PART A • DIAGRAM ARRANGEMENT',
+        topic: 'Mitosis • Metaphase',
+        prompt: '1. Arrange the chromosomes and spindle fibres to represent Metaphase in Mitosis.',
+        subHint: 'Place duplicated chromosomes along the central equatorial plate and attach spindle fibres from both poles.',
+        equatorLabel: 'METAPHASE PLATE (EQUATOR)',
+        slots: [
+          { id: 'eq_top', label: 'Equator Top', xPct: 50, yPct: 26, accepts: ['chrom_blue'] },
+          { id: 'eq_mid', label: 'Equator Center', xPct: 50, yPct: 50, accepts: ['chrom_pink'] },
+          { id: 'eq_bot', label: 'Equator Bottom', xPct: 50, yPct: 74, accepts: ['chrom_purple'] },
+          { id: 'sp_left', label: 'Pole A Spindle', xPct: 24, yPct: 50, accepts: ['spindle_left'] },
+          { id: 'sp_right', label: 'Pole B Spindle', xPct: 76, yPct: 50, accepts: ['spindle_right'] },
         ],
-        pieces: [
-          { id: "p1", type: "pole", name: "Centrosome Pole", svg: BioSVG.centrosome() },
-          { id: "p2", type: "pole", name: "Centrosome Pole", svg: BioSVG.centrosome() },
-          { id: "p3", type: "spindle", name: "Spindle Fibres", svg: BioSVG.spindleBundle() },
-          { id: "p4", type: "chrom_x", name: "Chromosome 1", svg: BioSVG.chromosomeX("pink") },
-          { id: "p5", type: "chrom_x", name: "Chromosome 2", svg: BioSVG.chromosomeX("blue") },
-          { id: "p6", type: "chrom_x", name: "Chromosome 3", svg: BioSVG.chromosomeX("pink") },
-          { id: "p7", type: "chrom_x", name: "Chromosome 4", svg: BioSVG.chromosomeX("blue") }
-        ]
-      },
-      {
-        id: 2,
-        part: "A",
-        topic: "Mitosis • Anaphase",
-        cellLabel: "MITOTIC CELL (2n = 4) • ANAPHASE",
-        showEquator: false,
-        prompt: "2. Arrange the chromosomes to represent Anaphase in Mitosis, showing sister chromatids moving towards opposite poles.",
-        explanation: "In Mitosis Anaphase, centromeres split and spindle fibres shorten, pulling separated V-shaped sister chromatids toward opposite poles of the cell.",
-        zones: [
-          { id: "z_l1", acceptType: "chrom_v_left", x: 205, y: 125, w: 66, h: 64, label: "Left Pole Track" },
-          { id: "z_l2", acceptType: "chrom_v_left", x: 195, y: 190, w: 66, h: 64, label: "Left Pole Track" },
-          { id: "z_l3", acceptType: "chrom_v_left", x: 195, y: 255, w: 66, h: 64, label: "Left Pole Track" },
-          { id: "z_l4", acceptType: "chrom_v_left", x: 205, y: 320, w: 66, h: 64, label: "Left Pole Track" },
-          { id: "z_r1", acceptType: "chrom_v_right", x: 435, y: 125, w: 66, h: 64, label: "Right Pole Track" },
-          { id: "z_r2", acceptType: "chrom_v_right", x: 445, y: 190, w: 66, h: 64, label: "Right Pole Track" },
-          { id: "z_r3", acceptType: "chrom_v_right", x: 445, y: 255, w: 66, h: 64, label: "Right Pole Track" },
-          { id: "z_r4", acceptType: "chrom_v_right", x: 435, y: 320, w: 66, h: 64, label: "Right Pole Track" }
+        tokens: [
+          { id: 't_b', label: 'Duplicated Chrom. 1', kind: 'chrom_blue', correctSlot: 'eq_top' },
+          { id: 't_p', label: 'Duplicated Chrom. 2', kind: 'chrom_pink', correctSlot: 'eq_mid' },
+          { id: 't_v', label: 'Duplicated Chrom. 3', kind: 'chrom_purple', correctSlot: 'eq_bot' },
+          { id: 't_sl', label: 'Spindle Fibres (Pole A)', kind: 'spindle_left', correctSlot: 'sp_left' },
+          { id: 't_sr', label: 'Spindle Fibres (Pole B)', kind: 'spindle_right', correctSlot: 'sp_right' },
         ],
-        pieces: [
-          { id: "p1", type: "chrom_v_left", name: "Left Chromatid", svg: BioSVG.chromatidV("left", "pink") },
-          { id: "p2", type: "chrom_v_left", name: "Left Chromatid", svg: BioSVG.chromatidV("left", "blue") },
-          { id: "p3", type: "chrom_v_left", name: "Left Chromatid", svg: BioSVG.chromatidV("left", "pink") },
-          { id: "p4", type: "chrom_v_left", name: "Left Chromatid", svg: BioSVG.chromatidV("left", "blue") },
-          { id: "p5", type: "chrom_v_right", name: "Right Chromatid", svg: BioSVG.chromatidV("right", "pink") },
-          { id: "p6", type: "chrom_v_right", name: "Right Chromatid", svg: BioSVG.chromatidV("right", "blue") },
-          { id: "p7", type: "chrom_v_right", name: "Right Chromatid", svg: BioSVG.chromatidV("right", "pink") },
-          { id: "p8", type: "chrom_v_right", name: "Right Chromatid", svg: BioSVG.chromatidV("right", "blue") }
-        ]
+        explanation: 'During Metaphase in Mitosis, individual duplicated chromosomes align single-file along the metaphase plate (equator), with spindle fibres from opposite poles attached to their centromeres/kinetochores.'
       },
       {
-        id: 3,
-        part: "A",
-        topic: "Meiosis I • Metaphase I",
-        cellLabel: "MEIOTIC CELL (2n = 4) • METAPHASE I",
-        showEquator: true,
-        prompt: "3. Arrange homologous chromosome pairs to represent Metaphase I in Meiosis.",
-        explanation: "During Metaphase I of Meiosis, homologous chromosome pairs (bivalents/tetrads) line up side-by-side along the metaphase plate, attached to spindle fibres from opposite poles.",
-        zones: [
-          { id: "z_pole_l", acceptType: "pole", x: 95, y: 220, w: 72, h: 72, label: "Left Pole" },
-          { id: "z_pole_r", acceptType: "pole", x: 545, y: 220, w: 72, h: 72, label: "Right Pole" },
-          { id: "z_spindle", acceptType: "spindle", x: 320, y: 220, w: 340, h: 170, label: "Spindle Fibres" },
-          { id: "z_tet_1", acceptType: "tetrad", x: 320, y: 155, w: 96, h: 78, label: "Bivalent Pair 1" },
-          { id: "z_tet_2", acceptType: "tetrad", x: 320, y: 285, w: 96, h: 78, label: "Bivalent Pair 2" }
+        id: 'diag_anaphase_mitosis',
+        part: 'PART A • DIAGRAM ARRANGEMENT',
+        topic: 'Mitosis • Anaphase',
+        prompt: '2. Arrange the chromosomes to represent Anaphase in Mitosis, showing sister chromatids moving towards opposite poles.',
+        subHint: 'Position separated sister chromatids moving toward Pole A (left) and Pole B (right) pulled by spindle fibres.',
+        equatorLabel: 'SEPARATION ZONE',
+        slots: [
+          { id: 'poleA_top', label: 'Toward Pole A (Top)', xPct: 26, yPct: 30, accepts: ['chromatid_left'] },
+          { id: 'poleA_bot', label: 'Toward Pole A (Bottom)', xPct: 26, yPct: 70, accepts: ['chromatid_left'] },
+          { id: 'poleB_top', label: 'Toward Pole B (Top)', xPct: 74, yPct: 30, accepts: ['chromatid_right'] },
+          { id: 'poleB_bot', label: 'Toward Pole B (Bottom)', xPct: 74, yPct: 70, accepts: ['chromatid_right'] },
+          { id: 'sp_mid_l', label: 'Shortening Spindle A', xPct: 16, yPct: 50, accepts: ['spindle_left'] },
+          { id: 'sp_mid_r', label: 'Shortening Spindle B', xPct: 84, yPct: 50, accepts: ['spindle_right'] },
         ],
-        pieces: [
-          { id: "p1", type: "pole", name: "Centrosome Pole", svg: BioSVG.centrosome() },
-          { id: "p2", type: "pole", name: "Centrosome Pole", svg: BioSVG.centrosome() },
-          { id: "p3", type: "spindle", name: "Spindle Fibres", svg: BioSVG.spindleBundle() },
-          { id: "p4", type: "tetrad", name: "Homologous Pair 1", svg: BioSVG.tetradPair() },
-          { id: "p5", type: "tetrad", name: "Homologous Pair 2", svg: BioSVG.tetradPair() }
-        ]
-      },
-      {
-        id: 4,
-        part: "A",
-        topic: "Meiosis I • Anaphase I",
-        cellLabel: "MEIOTIC CELL (2n = 4) • ANAPHASE I",
-        showEquator: false,
-        prompt: "4. Arrange the chromosomes to represent Anaphase I in Meiosis, showing homologous chromosomes separating.",
-        explanation: "In Anaphase I, homologous chromosomes separate and move to opposite poles, while sister chromatids remain joined together at their centromeres (staying X-shaped).",
-        zones: [
-          { id: "z_l_top", acceptType: "chrom_x", x: 215, y: 155, w: 72, h: 74, label: "Left Homologue 1" },
-          { id: "z_l_bot", acceptType: "chrom_x", x: 215, y: 285, w: 72, h: 74, label: "Left Homologue 2" },
-          { id: "z_r_top", acceptType: "chrom_x", x: 425, y: 155, w: 72, h: 74, label: "Right Homologue 1" },
-          { id: "z_r_bot", acceptType: "chrom_x", x: 425, y: 285, w: 72, h: 74, label: "Right Homologue 2" }
+        tokens: [
+          { id: 't_cl1', label: 'Sister Chromatid → A', kind: 'chromatid_left', correctSlot: ['poleA_top', 'poleA_bot'] },
+          { id: 't_cl2', label: 'Sister Chromatid → A', kind: 'chromatid_left', correctSlot: ['poleA_top', 'poleA_bot'] },
+          { id: 't_cr1', label: 'Sister Chromatid → B', kind: 'chromatid_right', correctSlot: ['poleB_top', 'poleB_bot'] },
+          { id: 't_cr2', label: 'Sister Chromatid → B', kind: 'chromatid_right', correctSlot: ['poleB_top', 'poleB_bot'] },
+          { id: 't_spl', label: 'Spindle Fibres A', kind: 'spindle_left', correctSlot: 'sp_mid_l' },
+          { id: 't_spr', label: 'Spindle Fibres B', kind: 'spindle_right', correctSlot: 'sp_mid_r' },
         ],
-        pieces: [
-          { id: "p1", type: "chrom_x", name: "Replicated Homologue", svg: BioSVG.chromosomeX("pink") },
-          { id: "p2", type: "chrom_x", name: "Replicated Homologue", svg: BioSVG.chromosomeX("blue") },
-          { id: "p3", type: "chrom_x", name: "Replicated Homologue", svg: BioSVG.chromosomeX("blue") },
-          { id: "p4", type: "chrom_x", name: "Replicated Homologue", svg: BioSVG.chromosomeX("pink") }
-        ]
+        explanation: 'In Anaphase of Mitosis, centromeres split and sister chromatids separate, becoming individual chromosomes pulled toward opposite poles as kinetochore spindle fibres shorten.'
       },
       {
-        id: 5,
-        part: "A",
-        topic: "Meiosis II • Metaphase II",
-        cellLabel: "HAPLOID DAUGHTER CELL (n = 2) • METAPHASE II",
-        showEquator: true,
-        prompt: "5. Arrange the chromosomes to represent Metaphase II in Meiosis, showing chromosomes aligned individually at the equator.",
-        explanation: "In Metaphase II, a haploid set of chromosomes (each still composed of two sister chromatids) aligns individually in single file along the equator of each daughter cell.",
-        zones: [
-          { id: "z_pole_l", acceptType: "pole", x: 95, y: 220, w: 72, h: 72, label: "Left Pole" },
-          { id: "z_pole_r", acceptType: "pole", x: 545, y: 220, w: 72, h: 72, label: "Right Pole" },
-          { id: "z_spindle", acceptType: "spindle", x: 320, y: 220, w: 340, h: 170, label: "Spindle Fibres" },
-          { id: "z_eq_1", acceptType: "chrom_x", x: 320, y: 160, w: 72, h: 74, label: "Equator Position 1" },
-          { id: "z_eq_2", acceptType: "chrom_x", x: 320, y: 280, w: 72, h: 74, label: "Equator Position 2" }
+        id: 'diag_metaphase1_meiosis',
+        part: 'PART A • DIAGRAM ARRANGEMENT',
+        topic: 'Meiosis I • Metaphase I',
+        prompt: '3. Arrange homologous chromosome pairs to represent Metaphase I in Meiosis.',
+        subHint: 'Place homologous chromosome pairs (bivalents) along the metaphase plate with spindle fibres from opposite poles.',
+        equatorLabel: 'METAPHASE I PLATE (HOMOLOGUES)',
+        slots: [
+          { id: 'm1_top', label: 'Homologous Pair (Upper)', xPct: 50, yPct: 32, accepts: ['homolog_pair_1'] },
+          { id: 'm1_bot', label: 'Homologous Pair (Lower)', xPct: 50, yPct: 68, accepts: ['homolog_pair_2'] },
+          { id: 'm1_sp_l', label: 'Spindle Fibres (Pole A)', xPct: 24, yPct: 50, accepts: ['spindle_left'] },
+          { id: 'm1_sp_r', label: 'Spindle Fibres (Pole B)', xPct: 76, yPct: 50, accepts: ['spindle_right'] },
         ],
-        pieces: [
-          { id: "p1", type: "pole", name: "Centrosome Pole", svg: BioSVG.centrosome() },
-          { id: "p2", type: "pole", name: "Centrosome Pole", svg: BioSVG.centrosome() },
-          { id: "p3", type: "spindle", name: "Spindle Fibres", svg: BioSVG.spindleBundle() },
-          { id: "p4", type: "chrom_x", name: "Chromosome A", svg: BioSVG.chromosomeX("pink") },
-          { id: "p5", type: "chrom_x", name: "Chromosome B", svg: BioSVG.chromosomeX("blue") }
-        ]
-      },
-
-      // ---------------- PART B: HAND GESTURE MULTIPLE-CHOICE QUIZ (Q6 - Q10) ----------------
-      {
-        id: 6,
-        part: "B",
-        topic: "Mitosis • Prophase",
-        prompt: "6. What happens during Prophase in Mitosis?",
-        options: {
-          A: "Chromosomes condense and become visible.",
-          B: "Chromosomes line up at the equator.",
-          C: "Sister chromatids separate.",
-          D: "Two nuclei are formed."
-        },
-        correct: "A",
-        explanation: "During Prophase, chromatin fibres tightly coil and condense into visible chromosomes, the nuclear envelope breaks down, and the mitotic spindle begins to form."
+        tokens: [
+          { id: 't_hp1', label: 'Homologous Pair I', kind: 'homolog_pair_1', correctSlot: 'm1_top' },
+          { id: 't_hp2', label: 'Homologous Pair II', kind: 'homolog_pair_2', correctSlot: 'm1_bot' },
+          { id: 't_sl1', label: 'Spindle Fibres (Pole A)', kind: 'spindle_left', correctSlot: 'm1_sp_l' },
+          { id: 't_sr1', label: 'Spindle Fibres (Pole B)', kind: 'spindle_right', correctSlot: 'm1_sp_r' },
+        ],
+        explanation: 'During Metaphase I of Meiosis, homologous chromosome pairs (bivalents/tetrads) line up side-by-side along the equatorial metaphase plate, with spindle microtubules from opposite poles attached to each homologue.'
       },
       {
-        id: 7,
-        part: "B",
-        topic: "Meiosis I • Anaphase I",
-        prompt: "7. What happens during Anaphase I in Meiosis?",
-        options: {
-          A: "Sister chromatids separate.",
-          B: "Homologous chromosomes separate.",
-          C: "Chromosomes line up individually.",
-          D: "DNA replication occurs."
-        },
-        correct: "B",
-        explanation: "In Anaphase I, homologous chromosomes are pulled apart toward opposite poles, reducing the chromosome number by half while sister chromatids remain attached."
+        id: 'diag_anaphase1_meiosis',
+        part: 'PART A • DIAGRAM ARRANGEMENT',
+        topic: 'Meiosis I • Anaphase I',
+        prompt: '4. Arrange the chromosomes to represent Anaphase I in Meiosis, showing homologous chromosomes separating.',
+        subHint: 'Move separated chromosomes toward opposite poles while sister chromatids stay joined at each centromere.',
+        equatorLabel: 'HOMOLOGOUS SEPARATION',
+        slots: [
+          { id: 'a1_l1', label: 'Homologue → Pole A (Top)', xPct: 27, yPct: 30, accepts: ['chromatid_left'] },
+          { id: 'a1_l2', label: 'Homologue → Pole A (Bot)', xPct: 27, yPct: 70, accepts: ['chromatid_left'] },
+          { id: 'a1_r1', label: 'Homologue → Pole B (Top)', xPct: 73, yPct: 30, accepts: ['chromatid_right'] },
+          { id: 'a1_r2', label: 'Homologue → Pole B (Bot)', xPct: 73, yPct: 70, accepts: ['chromatid_right'] },
+          { id: 'a1_sp_l', label: 'Spindle Fibres A', xPct: 15, yPct: 50, accepts: ['spindle_left'] },
+          { id: 'a1_sp_r', label: 'Spindle Fibres B', xPct: 85, yPct: 50, accepts: ['spindle_right'] },
+        ],
+        tokens: [
+          { id: 't_a1l1', label: 'Homologue → Pole A', kind: 'chromatid_left', correctSlot: ['a1_l1', 'a1_l2'] },
+          { id: 't_a1l2', label: 'Homologue → Pole A', kind: 'chromatid_left', correctSlot: ['a1_l1', 'a1_l2'] },
+          { id: 't_a1r1', label: 'Homologue → Pole B', kind: 'chromatid_right', correctSlot: ['a1_r1', 'a1_r2'] },
+          { id: 't_a1r2', label: 'Homologue → Pole B', kind: 'chromatid_right', correctSlot: ['a1_r1', 'a1_r2'] },
+          { id: 't_a1sl', label: 'Spindle Fibres A', kind: 'spindle_left', correctSlot: 'a1_sp_l' },
+          { id: 't_a1sr', label: 'Spindle Fibres B', kind: 'spindle_right', correctSlot: 'a1_sp_r' },
+        ],
+        explanation: 'In Anaphase I of Meiosis, homologous chromosomes separate and move to opposite poles, whereas sister chromatids remain attached to one another at their centromeres.'
       },
       {
-        id: 8,
-        part: "B",
-        topic: "Mitosis • Outcome",
-        prompt: "8. How many daughter cells are produced at the end of Mitosis?",
-        options: {
-          A: "One",
-          B: "Two",
-          C: "Three",
-          D: "Four"
-        },
-        correct: "B",
-        explanation: "Mitosis followed by cytokinesis divides a single parent cell once to produce two genetically identical diploid daughter cells."
-      },
-      {
-        id: 9,
-        part: "B",
-        topic: "Meiosis II • Anaphase II",
-        prompt: "9. What happens during Anaphase II in Meiosis?",
-        options: {
-          A: "Homologous chromosomes pair up.",
-          B: "Chromosomes replicate.",
-          C: "Sister chromatids separate.",
-          D: "Two cells combine."
-        },
-        correct: "C",
-        explanation: "During Anaphase II, centromeres divide and sister chromatids finally separate, moving toward opposite poles as individual chromosomes."
-      },
-      {
-        id: 10,
-        part: "B",
-        topic: "Mitosis vs. Meiosis",
-        prompt: "10. What is the main difference between Mitosis and Meiosis?",
-        options: {
-          A: "Mitosis produces four cells, while Meiosis produces two.",
-          B: "Mitosis produces genetically identical daughter cells, while Meiosis produces genetically varied haploid cells.",
-          C: "Both processes produce four identical cells.",
-          D: "Meiosis only occurs in body cells."
-        },
-        correct: "B",
-        explanation: "Mitosis produces 2 genetically identical diploid body cells for growth and repair, whereas Meiosis produces 4 genetically unique haploid gametes for sexual reproduction."
+        id: 'diag_metaphase2_meiosis',
+        part: 'PART A • DIAGRAM ARRANGEMENT',
+        topic: 'Meiosis II • Metaphase II',
+        prompt: '5. Arrange the chromosomes to represent Metaphase II in Meiosis, showing chromosomes aligned individually at the equator.',
+        subHint: 'Align the haploid chromosomes individually along the metaphase II plate with spindle fibres from opposite poles.',
+        equatorLabel: 'METAPHASE II EQUATOR',
+        slots: [
+          { id: 'm2_top', label: 'Haploid Chrom. (Upper)', xPct: 50, yPct: 32, accepts: ['chrom_blue'] },
+          { id: 'm2_bot', label: 'Haploid Chrom. (Lower)', xPct: 50, yPct: 68, accepts: ['chrom_pink'] },
+          { id: 'm2_sp_l', label: 'Spindle Fibres (Pole A)', xPct: 24, yPct: 50, accepts: ['spindle_left'] },
+          { id: 'm2_sp_r', label: 'Spindle Fibres (Pole B)', xPct: 76, yPct: 50, accepts: ['spindle_right'] },
+        ],
+        tokens: [
+          { id: 't_m2b', label: 'Haploid Chrom. A', kind: 'chrom_blue', correctSlot: 'm2_top' },
+          { id: 't_m2p', label: 'Haploid Chrom. B', kind: 'chrom_pink', correctSlot: 'm2_bot' },
+          { id: 't_m2sl', label: 'Spindle Fibres (Pole A)', kind: 'spindle_left', correctSlot: 'm2_sp_l' },
+          { id: 't_m2sr', label: 'Spindle Fibres (Pole B)', kind: 'spindle_right', correctSlot: 'm2_sp_r' },
+        ],
+        explanation: 'During Metaphase II in Meiosis II, haploid chromosomes line up individually along the equatorial plate—similar to mitosis—with spindle fibres from opposite poles attaching to each chromosome.'
       }
     ];
 
-    /*************************************************************************
-     * 3. GAME STATE & INPUT CONTROLLER
-     *************************************************************************/
-    let state = {
-      currentIdx: 0,
-      score: 0,
-      correctCount: 0,
-      incorrectCount: 0,
-      cameraMode: false,
-      cameraActive: false,
-      questionAnswered: false,
-      placedMap: {}, // zoneId -> pieceId
-      usedPieces: new Set(),
-      grabbedPiece: null, // { id, type, svg, name }
-      pointerX: window.innerWidth / 2,
-      pointerY: window.innerHeight / 2,
-      isPinching: false,
-      pinchCooldown: false
-    };
+    // --- 5 PART B: MULTIPLE-CHOICE QUESTIONS ---
+    const MCQ_QUESTIONS = [
+      {
+        id: 'mcq_prophase_mitosis',
+        part: 'PART B • GESTURE MCQ QUIZ',
+        topic: 'Mitosis • Prophase',
+        prompt: 'What happens during Prophase in Mitosis?',
+        subHint: 'Pinch (or click) the card with the correct biological event.',
+        options: {
+          A: 'Chromosomes condense and become visible.',
+          B: 'Chromosomes line up at the equator.',
+          C: 'Sister chromatids separate.',
+          D: 'Two nuclei are formed.'
+        },
+        correct: 'A',
+        explanation: 'During Prophase in Mitosis, chromatin condenses into visible duplicated chromosomes, the nuclear envelope begins to break down, and spindle fibres start forming.'
+      },
+      {
+        id: 'mcq_anaphase1_meiosis',
+        part: 'PART B • GESTURE MCQ QUIZ',
+        topic: 'Meiosis I • Anaphase I',
+        prompt: 'What happens during Anaphase I in Meiosis?',
+        subHint: 'Pinch (or click) the card that accurately describes Anaphase I.',
+        options: {
+          A: 'Sister chromatids separate.',
+          B: 'Homologous chromosomes separate.',
+          C: 'Chromosomes line up individually.',
+          D: 'DNA replication occurs.'
+        },
+        correct: 'B',
+        explanation: 'Anaphase I separates homologous chromosomes toward opposite poles while keeping sister chromatids joined at their centromeres.'
+      },
+      {
+        id: 'mcq_mitosis_daughters',
+        part: 'PART B • GESTURE MCQ QUIZ',
+        topic: 'Mitosis • Outcome',
+        prompt: 'How many daughter cells are produced at the end of Mitosis?',
+        subHint: 'Select the number of daughter cells formed per division cycle.',
+        options: {
+          A: 'One',
+          B: 'Two',
+          C: 'Three',
+          D: 'Four'
+        },
+        correct: 'B',
+        explanation: 'One round of Mitosis followed by cytokinesis produces two genetically identical diploid daughter cells.'
+      },
+      {
+        id: 'mcq_anaphase2_meiosis',
+        part: 'PART B • GESTURE MCQ QUIZ',
+        topic: 'Meiosis II • Anaphase II',
+        prompt: 'What happens during Anaphase II in Meiosis?',
+        subHint: 'Identify the hallmark movement of Anaphase II.',
+        options: {
+          A: 'Homologous chromosomes pair up.',
+          B: 'Chromosomes replicate.',
+          C: 'Sister chromatids separate.',
+          D: 'Two cells combine.'
+        },
+        correct: 'C',
+        explanation: 'In Anaphase II, centromeres divide and sister chromatids separate, moving as individual chromosomes toward opposite poles.'
+      },
+      {
+        id: 'mcq_mitosis_vs_meiosis',
+        part: 'PART B • GESTURE MCQ QUIZ',
+        topic: 'Mitosis vs. Meiosis',
+        prompt: 'What is the main difference between Mitosis and Meiosis?',
+        subHint: 'Compare daughter cell genetics and chromosome number.',
+        options: {
+          A: 'Mitosis produces four cells, while Meiosis produces two.',
+          B: 'Mitosis produces genetically identical daughter cells, while Meiosis produces genetically varied haploid cells.',
+          C: 'Both processes produce four identical cells.',
+          D: 'Meiosis only occurs in body cells.'
+        },
+        correct: 'B',
+        explanation: 'Mitosis yields two genetically identical daughter cells (usually diploid), whereas Meiosis yields four genetically varied haploid cells due to crossing over and independent assortment.'
+      }
+    ];
 
-    // DOM References
-    const virtualCursor = document.getElementById("virtual-cursor");
-    const cursorRing = document.getElementById("cursor-ring");
-    const cursorLabel = document.getElementById("cursor-label");
-    const dragGhost = document.getElementById("drag-ghost");
+    // --- Game State ---
+    let sessionQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let isAnswered = false;
+    let questionResults = [];
 
-    /*************************************************************************
-     * 4. MEDIAPIPE HANDS REAL-TIME TRACKING & FALLBACK MODE
-     *************************************************************************/
-    let handsDetector = null;
-    let cameraInstance = null;
+    // Diagram placement map: { [slotId]: tokenId }
+    let slotOccupants = {};
+    let draggedTokenId = null;
+    let hoveredSlotId = null;
 
-    async function startWithCamera() {
-      const statusBanner = document.getElementById("camera-status-banner");
-      statusBanner.classList.remove("hidden");
-      statusBanner.className = "mb-5 p-3 rounded-xl text-xs font-semibold bg-sky-100 text-sky-800 border border-sky-200";
-      statusBanner.textContent = "⏳ Initializing AR Camera & MediaPipe Hand-Tracking model... Please allow camera permission.";
+    // Hand Tracking & Fallback State
+    let cameraActive = false;
+    let fallbackMode = true; // Clearly labelled Fallback Mode when camera isn't active
+    let mpHands = null;
+    let mpCamera = null;
+    let cursorPos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    let isPinching = false;
+    let pinchCooldown = false;
+
+    // --- Utility Functions ---
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildAlternatingQuestions() {
+      const shuffledDiag = shuffleArray(DIAGRAM_QUESTIONS);
+      const shuffledMcq = shuffleArray(MCQ_QUESTIONS);
+      const startWithDiagram = Math.random() < 0.5;
+      const combined = [];
+
+      for (let i = 0; i < 5; i++) {
+        if (startWithDiagram) {
+          combined.push({ type: 'diagram', data: shuffledDiag[i] });
+          combined.push({ type: 'mcq', data: shuffledMcq[i] });
+        } else {
+          combined.push({ type: 'mcq', data: shuffledMcq[i] });
+          combined.push({ type: 'diagram', data: shuffledDiag[i] });
+        }
+      }
+      return combined;
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      banner.classList.remove('hidden');
+    }
+
+    function hideToast() {
+      document.getElementById('toastBanner').classList.add('hidden');
+    }
+
+    function updateTrackingUI() {
+      const badge = document.getElementById('trackingStatusBadge');
+      const dot = document.getElementById('trackingDot');
+      const statusText = document.getElementById('trackingStatusText');
+      const btn = document.getElementById('toggleTrackingBtn');
+      const previewState = document.getElementById('previewCamState');
+      const gestureReadout = document.getElementById('gestureReadout');
+      const miniIcon = document.getElementById('miniCamFallbackIcon');
+      const cursorEl = document.getElementById('handCursor');
+
+      if (cameraActive && !fallbackMode) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        statusText.textContent = 'Camera Hand-Tracking Active';
+        btn.textContent = 'Switch to Fallback Mode';
+        if (previewState) previewState.textContent = 'Camera Live';
+        if (gestureReadout) gestureReadout.textContent = isPinching ? 'PINCHING' : 'Hand Tracked';
+        if (miniIcon) miniIcon.classList.add('hidden');
+        cursorEl.style.display = 'block';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        statusText.textContent = 'Fallback Mode (Pointer/Touch)';
+        btn.textContent = 'Enable Camera Hand-Tracking';
+        if (previewState) previewState.textContent = 'Fallback Mode';
+        if (gestureReadout) gestureReadout.textContent = 'Pointer / Touch';
+        if (miniIcon) miniIcon.classList.remove('hidden');
+        cursorEl.style.display = 'none';
+      }
+    }
+
+    async function toggleCameraOrFallback() {
+      if (cameraActive && !fallbackMode) {
+        fallbackMode = true;
+        cameraActive = false;
+        stopCameraStream();
+        updateTrackingUI();
+        showToast('Switched to Fallback Mode (Pointer/Touch). Drag tokens or click MCQ cards directly.');
+      } else {
+        await requestCameraTracking();
+      }
+    }
+
+    function stopCameraStream() {
+      try {
+        if (mpCamera && typeof mpCamera.stop === 'function') {
+          mpCamera.stop();
+        }
+        const vid = document.getElementById('webcamVideo');
+        if (vid && vid.srcObject) {
+          vid.srcObject.getTracks().forEach(t => t.stop());
+          vid.srcObject = null;
+        }
+        const miniVid = document.getElementById('miniWebcamVideo');
+        if (miniVid) {
+          miniVid.srcObject = null;
+          miniVid.classList.add('hidden');
+        }
+        vid.classList.add('hidden');
+        document.getElementById('landmarkCanvas').classList.add('hidden');
+        document.getElementById('cameraPlaceholder').classList.remove('hidden');
+      } catch (err) {
+        // Ignore cleanup errors
+      }
+    }
+
+    async function requestCameraTracking() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        fallbackMode = true;
+        cameraActive = false;
+        updateTrackingUI();
+        showToast('Camera API unavailable in this browser. Staying in Fallback Mode (Pointer/Touch).');
+        return;
+      }
+
+      if (typeof window.Hands === 'undefined' || typeof window.Camera === 'undefined') {
+        fallbackMode = true;
+        cameraActive = false;
+        updateTrackingUI();
+        showToast('MediaPipe Hands library could not load. Using Fallback Mode (Pointer/Touch).');
+        return;
+      }
 
       try {
-        const videoElement = document.getElementById("input-video");
-        const canvasElement = document.getElementById("ar-preview-canvas");
-        const canvasCtx = canvasElement.getContext("2d");
+        const videoEl = document.getElementById('webcamVideo');
+        const miniVideoEl = document.getElementById('miniWebcamVideo');
+        const canvasEl = document.getElementById('landmarkCanvas');
+        const placeholderEl = document.getElementById('cameraPlaceholder');
 
-        handsDetector = new Hands({
-          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        if (!mpHands) {
+          mpHands = new window.Hands({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+          });
+          mpHands.setOptions({
+            maxNumHands: 1,
+            modelComplexity: 1,
+            minDetectionConfidence: 0.65,
+            minTrackingConfidence: 0.6
+          });
+          mpHands.onResults(onHandResults);
+        }
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
+          audio: false
         });
 
-        handsDetector.setOptions({
-          maxNumHands: 1,
-          modelComplexity: 1,
-          minDetectionConfidence: 0.65,
-          minTrackingConfidence: 0.6
-        });
+        videoEl.srcObject = stream;
+        miniVideoEl.srcObject = stream;
+        await videoEl.play();
+        await miniVideoEl.play();
 
-        handsDetector.onResults((results) => {
-          canvasElement.width = 320;
-          canvasElement.height = 180;
-          canvasCtx.save();
-          canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+        canvasEl.width = videoEl.videoWidth || 640;
+        canvasEl.height = videoEl.videoHeight || 480;
 
-          // Mirror preview image
-          canvasCtx.translate(canvasElement.width, 0);
-          canvasCtx.scale(-1, 1);
-          canvasCtx.drawImage(results.image, 0, 0, canvasElement.width, canvasElement.height);
+        videoEl.classList.remove('hidden');
+        miniVideoEl.classList.remove('hidden');
+        canvasEl.classList.remove('hidden');
+        placeholderEl.classList.add('hidden');
 
-          if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
-            const landmarks = results.multiHandLandmarks[0];
-            drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS, { color: "#38BDF8", lineWidth: 2.5 });
-            drawLandmarks(canvasCtx, landmarks, { color: "#EC4899", lineWidth: 1, radius: 3 });
-
-            // Landmark 4 = Thumb Tip, Landmark 8 = Index Finger Tip
-            const thumb = landmarks[4];
-            const index = landmarks[8];
-
-            // Mirror X coordinate so moving hand right moves cursor right
-            const midX = (1 - (thumb.x + index.x) / 2) * window.innerWidth;
-            const midY = ((thumb.y + index.y) / 2) * window.innerHeight;
-
-            // Euclidean distance in normalized screen coordinates
-            const dist = Math.hypot(thumb.x - index.x, thumb.y - index.y);
-            const pinchingNow = dist < 0.055;
-
-            handleVirtualPointerMove(midX, midY, pinchingNow);
-          }
-          canvasCtx.restore();
-        });
-
-        cameraInstance = new Camera(videoElement, {
+        mpCamera = new window.Camera(videoEl, {
           onFrame: async () => {
-            if (state.cameraMode && handsDetector) {
-              await handsDetector.send({ image: videoElement });
+            if (!fallbackMode && mpHands && videoEl.readyState >= 2) {
+              try {
+                await mpHands.send({ image: videoEl });
+              } catch (e) {
+                // Keep loop resilient
+              }
             }
           },
           width: 640,
-          height: 360
+          height: 480
+        });
+        await mpCamera.start();
+
+        cameraActive = true;
+        fallbackMode = false;
+        updateTrackingUI();
+        showToast('Camera Hand-Tracking enabled! Pinch thumb + index finger to grab or select.');
+      } catch (err) {
+        fallbackMode = true;
+        cameraActive = false;
+        stopCameraStream();
+        updateTrackingUI();
+        showToast('Camera permission denied or unavailable. Active in Fallback Mode (Pointer/Touch).');
+      }
+    }
+
+    function onHandResults(results) {
+      if (fallbackMode || !cameraActive) return;
+
+      const canvasEl = document.getElementById('landmarkCanvas');
+      const ctx = canvasEl.getContext('2d');
+      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+
+      if (!results.multiHandLandmarks || results.multiHandLandmarks.length === 0) {
+        setPinchState(false);
+        return;
+      }
+
+      const lm = results.multiHandLandmarks[0];
+      // Index fingertip = 8, Thumb tip = 4
+      const indexTip = lm[8];
+      const thumbTip = lm[4];
+
+      // Draw subtle hand skeleton dots on preview canvas
+      ctx.fillStyle = '#a78bfa';
+      for (let i = 0; i < lm.length; i++) {
+        ctx.beginPath();
+        ctx.arc(lm[i].x * canvasEl.width, lm[i].y * canvasEl.height, i === 8 || i === 4 ? 6 : 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Mirror X coordinate for natural screen movement
+      const midXNorm = 1 - ((indexTip.x + thumbTip.x) / 2);
+      const midYNorm = (indexTip.y + thumbTip.y) / 2;
+
+      const screenX = Math.max(12, Math.min(window.innerWidth - 12, midXNorm * window.innerWidth));
+      const screenY = Math.max(12, Math.min(window.innerHeight - 12, midYNorm * window.innerHeight));
+
+      // Distance between thumb tip and index tip in normalized space
+      const dx = (indexTip.x - thumbTip.x);
+      const dy = (indexTip.y - thumbTip.y);
+      const pinchDist = Math.hypot(dx, dy);
+
+      const pinchingNow = pinchDist < 0.058;
+
+      moveVirtualCursor(screenX, screenY);
+      handleGestureInteraction(screenX, screenY, pinchingNow);
+    }
+
+    function moveVirtualCursor(x, y) {
+      cursorPos.x = x;
+      cursorPos.y = y;
+      const cursorEl = document.getElementById('handCursor');
+      cursorEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    }
+
+    function setPinchState(pinching) {
+      const prev = isPinching;
+      isPinching = pinching;
+      const cursorEl = document.getElementById('handCursor');
+      const badgeEl = document.getElementById('cursorBadge');
+      const readoutEl = document.getElementById('gestureReadout');
+
+      if (isPinching) {
+        cursorEl.classList.add('pinching');
+        badgeEl.textContent = 'PINCH';
+        if (cameraActive && !fallbackMode && readoutEl) readoutEl.textContent = 'PINCHING';
+      } else {
+        cursorEl.classList.remove('pinching');
+        badgeEl.textContent = 'OPEN';
+        if (cameraActive && !fallbackMode && readoutEl) readoutEl.textContent = 'Hand Tracked';
+      }
+      return { startedPinch: !prev && isPinching, releasedPinch: prev && !isPinching };
+    }
+
+    function handleGestureInteraction(x, y, pinchingNow) {
+      const { startedPinch, releasedPinch } = setPinchState(pinchingNow);
+      const qObj = sessionQuestions[currentIndex];
+      if (!qObj) return;
+
+      // If feedback panel is visible, allow pinching Next Question button
+      if (isAnswered) {
+        const nextBtn = document.getElementById('nextQuestionBtn');
+        if (nextBtn && startedPinch && isPointInElement(x, y, nextBtn, 14)) {
+          advanceQuestion();
+        }
+        return;
+      }
+
+      if (qObj.type === 'mcq') {
+        const cards = document.querySelectorAll('.mcq-card');
+        cards.forEach(card => {
+          const over = isPointInElement(x, y, card, 8);
+          card.classList.toggle('hand-hover', over);
+          if (over && startedPinch && !pinchCooldown) {
+            pinchCooldown = true;
+            const optKey = card.dataset.option;
+            selectMcqAnswer(optKey);
+            setTimeout(() => { pinchCooldown = false; }, 500);
+          }
+        });
+      } else if (qObj.type === 'diagram') {
+        if (draggedTokenId) {
+          // Move grabbed token with cursor
+          moveTokenToScreenCoords(draggedTokenId, x, y);
+          highlightHoveredSlot(x, y);
+
+          if (releasedPinch) {
+            dropDraggedToken();
+          }
+        } else {
+          // Hover token or grab on pinch start
+          const tokenEls = document.querySelectorAll('.bio-token');
+          tokenEls.forEach(el => {
+            const over = isPointInElement(x, y, el, 8);
+            el.classList.toggle('hovered', over);
+            if (over && startedPinch && !draggedTokenId) {
+              startGrabToken(el.dataset.tokenId, x, y);
+            }
+          });
+
+          // Also check if pinching Check Arrangement button
+          const submitBtn = document.getElementById('submitDiagramBtn');
+          if (submitBtn && startedPinch && isPointInElement(x, y, submitBtn, 12)) {
+            evaluateDiagramPlacement();
+          }
+        }
+      }
+    }
+
+    function isPointInElement(x, y, el, pad = 0) {
+      const rect = el.getBoundingClientRect();
+      return (
+        x >= rect.left - pad &&
+        x <= rect.right + pad &&
+        y >= rect.top - pad &&
+        y <= rect.bottom + pad
+      );
+    }
+
+    // --- Game Session Flow ---
+    function startNewSession() {
+      hideToast();
+      sessionQuestions = buildAlternatingQuestions();
+      currentIndex = 0;
+      score = 0;
+      questionResults = [];
+      isAnswered = false;
+
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('resultsScreen').classList.add('hidden');
+      document.getElementById('gameStage').classList.remove('hidden');
+      document.getElementById('gameStage').classList.add('flex');
+
+      updateScoreHud();
+      renderQuestion(0);
+    }
+
+    function updateScoreHud() {
+      document.getElementById('hudScore').textContent = `${score} / 100`;
+    }
+
+    function renderQuestion(index) {
+      const qObj = sessionQuestions[index];
+      const qData = qObj.data;
+      isAnswered = false;
+      draggedTokenId = null;
+      hoveredSlotId = null;
+      slotOccupants = {};
+
+      document.getElementById('feedbackPanel').classList.add('hidden');
+      document.getElementById('hudQuestionLabel').textContent = `Question ${index + 1}/10`;
+      document.getElementById('hudProgressBar').style.width = `${(index / 10) * 100}%`;
+
+      const typeBadge = document.getElementById('hudModeTypeBadge');
+      if (qObj.type === 'diagram') {
+        typeBadge.textContent = 'DIAGRAM SUIT';
+        typeBadge.className = 'px-2 py-0.5 rounded-full text-[11px] bg-pastelPurple-100 text-pastelPurple-700 border border-pastelPurple-200';
+      } else {
+        typeBadge.textContent = 'MCQ QUIZ';
+        typeBadge.className = 'px-2 py-0.5 rounded-full text-[11px] bg-pastelPink-100 text-pastelPink-700 border border-pastelPink-200';
+      }
+
+      document.getElementById('qCategoryPill').textContent = qData.part;
+      document.getElementById('qTopicPill').textContent = qData.topic;
+      document.getElementById('qPromptText').textContent = qData.prompt;
+      document.getElementById('qSubHint').textContent = qData.subHint;
+
+      if (qObj.type === 'diagram') {
+        document.getElementById('mcqContainer').classList.add('hidden');
+        document.getElementById('diagramContainer').classList.remove('hidden');
+        document.getElementById('diagramContainer').classList.add('flex');
+        renderDiagramQuestion(qData);
+      } else {
+        document.getElementById('diagramContainer').classList.add('hidden');
+        document.getElementById('diagramContainer').classList.remove('flex');
+        document.getElementById('mcqContainer').classList.remove('hidden');
+        document.getElementById('mcqContainer').classList.add('flex');
+        renderMcqQuestion(qData);
+      }
+    }
+
+    // --- PART A: DIAGRAM RENDERING & DRAG/DROP ---
+    function renderDiagramQuestion(qData) {
+      const eqLabel = document.getElementById('equatorLabel');
+      if (eqLabel) eqLabel.textContent = qData.equatorLabel || 'EQUATORIAL PLATE';
+
+      const submitBtn = document.getElementById('submitDiagramBtn');
+      const resetBtn = document.getElementById('resetTokensBtn');
+      submitBtn.disabled = false;
+      resetBtn.disabled = false;
+
+      const dropLayer = document.getElementById('dropZonesLayer');
+      dropLayer.innerHTML = '';
+
+      qData.slots.forEach(slot => {
+        const slotDiv = document.createElement('div');
+        slotDiv.id = `slot_${slot.id}`;
+        slotDiv.dataset.slotId = slot.id;
+        slotDiv.style.left = `${slot.xPct}%`;
+        slotDiv.style.top = `${slot.yPct}%`;
+        slotDiv.style.transform = 'translate(-50%, -50%)';
+        slotDiv.className =
+          'drop-slot absolute min-w-[106px] sm:min-w-[132px] min-h-[64px] sm:min-h-[74px] px-2 py-1.5 rounded-2xl border-2 border-dashed border-indigo-400/80 bg-white/75 backdrop-blur-sm flex flex-col items-center justify-center text-center transition-all shadow-sm';
+        slotDiv.innerHTML = `<span class="text-[10px] sm:text-[11px] font-bold text-indigo-900/80 leading-tight">${slot.label}</span>`;
+        dropLayer.appendChild(slotDiv);
+      });
+
+      renderScatteredTokens(qData.tokens);
+    }
+
+    function renderScatteredTokens(tokens) {
+      const tray = document.getElementById('tokenTray');
+      tray.innerHTML = '';
+
+      // Shuffle scattered order in tray
+      const scattered = shuffleArray(tokens);
+      scattered.forEach(tok => {
+        const el = document.createElement('div');
+        el.id = `token_${tok.id}`;
+        el.dataset.tokenId = tok.id;
+        el.className =
+          'bio-token px-3 py-1.5 rounded-2xl bg-white/95 border-2 border-pastelBlue-300 flex items-center gap-2 cursor-grab active:cursor-grabbing shadow-sm';
+        el.innerHTML = `
+          ${getTokenSvg(tok.kind)}
+          <span class="text-xs font-bold text-indigo-950 whitespace-nowrap">${tok.label}</span>
+        `;
+
+        // Pointer/Touch Fallback & Direct Interaction
+        el.addEventListener('pointerdown', (e) => {
+          if (isAnswered) return;
+          e.preventDefault();
+          startGrabToken(tok.id, e.clientX, e.clientY);
         });
 
-        await cameraInstance.start();
-
-        state.cameraMode = true;
-        state.cameraActive = true;
-        updateModeUI();
-        launchGame();
-      } catch (err) {
-        console.warn("Camera initialization failed:", err);
-        statusBanner.className = "mb-5 p-3 rounded-xl text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300";
-        statusBanner.innerHTML = "⚠️ Camera unavailable or permission denied. Automatically switching to <strong>Mouse / Touch Fallback Mode</strong>!";
-        setTimeout(() => {
-          startWithFallback();
-        }, 1400);
-      }
-    }
-
-    function startWithFallback() {
-      state.cameraMode = false;
-      updateModeUI();
-      launchGame();
-    }
-
-    function toggleInputMode() {
-      if (!state.cameraMode) {
-        if (state.cameraActive) {
-          state.cameraMode = true;
-          updateModeUI();
-          showToast("📷 Switched to Camera Hand-Tracking Mode");
-        } else {
-          startWithCamera();
-        }
-      } else {
-        state.cameraMode = false;
-        updateModeUI();
-        showToast("🖱️ Switched to Mouse / Touch Fallback Mode");
-      }
-    }
-
-    function updateModeUI() {
-      const modeDot = document.getElementById("mode-dot");
-      const modeLabel = document.getElementById("mode-label");
-      const camHud = document.getElementById("camera-hud-container");
-
-      if (state.cameraMode) {
-        modeDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
-        modeLabel.textContent = "AR Camera Active";
-        camHud.classList.remove("hidden");
-        virtualCursor.classList.remove("hidden");
-      } else {
-        modeDot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
-        modeLabel.textContent = "Mode: Mouse / Touch";
-        camHud.classList.add("hidden");
-        virtualCursor.classList.add("hidden");
-      }
-    }
-
-    /*************************************************************************
-     * 5. UNIFIED GESTURE & POINTER INTERACTION ENGINE
-     *************************************************************************/
-    function handleVirtualPointerMove(x, y, pinchingNow) {
-      // Smooth interpolation for jitter-free hand cursor
-      state.pointerX += (x - state.pointerX) * 0.45;
-      state.pointerY += (y - state.pointerY) * 0.45;
-
-      virtualCursor.style.left = `${state.pointerX}px`;
-      virtualCursor.style.top = `${state.pointerY}px`;
-
-      const gesturePill = document.getElementById("gesture-state-pill");
-
-      if (pinchingNow) {
-        cursorRing.className = "w-9 h-9 rounded-full border-4 border-pink-500 bg-pink-500/35 flex items-center justify-center shadow-[0_0_24px_rgba(236,72,153,0.9)] scale-90 transition-all duration-75";
-        cursorLabel.textContent = "PINCHING";
-        cursorLabel.className = "absolute top-11 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-pink-600 text-white shadow";
-        if (gesturePill) {
-          gesturePill.textContent = "PINCH";
-          gesturePill.className = "px-1.5 py-0.5 rounded bg-pink-500/40 text-pink-200";
-        }
-      } else {
-        cursorRing.className = "w-12 h-12 rounded-full border-4 border-sky-400 bg-sky-400/20 flex items-center justify-center shadow-[0_0_20px_rgba(56,189,248,0.75)] transition-all duration-100";
-        cursorLabel.textContent = "READY";
-        cursorLabel.className = "absolute top-13 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-slate-900/80 text-white shadow";
-        if (gesturePill) {
-          gesturePill.textContent = "OPEN";
-          gesturePill.className = "px-1.5 py-0.5 rounded bg-sky-500/30 text-sky-300";
-        }
-      }
-
-      // Pinch Start Edge
-      if (pinchingNow && !state.isPinching) {
-        onPinchStart(state.pointerX, state.pointerY);
-      }
-      // Pinch Hold Dragging
-      if (pinchingNow && state.grabbedPiece) {
-        updateGrabbedGhostPosition(state.pointerX, state.pointerY);
-        highlightHoveredDropZone(state.pointerX, state.pointerY);
-      }
-      // Pinch Release Edge
-      if (!pinchingNow && state.isPinching) {
-        onPinchRelease(state.pointerX, state.pointerY);
-      }
-
-      // Hover highlight for MCQ cards & buttons in Camera Mode
-      highlightGestureTargets(state.pointerX, state.pointerY);
-
-      state.isPinching = pinchingNow;
-    }
-
-    function spawnCursorPulse(x, y) {
-      const pulse = document.createElement("div");
-      pulse.className = "fixed pointer-events-none z-50 w-12 h-12 rounded-full border-4 border-purple-500 cursor-pulse";
-      pulse.style.left = `${x}px`;
-      pulse.style.top = `${y}px`;
-      document.body.appendChild(pulse);
-      setTimeout(() => pulse.remove(), 600);
-    }
-
-    function highlightGestureTargets(x, y) {
-      document.querySelectorAll(".gesture-target").forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        const inside = x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
-        if (inside && !el.disabled) {
-          el.classList.add("ring-4", "ring-purple-400/60", "scale-[1.02]");
-        } else {
-          el.classList.remove("ring-4", "ring-purple-400/60", "scale-[1.02]");
-        }
+        tray.appendChild(el);
       });
     }
 
-    function onPinchStart(x, y) {
-      spawnCursorPulse(x, y);
+    function resetDiagramTokens() {
+      if (isAnswered) return;
+      const qData = sessionQuestions[currentIndex].data;
+      slotOccupants = {};
+      draggedTokenId = null;
+      hoveredSlotId = null;
+      renderDiagramQuestion(qData);
+    }
 
-      // 1. Check if pinching a draggable piece in Part A
-      const q = QUESTIONS[state.currentIdx];
-      if (q && q.part === "A" && !state.questionAnswered) {
-        const pieceCards = document.querySelectorAll(".bio-piece:not(.placed)");
-        for (const card of pieceCards) {
-          const rect = card.getBoundingClientRect();
-          if (x >= rect.left - 10 && x <= rect.right + 10 && y >= rect.top - 10 && y <= rect.bottom + 10) {
-            const pieceId = card.dataset.pieceId;
-            const pieceObj = q.pieces.find((p) => p.id === pieceId);
-            if (pieceObj) {
-              startGrabbingPiece(pieceObj, card, x, y);
-              return;
-            }
+    function startGrabToken(tokenId, clientX, clientY) {
+      if (isAnswered) return;
+      draggedTokenId = tokenId;
+
+      // Remove token from any previously occupied slot
+      for (const [sId, tId] of Object.entries(slotOccupants)) {
+        if (tId === tokenId) {
+          delete slotOccupants[sId];
+          const slotEl = document.getElementById(`slot_${sId}`);
+          const qData = sessionQuestions[currentIndex].data;
+          const slotSpec = qData.slots.find(s => s.id === sId);
+          if (slotEl && slotSpec) {
+            slotEl.innerHTML = `<span class="text-[10px] sm:text-[11px] font-bold text-indigo-900/80 leading-tight">${slotSpec.label}</span>`;
+            slotEl.classList.remove('border-solid', 'border-emerald-400', 'border-rose-400', 'bg-emerald-50/90', 'bg-rose-50/90');
+            slotEl.classList.add('border-dashed', 'border-indigo-400/80', 'bg-white/75');
           }
         }
       }
 
-      // 2. Otherwise check if pinching a clickable gesture target (MCQ card, Next button, Replay button)
-      if (!state.pinchCooldown) {
-        const targets = document.querySelectorAll(".gesture-target");
-        for (const btn of targets) {
-          if (btn.offsetParent === null || btn.disabled) continue;
-          const rect = btn.getBoundingClientRect();
-          if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
-            state.pinchCooldown = true;
-            setTimeout(() => (state.pinchCooldown = false), 650);
-            btn.click();
-            return;
+      const el = document.getElementById(`token_${tokenId}`);
+      if (!el) return;
+
+      // Move token to body while dragging so it floats freely across screen
+      if (el.parentElement !== document.body) {
+        document.body.appendChild(el);
+      }
+      el.classList.add('grabbed');
+      el.style.position = 'fixed';
+      el.style.zIndex = '950';
+      moveTokenToScreenCoords(tokenId, clientX, clientY);
+    }
+
+    function moveTokenToScreenCoords(tokenId, x, y) {
+      const el = document.getElementById(`token_${tokenId}`);
+      if (!el) return;
+      const w = el.offsetWidth || 130;
+      const h = el.offsetHeight || 54;
+      el.style.left = `${x - w / 2}px`;
+      el.style.top = `${y - h / 2}px`;
+    }
+
+    function highlightHoveredSlot(x, y) {
+      const slots = document.querySelectorAll('.drop-slot');
+      let foundId = null;
+
+      slots.forEach(s => {
+        const hit = isPointInElement(x, y, s, 14);
+        s.classList.toggle('slot-highlight', hit);
+        if (hit) foundId = s.dataset.slotId;
+      });
+
+      hoveredSlotId = foundId;
+    }
+
+    function dropDraggedToken() {
+      if (!draggedTokenId) return;
+      const tokenId = draggedTokenId;
+      const el = document.getElementById(`token_${tokenId}`);
+      const qData = sessionQuestions[currentIndex].data;
+      const tokSpec = qData.tokens.find(t => t.id === tokenId);
+
+      document.querySelectorAll('.drop-slot').forEach(s => s.classList.remove('slot-highlight'));
+
+      if (el) {
+        el.classList.remove('grabbed', 'hovered');
+        el.style.position = '';
+        el.style.left = '';
+        el.style.top = '';
+        el.style.zIndex = '';
+      }
+
+      if (hoveredSlotId && tokSpec) {
+        const targetSlotEl = document.getElementById(`slot_${hoveredSlotId}`);
+        // If another token was in this slot, send it back to the tray
+        if (slotOccupants[hoveredSlotId] && slotOccupants[hoveredSlotId] !== tokenId) {
+          returnTokenToTray(slotOccupants[hoveredSlotId]);
+        }
+
+        slotOccupants[hoveredSlotId] = tokenId;
+        if (targetSlotEl && el) {
+          targetSlotEl.innerHTML = '';
+          targetSlotEl.classList.remove('border-dashed', 'border-indigo-400/80', 'bg-white/75');
+          targetSlotEl.classList.add('border-solid', 'border-violet-400', 'bg-violet-50/90');
+          targetSlotEl.appendChild(el);
+        }
+      } else {
+        returnTokenToTray(tokenId);
+      }
+
+      draggedTokenId = null;
+      hoveredSlotId = null;
+    }
+
+    function returnTokenToTray(tokenId) {
+      const el = document.getElementById(`token_${tokenId}`);
+      const tray = document.getElementById('tokenTray');
+      if (el && tray) {
+        el.classList.remove('grabbed', 'hovered');
+        el.style.position = '';
+        el.style.left = '';
+        el.style.top = '';
+        el.style.zIndex = '';
+        tray.appendChild(el);
+      }
+    }
+
+    // Global pointer move & pointer up for smooth Fallback Mode dragging
+    window.addEventListener('pointermove', (e) => {
+      if (fallbackMode || !cameraActive) {
+        if (draggedTokenId) {
+          moveTokenToScreenCoords(draggedTokenId, e.clientX, e.clientY);
+          highlightHoveredSlot(e.clientX, e.clientY);
+        }
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if ((fallbackMode || !cameraActive) && draggedTokenId) {
+        dropDraggedToken();
+      }
+    });
+
+    function evaluateDiagramPlacement() {
+      if (isAnswered) return;
+      const qData = sessionQuestions[currentIndex].data;
+
+      let allCorrect = true;
+
+      // Check every token's expected slot(s)
+      for (const tok of qData.tokens) {
+        const placedSlotId = Object.keys(slotOccupants).find(sId => slotOccupants[sId] === tok.id);
+        const expected = Array.isArray(tok.correctSlot) ? tok.correctSlot : [tok.correctSlot];
+        const isTokCorrect = Boolean(placedSlotId && expected.includes(placedSlotId));
+
+        const tokEl = document.getElementById(`token_${tok.id}`);
+        if (tokEl) {
+          tokEl.classList.remove('border-pastelBlue-300', 'border-emerald-500', 'border-rose-500');
+          if (isTokCorrect) {
+            tokEl.classList.add('border-emerald-500', 'bg-emerald-50');
+          } else {
+            tokEl.classList.add('border-rose-500', 'bg-rose-50');
+            allCorrect = false;
           }
         }
       }
-    }
 
-    function startGrabbingPiece(pieceObj, cardElement, x, y) {
-      state.grabbedPiece = pieceObj;
-      cardElement.classList.add("grabbed", "opacity-40");
-      dragGhost.innerHTML = `<div class="p-2 rounded-2xl bg-white/95 border-2 border-purple-500 shadow-2xl scale-110">${pieceObj.svg}</div>`;
-      dragGhost.classList.remove("hidden");
-      updateGrabbedGhostPosition(x, y);
-    }
-
-    function updateGrabbedGhostPosition(x, y) {
-      dragGhost.style.left = `${x}px`;
-      dragGhost.style.top = `${y}px`;
-    }
-
-    function onPinchRelease(x, y) {
-      if (!state.grabbedPiece) return;
-
-      const piece = state.grabbedPiece;
-      const cardEl = document.querySelector(`.bio-piece[data-piece-id="${piece.id}"]`);
-      if (cardEl) cardEl.classList.remove("grabbed", "opacity-40");
-
-      dragGhost.classList.add("hidden");
-      clearDropZoneHighlights();
-
-      // Check collision with SVG Drop Zones
-      const matchedZone = findMatchingDropZone(x, y, piece.type);
-      if (matchedZone) {
-        snapPieceToZone(piece, matchedZone);
-      } else {
-        showToast("⚠️ Drop onto a matching glowing dashed zone inside the cell!");
-      }
-
-      state.grabbedPiece = null;
-    }
-
-    // Mouse / Touch Fallback Dragging Support
-    function attachPointerFallbackHandlers(cardEl, pieceObj) {
-      const onPointerDown = (e) => {
-        if (state.questionAnswered || state.usedPieces.has(pieceObj.id)) return;
-        e.preventDefault();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        startGrabbingPiece(pieceObj, cardEl, clientX, clientY);
-
-        const onPointerMove = (moveEvt) => {
-          const mx = moveEvt.touches ? moveEvt.touches[0].clientX : moveEvt.clientX;
-          const my = moveEvt.touches ? moveEvt.touches[0].clientY : moveEvt.clientY;
-          updateGrabbedGhostPosition(mx, my);
-          highlightHoveredDropZone(mx, my);
-        };
-
-        const onPointerUp = (upEvt) => {
-          const ux = upEvt.changedTouches ? upEvt.changedTouches[0].clientX : upEvt.clientX;
-          const uy = upEvt.changedTouches ? upEvt.changedTouches[0].clientY : upEvt.clientY;
-          window.removeEventListener("mousemove", onPointerMove);
-          window.removeEventListener("mouseup", onPointerUp);
-          window.removeEventListener("touchmove", onPointerMove);
-          window.removeEventListener("touchend", onPointerUp);
-          onPinchRelease(ux, uy);
-        };
-
-        window.addEventListener("mousemove", onPointerMove);
-        window.addEventListener("mouseup", onPointerUp);
-        window.addEventListener("touchmove", onPointerMove, { passive: false });
-        window.addEventListener("touchend", onPointerUp);
-      };
-
-      cardEl.addEventListener("mousedown", onPointerDown);
-      cardEl.addEventListener("touchstart", onPointerDown, { passive: false });
-    }
-
-    /*************************************************************************
-     * 6. SVG COORDINATE MAPPING & DROP ZONE DETECTION
-     *************************************************************************/
-    function screenToSvgCoords(clientX, clientY) {
-      const svg = document.getElementById("cell-svg");
-      const rect = svg.getBoundingClientRect();
-      const svgX = ((clientX - rect.left) / rect.width) * 640;
-      const svgY = ((clientY - rect.top) / rect.height) * 440;
-      return { x: svgX, y: svgY };
-    }
-
-    function highlightHoveredDropZone(clientX, clientY) {
-      const pt = screenToSvgCoords(clientX, clientY);
-      const q = QUESTIONS[state.currentIdx];
-      if (!q || q.part !== "A") return;
-
-      q.zones.forEach((z) => {
-        const zoneEl = document.getElementById(z.id);
-        if (!zoneEl || state.placedMap[z.id]) return;
-        const within = Math.abs(pt.x - z.x) <= z.w * 0.65 && Math.abs(pt.y - z.y) <= z.h * 0.65;
-        zoneEl.classList.toggle("highlight-hover", within);
-      });
-    }
-
-    function clearDropZoneHighlights() {
-      document.querySelectorAll(".drop-zone").forEach((el) => el.classList.remove("highlight-hover"));
-    }
-
-    function findMatchingDropZone(clientX, clientY, pieceType) {
-      const pt = screenToSvgCoords(clientX, clientY);
-      const q = QUESTIONS[state.currentIdx];
-      if (!q || q.part !== "A") return null;
-
-      let bestZone = null;
-      let bestDist = Infinity;
-
-      for (const z of q.zones) {
-        if (state.placedMap[z.id]) continue; // Already occupied
-        const dx = Math.abs(pt.x - z.x);
-        const dy = Math.abs(pt.y - z.y);
-        // Generous classroom-friendly snap tolerance
-        if (dx <= z.w * 0.72 && dy <= z.h * 0.72) {
-          if (z.acceptType === pieceType) {
-            const dist = Math.hypot(dx, dy);
-            if (dist < bestDist) {
-              bestDist = dist;
-              bestZone = z;
-            }
+      // Also ensure no extra/incorrect slot placement happened
+      for (const [sId, tId] of Object.entries(slotOccupants)) {
+        const slotSpec = qData.slots.find(s => s.id === sId);
+        const tokSpec = qData.tokens.find(t => t.id === tId);
+        const slotEl = document.getElementById(`slot_${sId}`);
+        const valid = slotSpec && tokSpec && slotSpec.accepts.includes(tokSpec.kind);
+        if (!valid) allCorrect = false;
+        if (slotEl) {
+          slotEl.classList.remove('border-violet-400', 'bg-violet-50/90', 'border-emerald-400', 'border-rose-400');
+          if (valid) {
+            slotEl.classList.add('border-emerald-400', 'bg-emerald-50/90');
+          } else {
+            slotEl.classList.add('border-rose-400', 'bg-rose-50/90');
           }
         }
       }
-      return bestZone;
+
+      finalizeQuestion(allCorrect, qData.prompt, qData.explanation);
     }
 
-    function snapPieceToZone(piece, zone) {
-      state.placedMap[zone.id] = piece.id;
-      state.usedPieces.add(piece.id);
+    // --- PART B: MCQ RENDERING & SELECTION ---
+    function renderMcqQuestion(qData) {
+      const grid = document.getElementById('mcqOptionsGrid');
+      grid.innerHTML = '';
 
-      // Mark tray card as placed
-      const cardEl = document.querySelector(`.bio-piece[data-piece-id="${piece.id}"]`);
-      if (cardEl) {
-        cardEl.classList.add("placed", "opacity-35", "bg-emerald-50", "border-emerald-300");
-        cardEl.querySelector(".piece-status").textContent = "✓ Placed";
-        cardEl.querySelector(".piece-status").className = "piece-status text-[10px] font-extrabold text-emerald-600";
-      }
-
-      // Mark SVG drop zone filled
-      const zoneRect = document.getElementById(zone.id);
-      if (zoneRect) zoneRect.classList.add("filled-zone");
-
-      // Render SVG visual inside the placed-structures-layer
-      const layer = document.getElementById("placed-structures-layer");
-      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-      g.setAttribute("transform", `translate(${zone.x - zone.w / 2}, ${zone.y - zone.h / 2})`);
-
-      const fo = document.createElementNS("http://www.w3.org/2000/svg", "foreignObject");
-      fo.setAttribute("width", zone.w);
-      fo.setAttribute("height", zone.h);
-      fo.innerHTML = `<div class="w-full h-full flex items-center justify-center">${piece.svg}</div>`;
-      g.appendChild(fo);
-      layer.appendChild(g);
-
-      // Update counter & check completion
-      const q = QUESTIONS[state.currentIdx];
-      const placedCount = Object.keys(state.placedMap).length;
-      document.getElementById("placed-count").textContent = placedCount;
-
-      if (placedCount === q.zones.length) {
-        completeDiagramQuestion(true);
-      }
-    }
-
-    /*************************************************************************
-     * 7. QUESTION RENDERING & EVALUATION FLOW
-     *************************************************************************/
-    function launchGame() {
-      state.currentIdx = 0;
-      state.score = 0;
-      state.correctCount = 0;
-      state.incorrectCount = 0;
-
-      document.getElementById("start-screen").classList.add("hidden");
-      document.getElementById("results-screen").classList.add("hidden");
-      document.getElementById("gameplay-screen").classList.remove("hidden");
-      document.getElementById("gameplay-screen").classList.add("flex");
-      document.getElementById("game-hud").classList.remove("hidden");
-      document.getElementById("score-box").classList.remove("hidden");
-      document.getElementById("score-box").classList.add("flex");
-
-      updateScoreHud();
-      renderCurrentQuestion();
-    }
-
-    function renderCurrentQuestion() {
-      const q = QUESTIONS[state.currentIdx];
-      state.questionAnswered = false;
-      state.placedMap = {};
-      state.usedPieces.clear();
-      state.grabbedPiece = null;
-
-      // Update Header Progress
-      document.getElementById("progress-text").textContent = `Question ${state.currentIdx + 1}/10`;
-      document.getElementById("progress-bar").style.width = `${((state.currentIdx + 1) / 10) * 100}%`;
-      document.getElementById("part-badge").textContent =
-        q.part === "A" ? "Part A: Arrange Cell Diagram" : "Part B: Gesture MCQ Quiz";
-
-      document.getElementById("q-number-pill").textContent = `Q${q.id}`;
-      document.getElementById("q-topic-pill").textContent = q.topic;
-      document.getElementById("question-title").textContent = q.prompt;
-
-      // Hide Feedback Drawer
-      document.getElementById("feedback-banner").classList.add("hidden");
-
-      if (q.part === "A") {
-        document.getElementById("part-a-workspace").classList.remove("hidden");
-        document.getElementById("part-a-counter").classList.remove("hidden");
-        document.getElementById("part-b-workspace").classList.add("hidden");
-        renderPartADiagram(q);
-      } else {
-        document.getElementById("part-a-workspace").classList.add("hidden");
-        document.getElementById("part-a-counter").classList.add("hidden");
-        document.getElementById("part-b-workspace").classList.remove("hidden");
-        renderPartBMcq(q);
-      }
-    }
-
-    function renderPartADiagram(q) {
-      document.getElementById("cell-diagram-label").textContent = q.cellLabel;
-      document.getElementById("placed-count").textContent = "0";
-      document.getElementById("total-pieces-count").textContent = q.zones.length;
-
-      // Toggle Equator visual line
-      document.getElementById("equator-guide").style.opacity = q.showEquator ? "0.45" : "0";
-      document.getElementById("equator-label").style.opacity = q.showEquator ? "0.8" : "0";
-
-      // Clear SVG layers
-      const zonesLayer = document.getElementById("drop-zones-layer");
-      const placedLayer = document.getElementById("placed-structures-layer");
-      zonesLayer.innerHTML = "";
-      placedLayer.innerHTML = "";
-
-      // Render Dashed Target Drop Zones
-      q.zones.forEach((z) => {
-        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-        rect.setAttribute("id", z.id);
-        rect.setAttribute("x", z.x - z.w / 2);
-        rect.setAttribute("y", z.y - z.h / 2);
-        rect.setAttribute("width", z.w);
-        rect.setAttribute("height", z.h);
-        rect.setAttribute("rx", 14);
-        rect.setAttribute("fill", "rgba(56, 189, 248, 0.08)");
-        rect.setAttribute("stroke", "#38BDF8");
-        rect.setAttribute("stroke-width", "2.2");
-        rect.setAttribute("stroke-dasharray", "6 4");
-        rect.classList.add("drop-zone");
-        zonesLayer.appendChild(rect);
-
-        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        label.setAttribute("x", z.x);
-        label.setAttribute("y", z.y + z.h / 2 + 12);
-        label.setAttribute("text-anchor", "middle");
-        label.setAttribute("fill", "#64748B");
-        label.setAttribute("font-size", "9.5");
-        label.setAttribute("font-weight", "700");
-        label.textContent = z.label;
-        zonesLayer.appendChild(label);
-      });
-
-      // Render Shuffled Pieces in Left Tray
-      const tray = document.getElementById("pieces-tray");
-      tray.innerHTML = "";
-      const shuffledPieces = [...q.pieces].sort(() => Math.random() - 0.5);
-
-      shuffledPieces.forEach((piece) => {
-        const card = document.createElement("div");
-        card.dataset.pieceId = piece.id;
-        card.className = "bio-piece rounded-2xl bg-white p-2.5 border-2 border-purple-100 hover:border-purple-400 shadow-sm flex flex-col items-center justify-between text-center";
+      ['A', 'B', 'C', 'D'].forEach(letter => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.dataset.option = letter;
+        card.className =
+          'mcq-card w-full text-left p-4 sm:p-5 rounded-2xl bg-white/90 hover:bg-pastelPurple-50 border-2 border-pastelPurple-200 flex items-start gap-3.5 cursor-pointer shadow-sm';
         card.innerHTML = `
-          <div class="pointer-events-none">${piece.svg}</div>
-          <div class="mt-1 pointer-events-none">
-            <div class="text-[11px] font-bold text-slate-800 leading-tight">${piece.name}</div>
-            <div class="piece-status text-[10px] font-semibold text-purple-500">Pinch to Grab</div>
-          </div>
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-pastelBlue-200 to-pastelPurple-200 text-indigo-950 font-mono font-bold text-sm flex items-center justify-center shrink-0 border border-white">
+            ${letter}
+          </span>
+          <span class="text-sm sm:text-base font-semibold text-indigo-950 leading-snug pt-1">
+            ${qData.options[letter]}
+          </span>
         `;
-        attachPointerFallbackHandlers(card, piece);
-        tray.appendChild(card);
+
+        card.addEventListener('click', () => {
+          if (!isAnswered) {
+            selectMcqAnswer(letter);
+          }
+        });
+
+        grid.appendChild(card);
       });
     }
 
-    function resetCurrentDiagram() {
-      if (state.questionAnswered) return;
-      renderCurrentQuestion();
-      showToast("🔄 Diagram reset");
-    }
+    function selectMcqAnswer(chosenLetter) {
+      if (isAnswered) return;
+      const qData = sessionQuestions[currentIndex].data;
+      const isCorrect = chosenLetter === qData.correct;
 
-    function completeDiagramQuestion(isCorrect) {
-      if (state.questionAnswered) return;
-      state.questionAnswered = true;
-
-      if (isCorrect) {
-        state.score += 10;
-        state.correctCount++;
-      } else {
-        state.incorrectCount++;
-      }
-      updateScoreHud();
-      showFeedbackBanner(isCorrect, QUESTIONS[state.currentIdx].explanation);
-    }
-
-    function renderPartBMcq(q) {
-      ["A", "B", "C", "D"].forEach((letter) => {
-        document.getElementById(`mcq-text-${letter}`).textContent = q.options[letter];
-        const card = document.querySelector(`.mcq-card[data-option="${letter}"]`);
-        card.disabled = false;
-        card.className = "mcq-card gesture-target lab-card rounded-3xl p-5 sm:p-6 text-left transition-all duration-200 border-2 border-transparent hover:border-purple-400 flex items-start gap-4 cursor-pointer group";
-      });
-    }
-
-    function selectMcqOption(selectedLetter) {
-      if (state.questionAnswered) return;
-      state.questionAnswered = true;
-
-      const q = QUESTIONS[state.currentIdx];
-      const isCorrect = selectedLetter === q.correct;
-
-      if (isCorrect) {
-        state.score += 10;
-        state.correctCount++;
-      } else {
-        state.incorrectCount++;
-      }
-      updateScoreHud();
-
-      // Highlight selected and correct cards
-      ["A", "B", "C", "D"].forEach((letter) => {
-        const card = document.querySelector(`.mcq-card[data-option="${letter}"]`);
+      const cards = document.querySelectorAll('.mcq-card');
+      cards.forEach(card => {
+        const opt = card.dataset.option;
         card.disabled = true;
-        if (letter === q.correct) {
-          card.classList.add("!border-emerald-500", "!bg-emerald-50/95");
-        } else if (letter === selectedLetter && !isCorrect) {
-          card.classList.add("!border-rose-500", "!bg-rose-50/95");
-        } else {
-          card.classList.add("opacity-60");
+        card.classList.remove('hand-hover');
+        if (opt === qData.correct) {
+          card.classList.remove('border-pastelPurple-200', 'bg-white/90');
+          card.classList.add('border-emerald-500', 'bg-emerald-50/95');
+        } else if (opt === chosenLetter && !isCorrect) {
+          card.classList.remove('border-pastelPurple-200', 'bg-white/90');
+          card.classList.add('border-rose-500', 'bg-rose-50/95');
         }
       });
 
-      showFeedbackBanner(isCorrect, q.explanation, q.correct);
+      finalizeQuestion(isCorrect, qData.prompt, qData.explanation);
     }
 
-    function showFeedbackBanner(isCorrect, explanation, correctOptionLetter = null) {
-      const banner = document.getElementById("feedback-banner");
-      const icon = document.getElementById("feedback-icon");
-      const heading = document.getElementById("feedback-heading");
-      const expText = document.getElementById("feedback-explanation");
-      const nextBtnText = document.getElementById("next-btn-text");
-
-      banner.classList.remove("hidden", "border-emerald-400", "bg-emerald-50/90", "border-rose-400", "bg-rose-50/90");
-
+    // --- Feedback, Progression & Final Screen ---
+    function finalizeQuestion(isCorrect, promptText, explanationText) {
+      isAnswered = true;
+      const delta = isCorrect ? 10 : 0;
       if (isCorrect) {
-        banner.classList.add("border-emerald-400", "bg-emerald-50/90");
-        icon.className = "w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl shrink-0 font-bold shadow";
-        icon.textContent = "✓";
-        heading.className = "text-lg font-extrabold text-emerald-800";
-        heading.textContent = "Correct! (+10 Points)";
-      } else {
-        banner.classList.add("border-rose-400", "bg-rose-50/90");
-        icon.className = "w-12 h-12 rounded-2xl bg-rose-500 text-white flex items-center justify-center text-2xl shrink-0 font-bold shadow";
-        icon.textContent = "✕";
-        heading.className = "text-lg font-extrabold text-rose-800";
-        heading.textContent = correctOptionLetter
-          ? `Incorrect — The correct answer is ${correctOptionLetter}.`
-          : "Incorrect Arrangement.";
+        score += delta;
+        updateScoreHud();
       }
 
-      expText.textContent = explanation;
-      nextBtnText.textContent = state.currentIdx === QUESTIONS.length - 1 ? "View Final Results" : "Next Question";
+      document.getElementById('submitDiagramBtn').disabled = true;
+      document.getElementById('resetTokensBtn').disabled = true;
+
+      questionResults.push({
+        number: currentIndex + 1,
+        prompt: promptText,
+        correct: isCorrect,
+        points: delta
+      });
+
+      const panel = document.getElementById('feedbackPanel');
+      const badge = document.getElementById('feedbackBadge');
+      const title = document.getElementById('feedbackTitle');
+      const exp = document.getElementById('feedbackExplanation');
+      const nextBtn = document.getElementById('nextQuestionBtn');
+
+      panel.classList.remove('hidden', 'border-emerald-300', 'border-rose-300');
+
+      if (isCorrect) {
+        panel.classList.add('border-emerald-300');
+        badge.textContent = 'CORRECT +10 PTS';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-emerald-100 text-emerald-800 border border-emerald-300';
+        title.textContent = 'Spot-on cellular arrangement & concept!';
+      } else {
+        panel.classList.add('border-rose-300');
+        badge.textContent = 'INCORRECT +0 PTS';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-rose-100 text-rose-800 border border-rose-300';
+        title.textContent = 'Review this cell division detail:';
+      }
+
+      exp.textContent = explanationText;
+      nextBtn.textContent = currentIndex === 9 ? 'View Final Results →' : 'Next Question →';
     }
 
-    function nextQuestion() {
-      if (state.currentIdx < QUESTIONS.length - 1) {
-        state.currentIdx++;
-        renderCurrentQuestion();
+    function advanceQuestion() {
+      if (!isAnswered) return;
+      if (currentIndex < 9) {
+        currentIndex += 1;
+        renderQuestion(currentIndex);
       } else {
         showFinalResults();
       }
     }
 
-    function updateScoreHud() {
-      document.getElementById("score-display").textContent = state.score;
-    }
-
     function showFinalResults() {
-      document.getElementById("gameplay-screen").classList.add("hidden");
-      document.getElementById("gameplay-screen").classList.remove("flex");
-      document.getElementById("results-screen").classList.remove("hidden");
+      document.getElementById('hudProgressBar').style.width = '100%';
+      document.getElementById('hudQuestionLabel').textContent = 'Completed 10/10';
+      document.getElementById('gameStage').classList.add('hidden');
+      document.getElementById('gameStage').classList.remove('flex');
+      document.getElementById('resultsScreen').classList.remove('hidden');
 
-      document.getElementById("final-score").textContent = state.score;
-      document.getElementById("final-correct").textContent = state.correctCount;
-      document.getElementById("final-incorrect").textContent = state.incorrectCount;
+      const correctCount = questionResults.filter(r => r.correct).length;
+      const incorrectCount = 10 - correctCount;
 
-      const msgEl = document.getElementById("completion-message");
-      if (state.score >= 80) {
-        msgEl.textContent = "🌟 Outstanding! You demonstrated master-level understanding of Mitosis and Meiosis cell division stages!";
-      } else if (state.score >= 50) {
-        msgEl.textContent = "👏 Great effort! You have a solid grasp of chromosome movement during cell division. Try again to aim for 100/100!";
+      document.getElementById('finalScoreText').textContent = `${score} / 100`;
+      document.getElementById('finalCorrectText').textContent = `${correctCount}`;
+      document.getElementById('finalIncorrectText').textContent = `${incorrectCount}`;
+
+      let msg = '';
+      if (score >= 90) {
+        msg = 'Outstanding laboratory mastery! You navigated Mitosis and Meiosis structures and concepts like a true cell biologist.';
+      } else if (score >= 70) {
+        msg = 'Great work in the lab! You have a strong grasp of chromosome behaviour and cell division stages.';
+      } else if (score >= 50) {
+        msg = 'Solid effort! Review the explanations below and replay to sharpen your Mitosis and Meiosis precision.';
       } else {
-        msgEl.textContent = "🔬 Keep practicing! Review the chromosome phases in Mitosis and Meiosis and replay the AR lab challenge.";
+        msg = 'Good first run through the lab! Use the explanations to review chromosome alignment and separation, then try again.';
       }
+      document.getElementById('completionMessage').textContent = msg;
+
+      const listEl = document.getElementById('questionSummaryList');
+      listEl.innerHTML = '';
+      questionResults.forEach(item => {
+        const row = document.createElement('div');
+        row.className = `p-3 rounded-2xl border text-xs sm:text-sm flex items-center justify-between gap-3 ${
+          item.correct ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950' : 'bg-rose-50/80 border-rose-200 text-rose-950'
+        }`;
+        row.innerHTML = `
+          <span class="font-semibold truncate"><strong>Q${item.number}:</strong> ${item.prompt}</span>
+          <span class="font-mono font-bold shrink-0">${item.correct ? '✓ +10' : '✕ 0'}</span>
+        `;
+        listEl.appendChild(row);
+      });
     }
 
-    function restartGame() {
-      launchGame();
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById("toast-msg");
-      toast.textContent = msg;
-      toast.classList.remove("hidden");
-      clearTimeout(toast._timer);
-      toast._timer = setTimeout(() => toast.classList.add("hidden"), 2200);
-    }
+    // Initialize HUD on load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateTrackingUI();
+    });
   </script>
 </body>
 </html>
