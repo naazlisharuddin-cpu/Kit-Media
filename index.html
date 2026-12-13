@@ -8,13 +8,12 @@
   <!-- Google Fonts: Space Grotesk & Inter for futuristic lab aesthetic -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- MediaPipe Hands & Camera Utils via jsDelivr CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <!-- MediaPipe Hands & Drawing Utils via jsDelivr CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
 
@@ -28,11 +27,8 @@
           },
           colors: {
             labBlue: '#E0F2FE',
-            labBlueAccent: '#38BDF8',
             labPurple: '#EDE9FE',
-            labPurpleAccent: '#A855F7',
             labPink: '#FCE7F3',
-            labPinkAccent: '#EC4899',
           }
         }
       }
@@ -49,29 +45,27 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at 12% 18%, #E0F2FE 0%, #EDE9FE 48%, #FCE7F3 100%);
+      background: radial-gradient(circle at 12% 15%, #E0F2FE 0%, #EDE9FE 50%, #FCE7F3 100%);
       font-family: 'Inter', sans-serif;
       overflow-x: hidden;
       color: #1E1B4B;
     }
 
-    /* Futuristic glassmorphic cards */
     .glass-panel {
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.80);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 12px 32px -8px rgba(139, 92, 246, 0.16), 0 4px 12px -2px rgba(56, 189, 248, 0.12);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 14px 34px -10px rgba(139, 92, 246, 0.16), 0 4px 14px -2px rgba(56, 189, 248, 0.12);
     }
 
     .glass-dark-hud {
-      background: rgba(23, 21, 59, 0.85);
+      background: rgba(23, 21, 59, 0.88);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(168, 85, 247, 0.35);
+      border: 1px solid rgba(168, 85, 247, 0.38);
     }
 
-    /* Subtle sci-fi background grid */
     .lab-grid-bg {
       background-image:
         linear-gradient(to right, rgba(168, 85, 247, 0.06) 1px, transparent 1px),
@@ -79,15 +73,14 @@
       background-size: 32px 32px;
     }
 
-    /* Animated floating cytoplasm particles */
     @keyframes floatSlow {
       0%, 100% { transform: translateY(0px) scale(1); opacity: 0.45; }
-      50% { transform: translateY(-10px) scale(1.08); opacity: 0.75; }
+      50% { transform: translateY(-9px) scale(1.07); opacity: 0.75; }
     }
 
     @keyframes pulseGlow {
       0%, 100% { filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.45)); }
-      50% { filter: drop-shadow(0 0 14px rgba(236, 72, 153, 0.75)); }
+      50% { filter: drop-shadow(0 0 14px rgba(236, 72, 153, 0.72)); }
     }
 
     .animate-float {
@@ -98,72 +91,76 @@
       animation: pulseGlow 2.4s ease-in-out infinite;
     }
 
-    /* Custom Hand Cursor */
+    /* Dual Hand Cursors */
     .hand-cursor {
       position: fixed;
       top: 0;
       left: 0;
-      width: 68px;
-      height: 68px;
-      margin-left: -34px;
-      margin-top: -34px;
+      width: 72px;
+      height: 72px;
+      margin-left: -36px;
+      margin-top: -36px;
       pointer-events: none;
       z-index: 9999;
-      transition: transform 0.04s linear;
+      transition: transform 0.035s linear;
       display: none;
     }
 
-    /* Draggable biological tokens */
+    /* Draggable Biological Structure Cards */
     .bio-token {
       touch-action: none;
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease, border-color 0.15s ease;
       cursor: grab;
     }
 
-    .bio-token:active, .bio-token.grabbed {
+    .bio-token:active,
+    .bio-token.grabbed {
       cursor: grabbing;
-      transform: scale(1.08) !important;
+      transform: scale(1.06) !important;
       z-index: 60 !important;
     }
 
     .bio-token.grabbed-L {
-      box-shadow: 0 16px 32px rgba(56, 189, 248, 0.35), 0 0 0 3.5px #38BDF8;
+      box-shadow: 0 14px 28px rgba(56, 189, 248, 0.38), 0 0 0 3.5px #38BDF8;
+      border-color: #38BDF8 !important;
     }
 
     .bio-token.grabbed-R {
-      box-shadow: 0 16px 32px rgba(244, 114, 182, 0.35), 0 0 0 3.5px #F472B6;
+      box-shadow: 0 14px 28px rgba(244, 114, 182, 0.38), 0 0 0 3.5px #F472B6;
+      border-color: #F472B6 !important;
     }
 
     .bio-token.hovered-L {
-      box-shadow: 0 0 0 3px #38BDF8, 0 10px 22px rgba(56, 189, 248, 0.28);
-      transform: scale(1.04);
+      box-shadow: 0 0 0 3px #38BDF8, 0 10px 20px rgba(56, 189, 248, 0.25);
+      border-color: #38BDF8 !important;
+      transform: scale(1.03);
     }
 
     .bio-token.hovered-R {
-      box-shadow: 0 0 0 3px #F472B6, 0 10px 22px rgba(244, 114, 182, 0.28);
-      transform: scale(1.04);
+      box-shadow: 0 0 0 3px #F472B6, 0 10px 20px rgba(244, 114, 182, 0.25);
+      border-color: #F472B6 !important;
+      transform: scale(1.03);
     }
 
-    /* Drop zone highlights */
-    .drop-zone-active-L {
-      stroke: #38BDF8 !important;
+    /* Unlabeled Target Slot Hover States */
+    .slot-hover-L {
+      stroke: #0284C7 !important;
       stroke-width: 3.5 !important;
-      fill: rgba(56, 189, 248, 0.18) !important;
+      fill: rgba(56, 189, 248, 0.22) !important;
     }
 
-    .drop-zone-active-R {
-      stroke: #F472B6 !important;
+    .slot-hover-R {
+      stroke: #DB2777 !important;
       stroke-width: 3.5 !important;
-      fill: rgba(244, 114, 182, 0.18) !important;
+      fill: rgba(244, 114, 182, 0.22) !important;
     }
 
-    /* Pinch hover button highlight */
+    /* Gesture Button Hover Highlight */
     .pinch-target-hover {
       transform: translateY(-2px) scale(1.02);
       box-shadow: 0 0 0 3px #A855F7, 0 12px 24px rgba(168, 85, 247, 0.28) !important;
     }
 
-    /* Mirror webcam feed */
     .mirrored-video {
       transform: scaleX(-1);
     }
@@ -171,31 +168,32 @@
 </head>
 <body class="lab-grid-bg min-h-screen flex flex-col justify-between">
 
-  <!-- Optional Fullscreen Subtle AR Webcam Backdrop (Toggleable) -->
+  <!-- Optional Fullscreen Subtle AR Backdrop -->
   <video id="ar-bg-video" class="fixed inset-0 w-full h-full object-cover mirrored-video opacity-0 pointer-events-none transition-opacity duration-500 z-0" autoplay playsinline muted></video>
 
-  <!-- Dual Hand-Tracking Cursors Overlay (Left = Sky Blue, Right = Pastel Pink) -->
+  <!-- LEFT HAND CURSOR (Electric / Pastel Blue) -->
   <div id="hand-cursor-L" class="hand-cursor" aria-hidden="true">
     <svg viewBox="0 0 80 80" class="w-full h-full overflow-visible">
       <circle id="cursor-halo-L" cx="40" cy="40" r="30" fill="rgba(56, 189, 248, 0.18)" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="6 4" />
       <circle id="cursor-progress-L" cx="40" cy="40" r="24" fill="none" stroke="#0284C7" stroke-width="4.5" stroke-linecap="round"
         stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 40 40)" />
-      <circle id="cursor-core-L" cx="40" cy="40" r="9" fill="#38BDF8" stroke="#FFFFFF" stroke-width="2.5" />
-      <text x="40" y="43.5" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="800" font-family="Space Grotesk, sans-serif">L</text>
-      <rect x="10" y="64" width="60" height="16" rx="8" fill="#0C4A6E" opacity="0.92" />
-      <text id="cursor-label-L" x="40" y="75" text-anchor="middle" fill="#FFFFFF" font-size="8" font-weight="700" font-family="Space Grotesk, sans-serif">L • OPEN</text>
+      <circle id="cursor-core-L" cx="40" cy="40" r="10" fill="#38BDF8" stroke="#FFFFFF" stroke-width="2.5" />
+      <text x="40" y="44" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800" font-family="Space Grotesk, sans-serif">L</text>
+      <rect x="8" y="64" width="64" height="16" rx="8" fill="#0C4A6E" opacity="0.92" />
+      <text id="cursor-label-L" x="40" y="75" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="700" font-family="Space Grotesk, sans-serif">L • OPEN</text>
     </svg>
   </div>
 
+  <!-- RIGHT HAND CURSOR (Vibrant / Pastel Pink) -->
   <div id="hand-cursor-R" class="hand-cursor" aria-hidden="true">
     <svg viewBox="0 0 80 80" class="w-full h-full overflow-visible">
       <circle id="cursor-halo-R" cx="40" cy="40" r="30" fill="rgba(244, 114, 182, 0.18)" stroke="#F472B6" stroke-width="2.5" stroke-dasharray="6 4" />
       <circle id="cursor-progress-R" cx="40" cy="40" r="24" fill="none" stroke="#DB2777" stroke-width="4.5" stroke-linecap="round"
         stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 40 40)" />
-      <circle id="cursor-core-R" cx="40" cy="40" r="9" fill="#F472B6" stroke="#FFFFFF" stroke-width="2.5" />
-      <text x="40" y="43.5" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="800" font-family="Space Grotesk, sans-serif">R</text>
-      <rect x="10" y="64" width="60" height="16" rx="8" fill="#831843" opacity="0.92" />
-      <text id="cursor-label-R" x="40" y="75" text-anchor="middle" fill="#FFFFFF" font-size="8" font-weight="700" font-family="Space Grotesk, sans-serif">R • OPEN</text>
+      <circle id="cursor-core-R" cx="40" cy="40" r="10" fill="#F472B6" stroke="#FFFFFF" stroke-width="2.5" />
+      <text x="40" y="44" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800" font-family="Space Grotesk, sans-serif">R</text>
+      <rect x="8" y="64" width="64" height="16" rx="8" fill="#831843" opacity="0.92" />
+      <text id="cursor-label-R" x="40" y="75" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="700" font-family="Space Grotesk, sans-serif">R • OPEN</text>
     </svg>
   </div>
 
@@ -204,177 +202,175 @@
     <div class="max-w-7xl mx-auto glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand & Title -->
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 via-purple-500 to-pink-500 flex items-center justify-center text-white shadow-md animate-glow">
-          <!-- DNA / Cell Icon -->
+        <button id="home-menu-btn" type="button"
+          class="pinch-clickable w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 via-purple-500 to-pink-500 flex items-center justify-center text-white shadow-md animate-glow"
+          title="Return to Main Menu">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="12" cy="12" r="9" stroke-opacity="0.45" />
+            <circle cx="12" cy="12" r="9" stroke-opacity="0.5" />
             <path d="M8 7c2 2 6 2 8 0M8 17c2-2 6-2 8 0M9.5 12h5" stroke-linecap="round" />
             <circle cx="9" cy="12" r="1.5" fill="currentColor" />
             <circle cx="15" cy="12" r="1.5" fill="currentColor" />
           </svg>
-        </div>
+        </button>
         <div>
           <div class="flex items-center gap-2">
             <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 border border-purple-200">AR Biology Lab</span>
-            <span id="part-badge" class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 border border-sky-200">Part A: Cell Diagram</span>
+            <span id="part-badge" class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 border border-sky-200">Main Menu</span>
           </div>
-          <h1 class="font-display font-bold text-base sm:text-xl tracking-tight text-indigo-950">
+          <div class="font-display font-bold text-base sm:text-xl tracking-tight text-indigo-950">
             CELL DIVISION: HANDS-ON CHALLENGE
-          </h1>
+          </div>
         </div>
       </div>
 
-      <!-- Progress Bar & Question Counter -->
+      <!-- Progress Bar -->
       <div class="flex-1 min-w-[200px] max-w-md mx-2">
         <div class="flex justify-between items-center text-xs font-semibold text-indigo-900 mb-1">
-          <span id="progress-text">Question 1 / 10</span>
-          <span id="progress-percent" class="text-purple-600">10%</span>
+          <span id="progress-text">Question 0 / 10</span>
+          <span id="progress-percent" class="text-purple-600">0%</span>
         </div>
         <div class="w-full h-3 bg-indigo-100/90 rounded-full overflow-hidden p-0.5 border border-purple-200/70">
-          <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-sky-400 via-purple-500 to-pink-500 transition-all duration-500" style="width: 10%;"></div>
+          <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-sky-400 via-purple-500 to-pink-500 transition-all duration-500" style="width: 0%;"></div>
         </div>
       </div>
 
-      <!-- Score & Mode Controls -->
+      <!-- Score & Fallback Mode Toggle -->
       <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-        <!-- Score Counter -->
         <div class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-500 text-white shadow-sm flex items-center gap-2">
-          <span class="text-xs uppercase tracking-wider opacity-90 font-semibold">Score</span>
+          <span class="text-xs uppercase tracking-wider opacity-90 font-semibold">Marks</span>
           <span id="score-display" class="font-display font-bold text-lg leading-none">0 / 100</span>
         </div>
 
-        <!-- Mode Switch Button (Hand-Tracking vs Mouse/Touch Fallback) -->
-        <button id="mode-toggle-btn" type="button"
+        <button id="fallback-mode-btn" type="button"
           class="pinch-clickable px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-2 bg-sky-50 hover:bg-sky-100 text-sky-900 border-sky-300 shadow-sm"
-          title="Switch between Webcam Hand-Tracking and Mouse/Touch Fallback Mode">
-          <span id="mode-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="mode-label">Initializing Camera...</span>
+          title="Switch between Dual-Hand Camera Tracking and Mouse/Touch Fallback Mode">
+          <span id="mode-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <span id="mode-label">Camera Idle (Fallback Ready)</span>
         </button>
 
-        <!-- AR Backdrop Opacity Toggle -->
         <button id="ar-bg-toggle-btn" type="button"
           class="pinch-clickable hidden sm:flex px-2.5 py-2 rounded-xl text-xs font-semibold border border-purple-200 bg-white/80 hover:bg-purple-50 text-purple-900 items-center gap-1.5 transition"
           title="Toggle full-screen translucent AR camera feed">
-          <span>AR View: Off</span>
+          <span>AR Backdrop: Off</span>
         </button>
       </div>
     </div>
 
-    <!-- Fallback / Status Info Banner -->
-    <div id="status-banner" class="max-w-7xl mx-auto mt-2 px-4 py-2 rounded-xl bg-amber-50/95 border border-amber-300 text-amber-900 text-xs sm:text-sm flex items-center justify-between gap-3 shadow-sm">
+    <!-- Status & Camera Guidance Banner -->
+    <div id="status-banner" class="max-w-7xl mx-auto mt-2 px-4 py-2 rounded-xl bg-purple-50/95 border border-purple-200 text-indigo-950 text-xs sm:text-sm flex items-center justify-between gap-3 shadow-sm">
       <div class="flex items-center gap-2">
-        <span class="font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[11px] uppercase">Dual-Hand AR</span>
-        <span id="status-banner-text">Requesting webcam access for dual-hand tracking. Raise BOTH hands (Left = Blue, Right = Pink) and pinch thumb + index finger!</span>
+        <span class="font-bold px-2 py-0.5 rounded bg-purple-200 text-purple-950 text-[11px] uppercase shrink-0">Lab Status</span>
+        <span id="status-banner-text">Click "Camera Activation" on the Main Menu to enable real-time dual-hand tracking, or use Mouse / Touch Fallback Mode anytime.</span>
       </div>
-      <button id="enable-camera-retry-btn" type="button" class="hidden shrink-0 px-3 py-1 rounded-lg bg-purple-600 text-white font-semibold text-xs hover:bg-purple-700 transition">
-        Retry Camera
+      <button id="banner-camera-btn" type="button" class="pinch-clickable shrink-0 px-3 py-1 rounded-lg bg-purple-600 text-white font-semibold text-xs hover:bg-purple-700 transition">
+        Activate Camera
       </button>
     </div>
   </header>
 
-  <!-- MAIN INTERACTIVE ARENA -->
+  <!-- MAIN CONTENT AREA -->
   <main class="relative z-20 flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-2 flex flex-col">
 
-    <!-- START / WELCOME OVERLAY MODAL (Dismissible via Pinch or Click) -->
-    <section id="intro-screen" class="my-auto glass-panel rounded-3xl p-6 sm:p-10 max-w-3xl mx-auto text-center border-2 border-white">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-sky-100 via-purple-100 to-pink-100 border border-purple-200 text-purple-800 text-xs font-bold uppercase tracking-wider mb-4">
-        <span>Dual-Hand Interactive AR Biology Simulation</span>
+    <!-- 1. MAIN MENU SCREEN -->
+    <section id="main-menu-screen" class="my-auto glass-panel rounded-3xl p-6 sm:p-10 max-w-3xl mx-auto text-center border-2 border-white">
+      <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-gradient-to-r from-sky-100 via-purple-100 to-pink-100 border border-purple-200 text-purple-800 text-xs font-bold uppercase tracking-wider mb-4">
+        <span>Secondary School Biology • Mitosis &amp; Meiosis</span>
       </div>
-      <h2 class="font-display font-bold text-3xl sm:text-4xl text-indigo-950 mb-3">
-        Master Mitosis &amp; Meiosis With Both Hands
-      </h2>
-      <p class="text-slate-700 text-sm sm:text-base max-w-2xl mx-auto mb-6 leading-relaxed">
-        Step into the virtual cell biology lab! Use <strong class="text-sky-600">BOTH hands simultaneously</strong> in front of your webcam to grab and arrange two chromosomes at once across <strong class="text-purple-700">5 Diagram Challenges</strong> and <strong class="text-pink-600">5 Quiz Questions</strong>.
+
+      <h1 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-indigo-950 leading-tight">
+        CELL DIVISION
+      </h1>
+      <div class="font-display font-bold text-xl sm:text-2xl bg-gradient-to-r from-sky-500 via-purple-600 to-pink-500 bg-clip-text text-transparent mt-0.5 mb-2">
+        HANDS-ON CHALLENGE
+      </div>
+      <p class="text-indigo-900 font-semibold text-base sm:text-lg mb-5">
+        Learn, Arrange and Test Your Knowledge!
       </p>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left mb-7">
-        <div class="p-4 rounded-2xl bg-sky-50/90 border border-sky-200">
-          <div class="w-8 h-8 rounded-lg bg-sky-500 text-white font-bold flex items-center justify-center mb-2">1</div>
-          <h3 class="font-display font-bold text-sm text-sky-950 mb-1">Raise Both Hands</h3>
-          <p class="text-xs text-slate-600">Your <strong class="text-sky-600">Left Hand (L)</strong> controls the blue cursor and your <strong class="text-pink-600">Right Hand (R)</strong> controls the pink cursor.</p>
-        </div>
-        <div class="p-4 rounded-2xl bg-purple-50/90 border border-purple-200">
-          <div class="w-8 h-8 rounded-lg bg-purple-600 text-white font-bold flex items-center justify-center mb-2">2</div>
-          <h3 class="font-display font-bold text-sm text-purple-950 mb-1">Dual Pinch &amp; Grab</h3>
-          <p class="text-xs text-slate-600">Pinch <strong>thumb + index finger</strong> on each hand independently to hold two structures simultaneously!</p>
-        </div>
-        <div class="p-4 rounded-2xl bg-pink-50/90 border border-pink-200">
-          <div class="w-8 h-8 rounded-lg bg-pink-500 text-white font-bold flex items-center justify-center mb-2">3</div>
-          <h3 class="font-display font-bold text-sm text-pink-950 mb-1">Release to Snap</h3>
-          <p class="text-xs text-slate-600">Open your fingers over the matching target circles on the cell diagram to lock structures in place.</p>
-        </div>
-      </div>
+      <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto mb-7 leading-relaxed">
+        Manipulate chromosomes and spindle fibres across unlabeled cell diagrams and answer multiple-choice challenges using <strong>both hands simultaneously</strong> via webcam pinch gestures—or play with <strong>Mouse &amp; Touch Fallback Mode</strong>.
+      </p>
 
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+      <!-- Main Menu Action Buttons -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
         <button id="start-game-btn" type="button"
           class="pinch-clickable w-full sm:w-auto px-8 py-4 rounded-2xl font-display font-bold text-lg text-white bg-gradient-to-r from-sky-500 via-purple-600 to-pink-500 hover:opacity-95 shadow-lg shadow-purple-500/25 transition transform hover:scale-[1.02]">
-          Start Challenge (Pinch or Click)
+          Start Game
+        </button>
+
+        <button id="open-instructions-btn" type="button"
+          class="pinch-clickable w-full sm:w-auto px-6 py-4 rounded-2xl font-display font-bold text-base text-indigo-950 bg-white hover:bg-purple-50 border-2 border-purple-200 shadow-sm transition">
+          Instructions
+        </button>
+
+        <button id="camera-activation-btn" type="button"
+          class="pinch-clickable w-full sm:w-auto px-6 py-4 rounded-2xl font-display font-bold text-base text-sky-950 bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 shadow-sm transition">
+          Camera Activation
         </button>
       </div>
     </section>
 
-    <!-- GAMEPLAY WORKSPACE (Hidden until Start) -->
+    <!-- 2. GAMEPLAY SCREEN -->
     <section id="game-screen" class="hidden flex-1 flex flex-col gap-3">
 
-      <!-- Question Prompt Header -->
-      <div class="glass-panel rounded-2xl px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <!-- Question Header & Score/Progress Summary -->
+      <div class="glass-panel rounded-2xl px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <span id="question-category-tag" class="text-xs font-bold uppercase tracking-wider text-purple-600">Question 1 • Mitosis Diagram</span>
+          <span id="question-category-tag" class="text-xs font-bold uppercase tracking-wider text-purple-600">Question 1 / 10 • Mitosis Diagram</span>
           <h2 id="question-title" class="font-display font-bold text-lg sm:text-2xl text-indigo-950 leading-snug">
             Arrange the chromosomes and spindle fibres to represent Metaphase in Mitosis.
           </h2>
+          <p id="question-subinstruction" class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            Pinch and drag structures from the selection bank into the cell diagram, then select Submit Answer.
+          </p>
         </div>
-        <div id="part-a-counter-pill" class="shrink-0 px-3.5 py-1.5 rounded-xl bg-purple-100 text-purple-900 border border-purple-200 text-xs font-bold">
-          Placed: <span id="placed-count">0</span> / <span id="total-targets-count">4</span>
+
+        <div id="diagram-actions-box" class="flex items-center gap-2 shrink-0 flex-wrap">
+          <button id="clear-slots-btn" type="button"
+            class="pinch-clickable px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 shadow-sm transition">
+            Clear Diagram
+          </button>
+          <button id="submit-diagram-btn" type="button"
+            class="pinch-clickable px-5 py-2.5 rounded-xl font-display font-bold text-sm text-white bg-gradient-to-r from-purple-600 to-pink-500 hover:opacity-95 shadow-md transition">
+            Submit Answer
+          </button>
         </div>
       </div>
 
-      <!-- PART A VIEW: CELL DIAGRAM + SCATTERED STRUCTURES TRAY -->
+      <!-- PART A: CELL DIAGRAM ARRANGEMENT WORKSPACE -->
       <div id="part-a-container" class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
-        <!-- Left / Top Tray: Scattered Biological Structures -->
+        <!-- Mixed Biological Structures Selection Bank (No hints on cell diagram) -->
         <div class="lg:col-span-4 glass-panel rounded-3xl p-4 flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center justify-between mb-1.5">
               <h3 class="font-display font-bold text-sm uppercase tracking-wider text-indigo-900">Biological Structures</h3>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-pink-100 text-pink-700">Pinch &amp; Drag</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">Pinch &amp; Drag</span>
             </div>
             <p class="text-xs text-slate-600 mb-3">
-              Grab each structure and drop it onto its matching dashed zone inside the cell.
+              Structures are mixed and include distractors. Use <strong>Left (L)</strong> or <strong>Right (R)</strong> hand—or both at once!
             </p>
-
-            <!-- Draggable Items Container -->
-            <div id="draggable-tray" class="grid grid-cols-2 gap-2.5 min-h-[220px]">
-              <!-- Dynamically injected draggable biological tokens -->
+            <div id="draggable-tray" class="grid grid-cols-2 gap-2.5">
+              <!-- Draggable structure tokens rendered dynamically -->
             </div>
           </div>
 
-          <!-- Gesture Helper Legend inside Tray -->
           <div class="mt-4 pt-3 border-t border-purple-100 flex items-center justify-between text-[11px] text-slate-600">
             <span class="flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> L = Left Hand
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> Left Hand (L)
             </span>
             <span class="flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-pink-400 inline-block"></span> R = Right Hand
+              <span class="w-2.5 h-2.5 rounded-full bg-pink-400 inline-block"></span> Right Hand (R)
             </span>
-            <button id="reset-pieces-btn" type="button" class="pinch-clickable text-purple-700 font-bold hover:underline">
-              Reset Pieces
-            </button>
+            <span>Max: 10 Marks</span>
           </div>
         </div>
 
-        <!-- Center / Right: Interactive Animated Cell Diagram -->
+        <!-- Large Animated Cell Diagram (Strictly NO position labels or hints) -->
         <div class="lg:col-span-8 glass-panel rounded-3xl p-3 sm:p-5 flex flex-col items-center justify-center relative overflow-hidden">
-          <div class="w-full flex items-center justify-between text-xs font-semibold text-slate-500 mb-1 px-2">
-            <span id="cell-diagram-subtitle" class="text-purple-700 font-bold">Eukaryotic Cell (2n = 4)</span>
-            <span>Equator = Metaphase Plate</span>
-          </div>
-
-          <!-- Responsive SVG Cell Diagram Canvas -->
-          <div id="cell-stage-wrapper" class="w-full max-w-[680px] aspect-[16/11] relative flex items-center justify-center">
+          <div class="w-full max-w-[700px] aspect-[16/11] relative flex items-center justify-center">
             <svg id="cell-svg" viewBox="0 0 800 550" class="w-full h-full overflow-visible drop-shadow-sm">
               <defs>
-                <!-- Glowing Cell Membrane Gradient -->
                 <radialGradient id="cytoplasmGrad" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
                   <stop offset="65%" stop-color="#EDE9FE" stop-opacity="0.72" />
@@ -385,69 +381,41 @@
                   <stop offset="50%" stop-color="#A855F7" />
                   <stop offset="100%" stop-color="#EC4899" />
                 </linearGradient>
-                <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feGaussianBlur stdDeviation="4" result="blur" />
-                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                </filter>
               </defs>
 
-              <!-- Animated Cell Membrane -->
+              <!-- Outer Cell Membrane -->
               <ellipse cx="400" cy="275" rx="355" ry="235" fill="url(#cytoplasmGrad)" stroke="url(#membraneStroke)" stroke-width="7" />
               <ellipse cx="400" cy="275" rx="343" ry="223" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="10 8" opacity="0.75" />
 
-              <!-- Subtle Cytoplasm Organelle Particles -->
-              <g opacity="0.45">
+              <!-- Subtle Cytoplasm Particles -->
+              <g opacity="0.45" pointer-events="none">
                 <circle cx="170" cy="145" r="7" fill="#38BDF8" class="animate-float" />
                 <circle cx="630" cy="150" r="9" fill="#EC4899" class="animate-float" />
                 <circle cx="185" cy="405" r="8" fill="#A855F7" class="animate-float" />
                 <circle cx="615" cy="400" r="7" fill="#38BDF8" class="animate-float" />
-                <circle cx="290" cy="95" r="5" fill="#EC4899" />
-                <circle cx="510" cy="455" r="6" fill="#A855F7" />
               </g>
 
-              <!-- Equator / Metaphase Plate Reference Line -->
-              <line x1="400" y1="52" x2="400" y2="498" stroke="#A855F7" stroke-width="2" stroke-dasharray="8 8" opacity="0.45" />
-              <text x="400" y="34" text-anchor="middle" fill="#6B21A8" font-size="13" font-weight="700" font-family="Space Grotesk, sans-serif" letter-spacing="1.5">CELL EQUATOR</text>
+              <!-- Unlabeled Target Slots Layer (No text hints or labels) -->
+              <g id="target-slots-layer"></g>
 
-              <!-- Left & Right Cell Poles (Centrosomes) -->
-              <g id="pole-left" transform="translate(88, 275)">
-                <circle cx="0" cy="0" r="22" fill="#FCE7F3" stroke="#EC4899" stroke-width="3" />
-                <rect x="-9" y="-4" width="18" height="7" rx="3" fill="#EC4899" transform="rotate(25)" />
-                <rect x="-4" y="-9" width="7" height="18" rx="3" fill="#A855F7" transform="rotate(25)" />
-                <text x="0" y="38" text-anchor="middle" fill="#9D174D" font-size="12" font-weight="700">Pole A</text>
-              </g>
-
-              <g id="pole-right" transform="translate(712, 275)">
-                <circle cx="0" cy="0" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="3" />
-                <rect x="-9" y="-4" width="18" height="7" rx="3" fill="#0284C7" transform="rotate(-25)" />
-                <rect x="-4" y="-9" width="7" height="18" rx="3" fill="#A855F7" transform="rotate(-25)" />
-                <text x="0" y="38" text-anchor="middle" fill="#075985" font-size="12" font-weight="700">Pole B</text>
-              </g>
-
-              <!-- Dynamic Layer for Pre-existing Background Spindle Fibres (when relevant) -->
-              <g id="static-spindle-layer"></g>
-
-              <!-- Dynamic Layer for Target Drop Zones -->
-              <g id="drop-zones-layer"></g>
-
-              <!-- Dynamic Layer for Snapped / Completed Biological Structures -->
+              <!-- Placed Biological Structures Layer -->
               <g id="placed-structures-layer"></g>
             </svg>
           </div>
         </div>
       </div>
 
-      <!-- PART B VIEW: HAND GESTURE MULTIPLE-CHOICE QUIZ -->
+      <!-- PART B: HAND GESTURE MULTIPLE-CHOICE QUIZ -->
       <div id="part-b-container" class="hidden flex-1 flex flex-col justify-center max-w-4xl w-full mx-auto">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Option Cards A, B, C, D injected dynamically -->
+        <div id="mcq-options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Four large MCQ option cards A, B, C, D -->
         </div>
         <p class="text-center text-xs text-slate-600 mt-4">
-          Hover your hand cursor over an answer card and <strong>hold a pinch gesture</strong> (or click/tap) to lock in your choice.
+          Move your hand cursor over an option card and <strong>pinch</strong> to confirm (or click/tap in Fallback Mode).
         </p>
       </div>
 
-      <!-- INSTANT FEEDBACK & SCIENTIFIC EXPLANATION BANNER -->
+      <!-- FEEDBACK PANEL -->
       <div id="feedback-panel" class="hidden glass-panel rounded-2xl p-4 sm:p-5 border-2 transition-all">
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div class="flex items-start gap-3.5">
@@ -455,47 +423,48 @@
               ✓
             </div>
             <div>
-              <div class="flex items-center gap-2">
-                <h3 id="feedback-heading" class="font-display font-bold text-lg text-emerald-900">Excellent Work! +10 Points</h3>
-                <span id="feedback-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Scientifically Accurate</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 id="feedback-heading" class="font-display font-bold text-lg text-emerald-950">Correct!</h3>
+                <span id="feedback-marks-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-900">Marks Earned: 10 / 10</span>
               </div>
-              <p id="feedback-explanation" class="text-sm text-slate-700 mt-1 leading-relaxed">
-                During Metaphase of Mitosis, spindle fibres attach to centromeres and align all duplicated chromosomes single-file along the cell equator.
-              </p>
+              <p id="feedback-explanation" class="text-sm text-slate-700 mt-1 leading-relaxed"></p>
             </div>
           </div>
 
-          <button id="next-question-btn" type="button"
-            class="pinch-clickable shrink-0 w-full sm:w-auto px-6 py-3.5 rounded-xl font-display font-bold text-white bg-gradient-to-r from-purple-600 to-pink-500 hover:opacity-95 shadow-md transition flex items-center justify-center gap-2">
-            <span id="next-btn-label">Next Question</span>
-            <span>→</span>
-          </button>
+          <div class="flex items-center gap-2.5 shrink-0 w-full sm:w-auto">
+            <button id="try-again-btn" type="button"
+              class="hidden pinch-clickable flex-1 sm:flex-initial px-5 py-3.5 rounded-xl font-display font-bold text-indigo-950 bg-white hover:bg-amber-50 border-2 border-amber-300 shadow-sm transition">
+              Try Again
+            </button>
+            <button id="next-question-btn" type="button"
+              class="pinch-clickable flex-1 sm:flex-initial px-6 py-3.5 rounded-xl font-display font-bold text-white bg-gradient-to-r from-purple-600 to-pink-500 hover:opacity-95 shadow-md transition flex items-center justify-center gap-2">
+              <span id="next-btn-label">Next Question</span>
+              <span>→</span>
+            </button>
+          </div>
         </div>
       </div>
 
     </section>
 
-    <!-- FINAL RESULTS SCREEN -->
+    <!-- 3. FINAL RESULTS SCREEN -->
     <section id="results-screen" class="hidden my-auto glass-panel rounded-3xl p-6 sm:p-10 max-w-3xl mx-auto text-center border-2 border-white">
       <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold uppercase tracking-wider mb-3">
-        Lab Assessment Complete
+        Session Complete
       </div>
       <h2 class="font-display font-bold text-3xl sm:text-4xl text-indigo-950 mb-2">
-        Challenge Results
+        Final Results
       </h2>
-      <p id="results-mastery-msg" class="text-slate-700 text-sm sm:text-base max-w-xl mx-auto mb-6">
-        Outstanding mastery of Mitosis and Meiosis cell division stages!
-      </p>
+      <p id="results-performance-msg" class="text-slate-700 text-sm sm:text-base max-w-xl mx-auto mb-6"></p>
 
-      <!-- Score Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div class="p-5 rounded-2xl bg-gradient-to-br from-sky-50 to-purple-50 border border-purple-200">
           <div class="text-xs font-bold uppercase tracking-wider text-purple-700 mb-1">Total Score</div>
-          <div id="final-score-value" class="font-display font-bold text-4xl text-indigo-950">100 / 100</div>
+          <div id="final-score-value" class="font-display font-bold text-4xl text-indigo-950">0 / 100</div>
         </div>
         <div class="p-5 rounded-2xl bg-emerald-50/90 border border-emerald-200">
           <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">Correct Answers</div>
-          <div id="final-correct-value" class="font-display font-bold text-4xl text-emerald-700">10</div>
+          <div id="final-correct-value" class="font-display font-bold text-4xl text-emerald-700">0</div>
         </div>
         <div class="p-5 rounded-2xl bg-rose-50/90 border border-rose-200">
           <div class="text-xs font-bold uppercase tracking-wider text-rose-700 mb-1">Incorrect Answers</div>
@@ -503,48 +472,391 @@
         </div>
       </div>
 
-      <!-- Compact Question Breakdown -->
-      <div id="results-breakdown" class="grid grid-cols-5 sm:grid-cols-10 gap-2 mb-7">
-        <!-- Q1..Q10 status pills -->
-      </div>
+      <div id="results-breakdown" class="grid grid-cols-5 sm:grid-cols-10 gap-2 mb-7"></div>
 
       <button id="replay-game-btn" type="button"
         class="pinch-clickable px-8 py-4 rounded-2xl font-display font-bold text-lg text-white bg-gradient-to-r from-sky-500 via-purple-600 to-pink-500 hover:opacity-95 shadow-lg shadow-purple-500/25 transition transform hover:scale-[1.02]">
-        Play Again (Pinch or Click)
+        Replay Game
       </button>
     </section>
 
   </main>
 
-  <!-- PICTURE-IN-PICTURE WEBCAM HAND SKELETON MONITOR (Bottom-Right Corner) -->
-  <aside id="pip-camera-card" class="fixed bottom-3 right-3 z-40 w-44 sm:w-56 rounded-2xl overflow-hidden glass-dark-hud shadow-xl border border-purple-400/40 transition-all">
-    <div class="px-2.5 py-1.5 flex items-center justify-between text-[10px] font-bold text-white bg-indigo-950/80">
+  <!-- INSTRUCTIONS & CAMERA GUIDE MODAL -->
+  <div id="instructions-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-2xl w-full p-6 sm:p-8 border-2 border-white max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-display font-bold text-2xl text-indigo-950">How to Play &amp; Camera Setup</h2>
+        <button id="close-instructions-btn" type="button"
+          class="pinch-clickable w-9 h-9 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3.5 text-sm text-slate-700 leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200">
+          <h3 class="font-display font-bold text-sky-950 mb-1">1. Dual-Hand Pinch Controls (Left = Blue, Right = Pink)</h3>
+          <p>Show both hands to the camera. Touch your <strong>thumb tip and index finger tip</strong> together to <strong>pinch and grab</strong> a biological structure, move your hand while pinching to <strong>drag</strong>, and open your fingers to <strong>release/drop</strong> into a cell slot. Over an MCQ card or button, pinch to confirm.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-200">
+          <h3 class="font-display font-bold text-purple-950 mb-1">2. Unlabeled Cell Diagrams &amp; Partial Marks (KBAT)</h3>
+          <p>Cell diagram target zones do not show labels or hints. Drag the accurate structures (and ignore distractors) into position, then pinch or click <strong>Submit Answer</strong>. Each diagram question awards up to <strong>10 marks</strong> with partial credit per accurate structure. If not quite right, you can <strong>Try Again</strong>.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-pink-50 border border-pink-200">
+          <h3 class="font-display font-bold text-pink-950 mb-1">3. Camera Permissions &amp; Fallback Mode</h3>
+          <p>Click <strong>Camera Activation</strong> and allow browser camera access in well-lit conditions. If your camera is blocked or unavailable, toggle <strong>Fallback Mode</strong> in the top bar to drag structures and select answers using your mouse or touchscreen.</p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end">
+        <button id="got-it-instructions-btn" type="button"
+          class="pinch-clickable px-6 py-3 rounded-xl font-display font-bold text-white bg-gradient-to-r from-sky-500 via-purple-600 to-pink-500 shadow">
+          Got It
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEBCAM PREVIEW & HAND LANDMARK MONITOR (Bottom-Right) -->
+  <aside id="pip-camera-card" class="fixed bottom-3 right-3 z-40 w-44 sm:w-56 rounded-2xl overflow-hidden glass-dark-hud shadow-xl border border-purple-400/40">
+    <div class="px-2.5 py-1.5 flex items-center justify-between text-[10px] font-bold text-white bg-indigo-950/85">
       <span class="flex items-center gap-1.5">
         <span id="pip-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
         <span>DUAL-HAND CAM</span>
       </span>
-      <span id="pip-gesture-state" class="text-sky-300 uppercase">0 HANDS</span>
+      <span id="pip-gesture-state" class="text-sky-300 uppercase">IDLE</span>
     </div>
     <div class="relative aspect-[4/3] bg-slate-900">
       <video id="webcam-video" class="w-full h-full object-cover mirrored-video" autoplay playsinline muted></video>
       <canvas id="hand-skeleton-canvas" class="absolute inset-0 w-full h-full mirrored-video pointer-events-none"></canvas>
-      <div id="pip-fallback-overlay" class="hidden absolute inset-0 flex flex-col items-center justify-center p-2 text-center bg-slate-900/90 text-slate-200 text-[11px]">
-        <span class="font-bold text-sky-300 mb-0.5">Mouse / Touch Active</span>
-        <span class="text-[10px] text-slate-400">Drag pieces or click answers directly</span>
+      <div id="pip-fallback-overlay" class="absolute inset-0 flex flex-col items-center justify-center p-2 text-center bg-slate-900/90 text-slate-200 text-[11px]">
+        <span class="font-bold text-sky-300 mb-0.5">Camera Inactive</span>
+        <span class="text-[10px] text-slate-400">Use Camera Activation or Mouse/Touch</span>
       </div>
     </div>
   </aside>
 
-  <!-- INDEPENDENT FLOATING DRAG PROXIES FOR LEFT HAND, RIGHT HAND, AND MOUSE/TOUCH -->
+  <!-- DRAG PROXIES FOR LEFT HAND, RIGHT HAND, AND POINTER FALLBACK -->
   <div id="drag-proxy-L" class="fixed pointer-events-none z-50 hidden transform -translate-x-1/2 -translate-y-1/2"></div>
   <div id="drag-proxy-R" class="fixed pointer-events-none z-50 hidden transform -translate-x-1/2 -translate-y-1/2"></div>
   <div id="drag-proxy-pointer" class="fixed pointer-events-none z-50 hidden transform -translate-x-1/2 -translate-y-1/2"></div>
 
   <script>
-// ... existing code ... -->
-    // -----------------------------
-    // 4. APPLICATION STATE (DUAL-HAND ENABLED)
-    // -----------------------------
+    // =========================================================================
+    // 1. SYNTHESIZED WEB AUDIO FEEDBACK (NO EXTERNAL AUDIO FILES)
+    // =========================================================================
+    const SoundFX = (() => {
+      let ctx = null;
+      function ensureCtx() {
+        try {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === 'suspended') ctx.resume();
+        } catch (_) { /* Ignore audio errors */ }
+        return ctx;
+      }
+      function playTone(freq, duration, type = 'sine', gainVal = 0.08, delay = 0) {
+        try {
+          const c = ensureCtx();
+          if (!c) return;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+          gain.gain.setValueAtTime(gainVal, c.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(c.currentTime + delay);
+          osc.stop(c.currentTime + delay + duration);
+        } catch (_) { /* Ignore */ }
+      }
+      return {
+        grab: () => playTone(520, 0.07, 'triangle', 0.07),
+        drop: () => playTone(380, 0.08, 'sine', 0.07),
+        correct: () => {
+          playTone(523.25, 0.12, 'triangle', 0.09, 0);
+          playTone(659.25, 0.12, 'triangle', 0.09, 0.1);
+          playTone(783.99, 0.22, 'triangle', 0.1, 0.2);
+        },
+        retry: () => {
+          playTone(330, 0.14, 'sawtooth', 0.06, 0);
+          playTone(277.18, 0.18, 'sawtooth', 0.06, 0.12);
+        }
+      };
+    })();
+
+    // =========================================================================
+    // 2. SCIENTIFIC SVG BIOLOGICAL STRUCTURE ILLUSTRATIONS
+    // =========================================================================
+    const BioSVG = {
+      duplicatedChromosome(colorA = '#A855F7', colorB = '#7E22CE') {
+        return `
+          <g>
+            <path d="M-16,-24 C-6,-10 -6,10 -16,24" stroke="${colorA}" stroke-width="7" stroke-linecap="round" fill="none" />
+            <path d="M16,-24 C6,-10 6,10 16,24" stroke="${colorB}" stroke-width="7" stroke-linecap="round" fill="none" />
+            <circle cx="0" cy="0" r="6" fill="#FACC15" stroke="#854D0E" stroke-width="2" />
+          </g>
+        `;
+      },
+      spindleFibres() {
+        return `
+          <g>
+            <line x1="-34" y1="-16" x2="34" y2="16" stroke="#0284C7" stroke-width="3" stroke-linecap="round" />
+            <line x1="-34" y1="16" x2="34" y2="-16" stroke="#EC4899" stroke-width="3" stroke-linecap="round" />
+            <line x1="-36" y1="0" x2="36" y2="0" stroke="#8B5CF6" stroke-width="2.5" stroke-dasharray="4 3" />
+          </g>
+        `;
+      },
+      sisterChromatids(color = '#38BDF8', dir = 1) {
+        const dx = dir * 10;
+        return `
+          <g>
+            <path d="M${-6 - dx},-18 Q${2 - dx},0 ${-6 - dx},18" stroke="${color}" stroke-width="6.5" stroke-linecap="round" fill="none" />
+            <path d="M${6 + dx},-18 Q${-2 + dx},0 ${6 + dx},18" stroke="#EC4899" stroke-width="6.5" stroke-linecap="round" fill="none" />
+          </g>
+        `;
+      },
+      homologousPair() {
+        return `
+          <g>
+            <path d="M-22,-22 C-12,-8 -12,8 -22,22" stroke="#38BDF8" stroke-width="6.5" stroke-linecap="round" fill="none" />
+            <path d="M-4,-22 C-14,-8 -14,8 -4,22" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round" fill="none" />
+            <circle cx="-13" cy="0" r="4.5" fill="#FACC15" stroke="#854D0E" stroke-width="1.5" />
+
+            <path d="M8,-22 C18,-8 18,8 8,22" stroke="#F472B6" stroke-width="6.5" stroke-linecap="round" fill="none" />
+            <path d="M26,-22 C16,-8 16,8 26,22" stroke="#DB2777" stroke-width="6.5" stroke-linecap="round" fill="none" />
+            <circle cx="17" cy="0" r="4.5" fill="#FACC15" stroke="#854D0E" stroke-width="1.5" />
+          </g>
+        `;
+      },
+      cellPoles() {
+        return `
+          <g>
+            <circle cx="-18" cy="0" r="13" fill="#FCE7F3" stroke="#EC4899" stroke-width="2.5" />
+            <line x1="-23" y1="-4" x2="-13" y2="4" stroke="#9D174D" stroke-width="2.5" />
+            <circle cx="18" cy="0" r="13" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5" />
+            <line x1="13" y1="4" x2="23" y2="-4" stroke="#075985" stroke-width="2.5" />
+          </g>
+        `;
+      }
+    };
+
+    // =========================================================================
+    // 3. ALL 10 QUESTIONS (5 DIAGRAM ARRANGEMENT + 5 MULTIPLE-CHOICE)
+    // =========================================================================
+    const MASTER_QUESTIONS = [
+      // --- PART A: 5 DIAGRAM ARRANGEMENT QUESTIONS ---
+      {
+        id: 'Q1',
+        type: 'diagram',
+        category: 'Mitosis • Metaphase',
+        prompt: 'Arrange the chromosomes and spindle fibres to represent Metaphase in Mitosis.',
+        maxMarks: 10,
+        // Unlabeled target slots inside cell diagram (x, y, r, expectedStructId)
+        slots: [
+          { id: 's1', x: 400, y: 155, r: 34, expectedId: 'chrom_eq_top' },
+          { id: 's2', x: 400, y: 275, r: 34, expectedId: 'chrom_eq_mid' },
+          { id: 's3', x: 400, y: 395, r: 34, expectedId: 'chrom_eq_bot' },
+          { id: 's4', x: 245, y: 275, r: 42, expectedId: 'spindle_left' },
+          { id: 's5', x: 555, y: 275, r: 42, expectedId: 'spindle_right' }
+        ],
+        // Mixed structures including distractors (no hints on cell diagram)
+        structures: [
+          { id: 'chrom_eq_top', label: 'Chromosome', svg: () => BioSVG.duplicatedChromosome('#A855F7', '#7E22CE') },
+          { id: 'chrom_eq_mid', label: 'Chromosome', svg: () => BioSVG.duplicatedChromosome('#38BDF8', '#0284C7') },
+          { id: 'chrom_eq_bot', label: 'Chromosome', svg: () => BioSVG.duplicatedChromosome('#F472B6', '#DB2777') },
+          { id: 'spindle_left', label: 'Spindle Fibres', svg: () => BioSVG.spindleFibres() },
+          { id: 'spindle_right', label: 'Spindle Fibres', svg: () => BioSVG.spindleFibres() },
+          { id: 'distractor_poles', label: 'Cell Poles', svg: () => BioSVG.cellPoles() },
+          { id: 'distractor_homolog', label: 'Homologous Chromosomes', svg: () => BioSVG.homologousPair() }
+        ],
+        explanation: 'In Metaphase of Mitosis, duplicated chromosomes align individually along the equatorial plate while spindle fibres extend from opposite poles and attach to their centromeres.'
+      },
+      {
+        id: 'Q2',
+        type: 'diagram',
+        category: 'Mitosis • Anaphase',
+        prompt: 'Arrange the chromosomes to represent Anaphase in Mitosis.',
+        maxMarks: 10,
+        slots: [
+          { id: 's1', x: 210, y: 185, r: 36, expectedId: 'chromatids_left_1' },
+          { id: 's2', x: 210, y: 365, r: 36, expectedId: 'chromatids_left_2' },
+          { id: 's3', x: 590, y: 185, r: 36, expectedId: 'chromatids_right_1' },
+          { id: 's4', x: 590, y: 365, r: 36, expectedId: 'chromatids_right_2' }
+        ],
+        structures: [
+          { id: 'chromatids_left_1', label: 'Sister Chromatids', svg: () => BioSVG.sisterChromatids('#38BDF8', -1) },
+          { id: 'chromatids_left_2', label: 'Sister Chromatids', svg: () => BioSVG.sisterChromatids('#A855F7', -1) },
+          { id: 'chromatids_right_1', label: 'Sister Chromatids', svg: () => BioSVG.sisterChromatids('#38BDF8', 1) },
+          { id: 'chromatids_right_2', label: 'Sister Chromatids', svg: () => BioSVG.sisterChromatids('#A855F7', 1) },
+          { id: 'distractor_chrom', label: 'Chromosome', svg: () => BioSVG.duplicatedChromosome('#EC4899', '#9D174D') },
+          { id: 'distractor_homolog', label: 'Homologous Chromosomes', svg: () => BioSVG.homologousPair() }
+        ],
+        explanation: 'During Anaphase of Mitosis, centromeres divide and sister chromatids separate, moving as individual daughter chromosomes toward opposite poles.'
+      },
+      {
+        id: 'Q3',
+        type: 'diagram',
+        category: 'Meiosis I • Metaphase I',
+        prompt: 'Arrange homologous chromosome pairs to represent Metaphase I in Meiosis.',
+        maxMarks: 10,
+        slots: [
+          { id: 's1', x: 400, y: 185, r: 42, expectedId: 'homolog_pair_1' },
+          { id: 's2', x: 400, y: 365, r: 42, expectedId: 'homolog_pair_2' },
+          { id: 's3', x: 240, y: 275, r: 40, expectedId: 'spindle_1' },
+          { id: 's4', x: 560, y: 275, r: 40, expectedId: 'spindle_2' }
+        ],
+        structures: [
+          { id: 'homolog_pair_1', label: 'Homologous Chromosomes', svg: () => BioSVG.homologousPair() },
+          { id: 'homolog_pair_2', label: 'Homologous Chromosomes', svg: () => BioSVG.homologousPair() },
+          { id: 'spindle_1', label: 'Spindle Fibres', svg: () => BioSVG.spindleFibres() },
+          { id: 'spindle_2', label: 'Spindle Fibres', svg: () => BioSVG.spindleFibres() },
+          { id: 'distractor_poles', label: 'Cell Poles', svg: () => BioSVG.cellPoles() },
+          { id: 'distractor_sis', label: 'Sister Chromatids', svg: () => BioSVG.sisterChromatids('#F472B6', 1) }
+        ],
+        explanation: 'In Metaphase I of Meiosis, homologous chromosome pairs (bivalents/tetrads) line up side by side along the equatorial plate, each consisting of two sister chromatids.'
+      },
+      {
+        id: 'Q4',
+        type: 'diagram',
+        category: 'Meiosis I • Anaphase I',
+        prompt: 'Arrange the chromosomes to represent Anaphase I in Meiosis.',
+        maxMarks: 10,
+        slots: [
+          { id: 's1', x: 215, y: 195, r: 36, expectedId: 'homolog_l1' },
+          { id: 's2', x: 215, y: 355, r: 36, expectedId: 'homolog_l2' },
+          { id: 's3', x: 585, y: 195, r: 36, expectedId: 'homolog_r1' },
+          { id: 's4', x: 585, y: 355, r: 36, expectedId: 'homolog_r2' }
+        ],
+        structures: [
+          { id: 'homolog_l1', label: 'Homologous Chromosomes', svg: () => BioSVG.duplicatedChromosome('#38BDF8', '#0284C7') },
+          { id: 'homolog_l2', label: 'Homologous Chromosomes', svg: () => BioSVG.duplicatedChromosome('#F472B6', '#DB2777') },
+          { id: 'homolog_r1', label: 'Homologous Chromosomes', svg: () => BioSVG.duplicatedChromosome('#F472B6', '#DB2777') },
+          { id: 'homolog_r2', label: 'Homologous Chromosomes', svg: () => BioSVG.duplicatedChromosome('#38BDF8', '#0284C7') },
+          { id: 'distractor_poles', label: 'Cell Poles', svg: () => BioSVG.cellPoles() },
+          { id: 'distractor_spindle', label: 'Spindle Fibres', svg: () => BioSVG.spindleFibres() }
+        ],
+        explanation: 'During Anaphase I of Meiosis, homologous chromosomes separate and move to opposite poles while sister chromatids remain attached at their centromeres.'
+      },
+      {
+        id: 'Q5',
+        type: 'diagram',
+        category: 'Meiosis II • Metaphase II',
+        prompt: 'Arrange the chromosomes to represent Metaphase II in Meiosis.',
+        maxMarks: 10,
+        slots: [
+          { id: 's1', x: 400, y: 165, r: 34, expectedId: 'chrom2_top' },
+          { id: 's2', x: 400, y: 385, r: 34, expectedId: 'chrom2_bot' },
+          { id: 's3', x: 245, y: 275, r: 40, expectedId: 'spindle2_l' },
+          { id: 's4', x: 555, y: 275, r: 40, expectedId: 'spindle2_r' }
+        ],
+        structures: [
+          { id: 'chrom2_top', label: 'Chromosome', svg: () => BioSVG.duplicatedChromosome('#A855F7', '#7E22CE') },
+          { id: 'chrom2_bot', label: 'Chromosome', svg: () => BioSVG.duplicatedChromosome('#EC4899', '#9D174D') },
+          { id: 'spindle2_l', label: 'Spindle Fibres', svg: () => BioSVG.spindleFibres() },
+          { id: 'spindle2_r', label: 'Spindle Fibres', svg: () => BioSVG.spindleFibres() },
+          { id: 'distractor_homolog', label: 'Homologous Chromosomes', svg: () => BioSVG.homologousPair() },
+          { id: 'distractor_poles', label: 'Cell Poles', svg: () => BioSVG.cellPoles() }
+        ],
+        explanation: 'In Metaphase II of Meiosis, chromosomes align individually along the equatorial plate with spindle fibres from opposite poles attaching to them.'
+      },
+
+      // --- PART B: 5 MULTIPLE-CHOICE QUESTIONS ---
+      {
+        id: 'Q6',
+        type: 'mcq',
+        category: 'Mitosis • Multiple Choice',
+        prompt: 'What happens during Prophase in Mitosis?',
+        maxMarks: 10,
+        options: [
+          { key: 'A', text: 'Chromosomes condense and become visible.' },
+          { key: 'B', text: 'Chromosomes line up at the equator.' },
+          { key: 'C', text: 'Sister chromatids separate.' },
+          { key: 'D', text: 'Two nuclei are formed.' }
+        ],
+        correctKey: 'A',
+        explanation: 'During Prophase of Mitosis, chromatin condenses into visible duplicated chromosomes, the nuclear envelope breaks down, and the mitotic spindle forms.'
+      },
+      {
+        id: 'Q7',
+        type: 'mcq',
+        category: 'Meiosis I • Multiple Choice',
+        prompt: 'What happens during Anaphase I in Meiosis?',
+        maxMarks: 10,
+        options: [
+          { key: 'A', text: 'Sister chromatids separate.' },
+          { key: 'B', text: 'Homologous chromosomes separate.' },
+          { key: 'C', text: 'Chromosomes line up individually.' },
+          { key: 'D', text: 'DNA replication occurs.' }
+        ],
+        correctKey: 'B',
+        explanation: 'Anaphase I separates homologous chromosomes toward opposite poles while sister chromatids stay joined together.'
+      },
+      {
+        id: 'Q8',
+        type: 'mcq',
+        category: 'Mitosis • Multiple Choice',
+        prompt: 'How many daughter cells are produced at the end of Mitosis?',
+        maxMarks: 10,
+        options: [
+          { key: 'A', text: 'One' },
+          { key: 'B', text: 'Two' },
+          { key: 'C', text: 'Three' },
+          { key: 'D', text: 'Four' }
+        ],
+        correctKey: 'B',
+        explanation: 'Mitosis followed by cytokinesis produces two genetically identical diploid daughter cells from one parent cell.'
+      },
+      {
+        id: 'Q9',
+        type: 'mcq',
+        category: 'Meiosis II • Multiple Choice',
+        prompt: 'What happens during Anaphase II in Meiosis?',
+        maxMarks: 10,
+        options: [
+          { key: 'A', text: 'Homologous chromosomes pair up.' },
+          { key: 'B', text: 'Chromosomes replicate.' },
+          { key: 'C', text: 'Sister chromatids separate.' },
+          { key: 'D', text: 'Two cells combine.' }
+        ],
+        correctKey: 'C',
+        explanation: 'During Anaphase II of Meiosis, sister chromatids separate and move toward opposite poles as individual chromosomes.'
+      },
+      {
+        id: 'Q10',
+        type: 'mcq',
+        category: 'Cell Division • Multiple Choice',
+        prompt: 'What is the main difference between Mitosis and Meiosis?',
+        maxMarks: 10,
+        options: [
+          { key: 'A', text: 'Mitosis produces four cells, while Meiosis produces two.' },
+          { key: 'B', text: 'Mitosis produces genetically identical daughter cells, while Meiosis produces genetically varied haploid cells.' },
+          { key: 'C', text: 'Both processes produce four identical cells.' },
+          { key: 'D', text: 'Meiosis only occurs in body cells.' }
+        ],
+        correctKey: 'B',
+        explanation: 'Mitosis produces two genetically identical diploid cells for growth and repair, whereas Meiosis produces four genetically varied haploid gametes via crossing over and independent assortment.'
+      }
+    ];
+
+    // Fisher-Yates shuffle returning a new randomized array without duplicates or omissions
+    function fisherYatesShuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // =========================================================================
+    // 4. APPLICATION STATE (DUAL-HAND + FALLBACK)
+    // =========================================================================
     function createHandSlot(side) {
       return {
         side, // 'L' or 'R'
@@ -555,36 +867,37 @@
         wasPinching: false,
         pinchHoldFrames: 0,
         hoveredButton: null,
-        draggingItem: null // { item, sourceEl }
+        dragging: null // { structItem, originSlotId }
       };
     }
 
     const state = {
+      screen: 'menu', // 'menu' | 'game' | 'results'
+      sessionQuestions: [],
       currentIndex: 0,
       score: 0,
-      resultsHistory: [], // array of booleans for Q1..Q10
-      questionAnswered: false,
+      questionMarks: [], // marks earned (0..10) per question
+      questionPassed: [], // boolean per question
+      questionSubmitted: false,
 
-      // Part A state
-      placedTargetIds: new Set(),
-      usedDraggableIds: new Set(),
-      pointerDrag: null, // { item, sourceEl } for mouse/touch fallback
+      // Diagram arrangement map: slotId -> structId
+      slotAssignments: {},
+      pointerDrag: null, // { structItem, originSlotId }
 
-      // Dual-Hand Tracking state ('L' = Left Hand, 'R' = Right Hand)
-      useCamera: true,
-      cameraReady: false,
-      arBgVisible: false,
+      // Camera & Dual-Hand state
+      cameraEnabled: false,
+      arBackdropOn: false,
       hands: {
         L: createHandSlot('L'),
         R: createHandSlot('R')
       }
     };
 
-    // DOM References
     const dom = {
-      introScreen: document.getElementById('intro-screen'),
+      mainMenuScreen: document.getElementById('main-menu-screen'),
       gameScreen: document.getElementById('game-screen'),
       resultsScreen: document.getElementById('results-screen'),
+      instructionsModal: document.getElementById('instructions-modal'),
 
       partBadge: document.getElementById('part-badge'),
       progressText: document.getElementById('progress-text'),
@@ -592,35 +905,34 @@
       progressBar: document.getElementById('progress-bar'),
       scoreDisplay: document.getElementById('score-display'),
 
-      modeToggleBtn: document.getElementById('mode-toggle-btn'),
+      fallbackModeBtn: document.getElementById('fallback-mode-btn'),
       modeDot: document.getElementById('mode-dot'),
       modeLabel: document.getElementById('mode-label'),
       arBgToggleBtn: document.getElementById('ar-bg-toggle-btn'),
       arBgVideo: document.getElementById('ar-bg-video'),
-      statusBanner: document.getElementById('status-banner'),
       statusBannerText: document.getElementById('status-banner-text'),
-      enableCameraRetryBtn: document.getElementById('enable-camera-retry-btn'),
+      bannerCameraBtn: document.getElementById('banner-camera-btn'),
 
       questionCategoryTag: document.getElementById('question-category-tag'),
       questionTitle: document.getElementById('question-title'),
-      partACounterPill: document.getElementById('part-a-counter-pill'),
-      placedCount: document.getElementById('placed-count'),
-      totalTargetsCount: document.getElementById('total-targets-count'),
+      questionSubinstruction: document.getElementById('question-subinstruction'),
+      diagramActionsBox: document.getElementById('diagram-actions-box'),
 
       partAContainer: document.getElementById('part-a-container'),
       draggableTray: document.getElementById('draggable-tray'),
-      cellDiagramSubtitle: document.getElementById('cell-diagram-subtitle'),
       cellSvg: document.getElementById('cell-svg'),
-      staticSpindleLayer: document.getElementById('static-spindle-layer'),
-      dropZonesLayer: document.getElementById('drop-zones-layer'),
+      targetSlotsLayer: document.getElementById('target-slots-layer'),
       placedStructuresLayer: document.getElementById('placed-structures-layer'),
 
       partBContainer: document.getElementById('part-b-container'),
+      mcqOptionsGrid: document.getElementById('mcq-options-grid'),
+
       feedbackPanel: document.getElementById('feedback-panel'),
       feedbackIcon: document.getElementById('feedback-icon'),
       feedbackHeading: document.getElementById('feedback-heading'),
-      feedbackBadge: document.getElementById('feedback-badge'),
+      feedbackMarksPill: document.getElementById('feedback-marks-pill'),
       feedbackExplanation: document.getElementById('feedback-explanation'),
+      tryAgainBtn: document.getElementById('try-again-btn'),
       nextQuestionBtn: document.getElementById('next-question-btn'),
       nextBtnLabel: document.getElementById('next-btn-label'),
 
@@ -653,449 +965,505 @@
       pipFallbackOverlay: document.getElementById('pip-fallback-overlay')
     };
 
-    // -----------------------------
-    // 5. RENDERING QUESTIONS (PART A & B)
-    // -----------------------------
-    function updateHUD() {
-      const qNum = state.currentIndex + 1;
-      const pct = Math.round((qNum / QUESTIONS.length) * 100);
-      dom.progressText.textContent = `Question ${qNum} / ${QUESTIONS.length}`;
-      dom.progressPercent.textContent = `${pct}%`;
-      dom.progressBar.style.width = `${pct}%`;
-      dom.scoreDisplay.textContent = `${state.score} / 100`;
-
-      const q = QUESTIONS[state.currentIndex];
-      dom.partBadge.textContent = q.part === 'A' ? 'Part A: Cell Diagram' : 'Part B: Gesture Quiz';
-      dom.partBadge.className = q.part === 'A'
-        ? 'text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 border border-sky-200'
-        : 'text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-pink-100 text-pink-700 border border-pink-200';
+    // =========================================================================
+    // 5. NAVIGATION & RANDOMIZED SESSION MANAGEMENT
+    // =========================================================================
+    function showScreen(name) {
+      state.screen = name;
+      dom.mainMenuScreen.classList.toggle('hidden', name !== 'menu');
+      dom.gameScreen.classList.toggle('hidden', name !== 'game');
+      dom.resultsScreen.classList.toggle('hidden', name !== 'results');
+      updateHUD();
     }
 
-    function loadQuestion(index) {
-      state.currentIndex = index;
-      state.questionAnswered = false;
-      state.placedTargetIds.clear();
-      state.usedDraggableIds.clear();
-      cancelActiveDrag();
+    function updateHUD() {
+      dom.scoreDisplay.textContent = `${state.score} / 100`;
+      if (state.screen !== 'game') {
+        const pct = state.screen === 'results' ? 100 : 0;
+        dom.progressText.textContent = state.screen === 'results' ? 'Completed 10 / 10' : 'Question 0 / 10';
+        dom.progressPercent.textContent = `${pct}%`;
+        dom.progressBar.style.width = `${pct}%`;
+        dom.partBadge.textContent = state.screen === 'results' ? 'Results' : 'Main Menu';
+        return;
+      }
 
-      const q = QUESTIONS[index];
+      const qNum = state.currentIndex + 1;
+      const pct = Math.round((qNum / state.sessionQuestions.length) * 100);
+      const q = state.sessionQuestions[state.currentIndex];
+      dom.progressText.textContent = `Question ${qNum} / ${state.sessionQuestions.length}`;
+      dom.progressPercent.textContent = `${pct}%`;
+      dom.progressBar.style.width = `${pct}%`;
+      dom.partBadge.textContent = q.type === 'diagram' ? 'Part A: Diagram' : 'Part B: MCQ';
+    }
+
+    function startNewRandomizedSession() {
+      state.sessionQuestions = fisherYatesShuffle(MASTER_QUESTIONS);
+      state.currentIndex = 0;
+      state.score = 0;
+      state.questionMarks = new Array(state.sessionQuestions.length).fill(0);
+      state.questionPassed = new Array(state.sessionQuestions.length).fill(false);
+      showScreen('game');
+      loadQuestion(0);
+    }
+
+    function loadQuestion(idx) {
+      state.currentIndex = idx;
+      state.questionSubmitted = false;
+      state.slotAssignments = {};
+      cancelAllDrags();
+
+      const q = state.sessionQuestions[idx];
       updateHUD();
 
-      dom.questionCategoryTag.textContent = q.category;
+      dom.questionCategoryTag.textContent = `Question ${idx + 1} / 10 • ${q.category}`;
       dom.questionTitle.textContent = q.prompt;
       dom.feedbackPanel.classList.add('hidden');
+      dom.tryAgainBtn.classList.add('hidden');
 
-      if (q.part === 'A') {
+      if (q.type === 'diagram') {
         dom.partAContainer.classList.remove('hidden');
         dom.partBContainer.classList.add('hidden');
-        dom.partACounterPill.classList.remove('hidden');
-        renderPartA(q);
+        dom.diagramActionsBox.classList.remove('hidden');
+        dom.questionSubinstruction.textContent = 'Grab structures with a pinch gesture (or pointer), drop them into cell slots, then select Submit Answer.';
+        renderDiagramQuestion(q);
       } else {
         dom.partAContainer.classList.add('hidden');
         dom.partBContainer.classList.remove('hidden');
-        dom.partACounterPill.classList.add('hidden');
-        renderPartB(q);
+        dom.diagramActionsBox.classList.add('hidden');
+        dom.questionSubinstruction.textContent = 'Move your hand cursor over option A, B, C, or D and pinch to confirm your answer.';
+        renderMCQQuestion(q);
       }
     }
 
-    function renderPartA(q) {
-      dom.cellDiagramSubtitle.textContent = q.subtitle;
-      dom.placedCount.textContent = '0';
-      dom.totalTargetsCount.textContent = String(q.targets.length);
-
-      // Static background spindles
-      dom.staticSpindleLayer.innerHTML = q.staticSpindles || '';
-      dom.placedStructuresLayer.innerHTML = '';
-
-      // Render dashed target drop zones on SVG cell
-      dom.dropZonesLayer.innerHTML = q.targets.map(t => `
-        <g id="zone-group-${t.id}" data-target-id="${t.id}">
-          <circle id="zone-circle-${t.id}" cx="${t.x}" cy="${t.y}" r="${t.r}"
+    // =========================================================================
+    // 6. PART A: UNLABELED CELL DIAGRAM RENDERING & DRAG-AND-DROP
+    // =========================================================================
+    function renderDiagramQuestion(q) {
+      // Strictly NO position labels, hints, or slot names on the cell diagram
+      dom.targetSlotsLayer.innerHTML = q.slots.map(slot => `
+        <g data-slot-id="${slot.id}">
+          <circle id="slot-circle-${slot.id}" cx="${slot.x}" cy="${slot.y}" r="${slot.r}"
             fill="rgba(168, 85, 247, 0.08)" stroke="#A855F7" stroke-width="2.5" stroke-dasharray="7 5" />
-          <text x="${t.x}" y="${t.y + t.r + 16}" text-anchor="middle" fill="#581C87" font-size="11" font-weight="700" font-family="Inter, sans-serif">
-            ${t.hint}
-          </text>
         </g>
       `).join('');
 
-      // Render scattered draggable tokens in left tray
+      renderTrayAndPlacedStructures(q);
+    }
+
+    function getAssignedStructIds() {
+      return new Set(Object.values(state.slotAssignments));
+    }
+
+    function renderTrayAndPlacedStructures(q) {
+      const assignedIds = getAssignedStructIds();
+      const shuffledStructs = fisherYatesShuffle(q.structures);
+
       dom.draggableTray.innerHTML = '';
-      q.draggables.forEach(item => {
+      shuffledStructs.forEach(item => {
+        const isPlaced = assignedIds.has(item.id);
         const card = document.createElement('div');
-        card.id = `token-${item.id}`;
-        card.dataset.draggableId = item.id;
-        card.className = 'bio-token p-2.5 rounded-2xl bg-white/95 border-2 border-purple-200 shadow-sm flex flex-col items-center justify-center text-center relative';
+        card.id = `struct-card-${item.id}`;
+        card.dataset.structId = item.id;
+        card.className = `bio-token p-3 sm:p-3.5 rounded-2xl border-2 min-h-[108px] flex flex-col items-center justify-center text-center relative ${
+          isPlaced
+            ? 'bg-purple-50/70 border-purple-200 opacity-35 pointer-events-none'
+            : 'bg-white/95 border-purple-200 shadow-sm'
+        }`;
         card.innerHTML = `
-          <div class="w-16 h-16 flex items-center justify-center pointer-events-none">
-            <svg viewBox="-50 -50 100 100" class="w-full h-full overflow-visible">
-              ${item.renderSVG()}
+          <div class="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center pointer-events-none">
+            <svg viewBox="-45 -45 90 90" class="w-full h-full overflow-visible">
+              ${item.svg()}
             </svg>
           </div>
-          <span class="text-[11px] font-bold text-indigo-950 leading-tight mt-1 pointer-events-none">${item.name}</span>
+          <span class="text-xs font-bold text-indigo-950 leading-tight mt-1.5 pointer-events-none">${item.label}</span>
         `;
 
-        // Pointer / Touch Fallback Drag Listeners
         card.addEventListener('pointerdown', (e) => {
-          if (state.questionAnswered || state.usedDraggableIds.has(item.id) || isItemGrabbedByAnyActor(item.id)) return;
+          if (state.questionSubmitted || isPlaced || isStructGrabbed(item.id)) return;
           e.preventDefault();
-          startDraggingItem('pointer', item, card, e.clientX, e.clientY);
+          beginDrag('pointer', item, null, e.clientX, e.clientY);
         });
 
         dom.draggableTray.appendChild(card);
       });
-    }
 
-    function renderPartB(q) {
-      const grid = dom.partBContainer.querySelector('div');
-      const cardColors = [
-        'from-sky-50 to-white border-sky-200 hover:border-sky-400',
-        'from-purple-50 to-white border-purple-200 hover:border-purple-400',
-        'from-pink-50 to-white border-pink-200 hover:border-pink-400',
-        'from-indigo-50 to-white border-indigo-200 hover:border-indigo-400'
-      ];
-      const badgeColors = [
-        'bg-sky-500',
-        'bg-purple-600',
-        'bg-pink-500',
-        'bg-indigo-600'
-      ];
+      // Render placed structures inside target slots (and allow picking them back up before Submit)
+      dom.placedStructuresLayer.innerHTML = '';
+      q.slots.forEach(slot => {
+        const structId = state.slotAssignments[slot.id];
+        if (!structId) return;
+        const item = q.structures.find(s => s.id === structId);
+        if (!item) return;
 
-      grid.innerHTML = q.options.map((opt, idx) => `
-        <button type="button" data-option-key="${opt.key}"
-          class="mcq-option-card pinch-clickable group text-left p-5 sm:p-6 rounded-3xl bg-gradient-to-br ${cardColors[idx]} border-2 shadow-sm transition-all flex items-center gap-4">
-          <span class="w-12 h-12 rounded-2xl ${badgeColors[idx]} text-white font-display font-bold text-xl shrink-0 flex items-center justify-center shadow">
-            ${opt.key}
-          </span>
-          <span class="font-semibold text-base sm:text-lg text-indigo-950 leading-snug">
-            ${opt.text}
-          </span>
-        </button>
-      `).join('');
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('transform', `translate(${slot.x}, ${slot.y})`);
+        g.style.cursor = state.questionSubmitted ? 'default' : 'grab';
+        const borderCol = state.questionSubmitted
+          ? (item.id === slot.expectedId ? '#10B981' : '#F43F5E')
+          : '#A855F7';
+        g.innerHTML = `
+          <circle cx="0" cy="0" r="${slot.r}" fill="rgba(255,255,255,0.9)" stroke="${borderCol}" stroke-width="3" />
+          <g transform="scale(0.95)">${item.svg()}</g>
+        `;
 
-      grid.querySelectorAll('.mcq-option-card').forEach(btn => {
-        btn.addEventListener('click', () => {
-          handleMCQSelection(btn.dataset.optionKey);
-        });
+        if (!state.questionSubmitted) {
+          g.addEventListener('pointerdown', (e) => {
+            if (isStructGrabbed(item.id)) return;
+            e.preventDefault();
+            delete state.slotAssignments[slot.id];
+            renderTrayAndPlacedStructures(q);
+            beginDrag('pointer', item, slot.id, e.clientX, e.clientY);
+          });
+        }
+
+        dom.placedStructuresLayer.appendChild(g);
       });
     }
 
-    // -----------------------------
-    // 6. INDEPENDENT DUAL-HAND & POINTER DRAG & DROP LOGIC
-    // -----------------------------
-    function isItemGrabbedByAnyActor(itemId) {
-      if (state.pointerDrag && state.pointerDrag.item.id === itemId) return true;
-      if (state.hands.L.draggingItem && state.hands.L.draggingItem.item.id === itemId) return true;
-      if (state.hands.R.draggingItem && state.hands.R.draggingItem.item.id === itemId) return true;
+    function isStructGrabbed(structId) {
+      if (state.pointerDrag && state.pointerDrag.structItem.id === structId) return true;
+      if (state.hands.L.dragging && state.hands.L.dragging.structItem.id === structId) return true;
+      if (state.hands.R.dragging && state.hands.R.dragging.structItem.id === structId) return true;
       return false;
     }
 
-    function getDragEntry(actorKey) {
-      if (actorKey === 'pointer') return state.pointerDrag;
-      return state.hands[actorKey].draggingItem;
+    function getActorDrag(actor) {
+      return actor === 'pointer' ? state.pointerDrag : state.hands[actor].dragging;
     }
 
-    function setDragEntry(actorKey, val) {
-      if (actorKey === 'pointer') state.pointerDrag = val;
-      else state.hands[actorKey].draggingItem = val;
+    function setActorDrag(actor, payload) {
+      if (actor === 'pointer') state.pointerDrag = payload;
+      else state.hands[actor].dragging = payload;
     }
 
-    function startDraggingItem(actorKey, item, sourceEl, clientX, clientY) {
-      if (getDragEntry(actorKey) || state.questionAnswered || isItemGrabbedByAnyActor(item.id)) return;
-      setDragEntry(actorKey, { item, sourceEl });
+    function beginDrag(actor, structItem, originSlotId, clientX, clientY) {
+      if (state.questionSubmitted || getActorDrag(actor) || isStructGrabbed(structItem.id)) return;
+      setActorDrag(actor, { structItem, originSlotId });
 
-      const grabClass = actorKey === 'L' ? 'grabbed-L' : actorKey === 'R' ? 'grabbed-R' : 'grabbed-R';
-      const ringColor = actorKey === 'L' ? '#38BDF8' : '#F472B6';
-      const badgeTag = actorKey === 'L' ? 'L' : actorKey === 'R' ? 'R' : '★';
+      const color = actor === 'L' ? '#38BDF8' : '#F472B6';
+      const tag = actor === 'L' ? 'L' : actor === 'R' ? 'R' : '•';
+      const proxy = dom.dragProxies[actor];
 
-      sourceEl.classList.add('grabbed', grabClass, 'opacity-40');
-
-      const proxy = dom.dragProxies[actorKey];
       proxy.innerHTML = `
         <div class="w-24 h-24 rounded-full bg-white/95 shadow-xl flex items-center justify-center p-2 relative"
-             style="border: 3px solid ${ringColor}; box-shadow: 0 12px 28px ${ringColor}55;">
+             style="border: 3px solid ${color};">
           <span class="absolute -top-2 -right-2 w-6 h-6 rounded-full text-white text-xs font-extrabold flex items-center justify-center shadow"
-                style="background:${ringColor};">${badgeTag}</span>
-          <svg viewBox="-50 -50 100 100" class="w-full h-full overflow-visible">
-            ${item.renderSVG()}
+                style="background:${color};">${tag}</span>
+          <svg viewBox="-45 -45 90 90" class="w-full h-full overflow-visible">
+            ${structItem.svg()}
           </svg>
         </div>
       `;
       proxy.style.left = `${clientX}px`;
       proxy.style.top = `${clientY}px`;
       proxy.classList.remove('hidden');
+
+      const card = document.getElementById(`struct-card-${structItem.id}`);
+      if (card) card.classList.add('grabbed', actor === 'L' ? 'grabbed-L' : 'grabbed-R', 'opacity-40');
+
       SoundFX.grab();
     }
 
-    function refreshAllDropZoneHighlights() {
-      const q = QUESTIONS[state.currentIndex];
-      if (!q || q.part !== 'A') return;
+    function clientToSvg(clientX, clientY) {
+      const rect = dom.cellSvg.getBoundingClientRect();
+      return {
+        x: ((clientX - rect.left) / rect.width) * 800,
+        y: ((clientY - rect.top) / rect.height) * 550
+      };
+    }
 
-      q.targets.forEach(t => {
-        const circleEl = document.getElementById(`zone-circle-${t.id}`);
-        if (!circleEl) return;
-        circleEl.classList.remove('drop-zone-active-L', 'drop-zone-active-R');
-        if (state.placedTargetIds.has(t.id)) return;
+    function refreshSlotHighlights() {
+      const q = state.sessionQuestions[state.currentIndex];
+      if (!q || q.type !== 'diagram') return;
 
-        // Check Left Hand proximity
-        if (state.hands.L.draggingItem) {
-          const ptL = clientToSvgCoords(state.hands.L.x, state.hands.L.y);
-          if (Math.hypot(ptL.x - t.x, ptL.y - t.y) <= t.r + 24) {
-            circleEl.classList.add('drop-zone-active-L');
+      q.slots.forEach(slot => {
+        const el = document.getElementById(`slot-circle-${slot.id}`);
+        if (!el) return;
+        el.classList.remove('slot-hover-L', 'slot-hover-R');
+
+        if (state.hands.L.dragging) {
+          const p = clientToSvg(state.hands.L.x, state.hands.L.y);
+          if (Math.hypot(p.x - slot.x, p.y - slot.y) <= slot.r + 28) {
+            el.classList.add('slot-hover-L');
             return;
           }
         }
-        // Check Right Hand or Pointer proximity
-        const rightOrPtr = state.hands.R.draggingItem
+        const rSource = state.hands.R.dragging
           ? { x: state.hands.R.x, y: state.hands.R.y }
           : state.pointerDrag
             ? { x: parseFloat(dom.dragProxies.pointer.style.left), y: parseFloat(dom.dragProxies.pointer.style.top) }
             : null;
-
-        if (rightOrPtr) {
-          const ptR = clientToSvgCoords(rightOrPtr.x, rightOrPtr.y);
-          if (Math.hypot(ptR.x - t.x, ptR.y - t.y) <= t.r + 24) {
-            circleEl.classList.add('drop-zone-active-R');
+        if (rSource) {
+          const p = clientToSvg(rSource.x, rSource.y);
+          if (Math.hypot(p.x - slot.x, p.y - slot.y) <= slot.r + 28) {
+            el.classList.add('slot-hover-R');
           }
         }
       });
     }
 
-    function updateDraggingPosition(actorKey, clientX, clientY) {
-      if (!getDragEntry(actorKey)) return;
-      const proxy = dom.dragProxies[actorKey];
+    function moveDrag(actor, clientX, clientY) {
+      if (!getActorDrag(actor)) return;
+      const proxy = dom.dragProxies[actor];
       proxy.style.left = `${clientX}px`;
       proxy.style.top = `${clientY}px`;
-      refreshAllDropZoneHighlights();
+      refreshSlotHighlights();
     }
 
-    function finishDraggingItem(actorKey, clientX, clientY) {
-      const entry = getDragEntry(actorKey);
+    function endDrag(actor, clientX, clientY) {
+      const entry = getActorDrag(actor);
       if (!entry) return;
-      const { item, sourceEl } = entry;
-      const q = QUESTIONS[state.currentIndex];
+      const { structItem, originSlotId } = entry;
+      const q = state.sessionQuestions[state.currentIndex];
 
-      const svgPt = clientToSvgCoords(clientX, clientY);
-      let matchedTarget = null;
+      const svgPt = clientToSvg(clientX, clientY);
+      let nearestSlot = null;
       let bestDist = Infinity;
 
-      for (const t of q.targets) {
-        if (state.placedTargetIds.has(t.id)) continue;
-        const dist = Math.hypot(svgPt.x - t.x, svgPt.y - t.y);
-        if (dist <= t.r + 30 && t.acceptType === item.type && dist < bestDist) {
+      for (const slot of q.slots) {
+        const dist = Math.hypot(svgPt.x - slot.x, svgPt.y - slot.y);
+        if (dist <= slot.r + 32 && dist < bestDist) {
           bestDist = dist;
-          matchedTarget = t;
+          nearestSlot = slot;
         }
       }
 
-      dom.dragProxies[actorKey].classList.add('hidden');
-      sourceEl.classList.remove('grabbed', 'grabbed-L', 'grabbed-R');
-      setDragEntry(actorKey, null);
-      refreshAllDropZoneHighlights();
+      dom.dragProxies[actor].classList.add('hidden');
+      setActorDrag(actor, null);
+      refreshSlotHighlights();
 
-      if (matchedTarget) {
-        state.placedTargetIds.add(matchedTarget.id);
-        state.usedDraggableIds.add(item.id);
-        sourceEl.classList.add('opacity-25', 'pointer-events-none', 'border-emerald-300');
-        sourceEl.innerHTML += `<span class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-emerald-500 text-white text-[10px] font-bold flex items-center justify-center">✓</span>`;
-
-        const zoneGroup = document.getElementById(`zone-group-${matchedTarget.id}`);
-        if (zoneGroup) zoneGroup.style.opacity = '0.18';
-
-        const placedG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        placedG.innerHTML = q.renderPlaced(matchedTarget, item);
-        dom.placedStructuresLayer.appendChild(placedG);
-
-        dom.placedCount.textContent = String(state.placedTargetIds.size);
-        SoundFX.snap();
-
-        if (state.placedTargetIds.size === q.targets.length) {
-          cancelActiveDrag();
-          completeQuestion(true, q.explanation);
+      if (nearestSlot) {
+        // If target slot already holds another structure, return it to bank
+        if (state.slotAssignments[nearestSlot.id]) {
+          delete state.slotAssignments[nearestSlot.id];
         }
-      } else {
-        sourceEl.classList.remove('opacity-40');
-        SoundFX.bounce();
+        state.slotAssignments[nearestSlot.id] = structItem.id;
+        SoundFX.drop();
+      } else if (originSlotId) {
+        // Returned outside slots: stays back in bank
+        SoundFX.drop();
       }
+
+      renderTrayAndPlacedStructures(q);
     }
 
-    function cancelActiveDrag() {
-      ['L', 'R', 'pointer'].forEach(key => {
-        const entry = getDragEntry(key);
+    function cancelAllDrags() {
+      ['L', 'R', 'pointer'].forEach(actor => {
+        const entry = getActorDrag(actor);
         if (entry) {
-          entry.sourceEl.classList.remove('grabbed', 'grabbed-L', 'grabbed-R', 'opacity-40');
-          dom.dragProxies[key].classList.add('hidden');
-          setDragEntry(key, null);
+          dom.dragProxies[actor].classList.add('hidden');
+          setActorDrag(actor, null);
         }
       });
     }
 
-    function clientToSvgCoords(clientX, clientY) {
-      const rect = dom.cellSvg.getBoundingClientRect();
-      const x = ((clientX - rect.left) / rect.width) * 800;
-      const y = ((clientY - rect.top) / rect.height) * 550;
-      return { x, y };
-    }
-
-    // Global Pointer Fallback listeners for dragging
     window.addEventListener('pointermove', (e) => {
-      if (state.pointerDrag) {
-        updateDraggingPosition('pointer', e.clientX, e.clientY);
-      }
+      if (state.pointerDrag) moveDrag('pointer', e.clientX, e.clientY);
     });
     window.addEventListener('pointerup', (e) => {
-      if (state.pointerDrag) {
-        finishDraggingItem('pointer', e.clientX, e.clientY);
-      }
+      if (state.pointerDrag) endDrag('pointer', e.clientX, e.clientY);
     });
 
-    // -----------------------------
-    // 7. PART B MCQ & QUESTION COMPLETION
-    // -----------------------------
-    function handleMCQSelection(selectedKey) {
-      if (state.questionAnswered) return;
-      const q = QUESTIONS[state.currentIndex];
-      if (q.part !== 'B') return;
+    function submitDiagramAnswer() {
+      if (state.questionSubmitted) return;
+      const q = state.sessionQuestions[state.currentIndex];
+      if (!q || q.type !== 'diagram') return;
 
-      const isCorrect = selectedKey === q.correctKey;
-      const buttons = dom.partBContainer.querySelectorAll('.mcq-option-card');
-
-      buttons.forEach(btn => {
-        const key = btn.dataset.optionKey;
-        btn.disabled = true;
-        btn.classList.remove('pinch-target-hover');
-        if (key === q.correctKey) {
-          btn.className = 'mcq-option-card text-left p-5 sm:p-6 rounded-3xl bg-emerald-100 border-2 border-emerald-500 shadow-md flex items-center gap-4';
-        } else if (key === selectedKey && !isCorrect) {
-          btn.className = 'mcq-option-card text-left p-5 sm:p-6 rounded-3xl bg-rose-100 border-2 border-rose-500 shadow-md flex items-center gap-4';
-        } else {
-          btn.classList.add('opacity-55');
+      state.questionSubmitted = true;
+      let accurateCount = 0;
+      q.slots.forEach(slot => {
+        if (state.slotAssignments[slot.id] === slot.expectedId) {
+          accurateCount++;
         }
       });
 
-      completeQuestion(isCorrect, q.explanation);
-    }
+      const earned = Math.round((accurateCount / q.slots.length) * q.maxMarks);
+      const isFullCorrect = accurateCount === q.slots.length;
 
-    function completeQuestion(isCorrect, explanationText) {
-      if (state.questionAnswered) return;
-      state.questionAnswered = true;
-      state.resultsHistory[state.currentIndex] = isCorrect;
+      // Update score delta if retrying improved marks
+      const prevMarks = state.questionMarks[state.currentIndex];
+      const delta = Math.max(0, earned - prevMarks);
+      state.score += delta;
+      state.questionMarks[state.currentIndex] = Math.max(prevMarks, earned);
+      state.questionPassed[state.currentIndex] = isFullCorrect;
+      updateHUD();
 
-      if (isCorrect) {
-        state.score += 10;
+      renderTrayAndPlacedStructures(q);
+
+      dom.feedbackPanel.classList.remove('hidden');
+      dom.feedbackMarksPill.textContent = `Marks Earned: ${state.questionMarks[state.currentIndex]} / ${q.maxMarks} (${accurateCount}/${q.slots.length} slots)`;
+      dom.feedbackExplanation.textContent = q.explanation;
+
+      if (isFullCorrect) {
         SoundFX.correct();
         dom.feedbackPanel.className = 'glass-panel rounded-2xl p-4 sm:p-5 border-2 border-emerald-400 bg-emerald-50/90 transition-all';
         dom.feedbackIcon.className = 'w-11 h-11 rounded-2xl shrink-0 flex items-center justify-center text-white font-bold text-xl shadow bg-emerald-500';
         dom.feedbackIcon.textContent = '✓';
         dom.feedbackHeading.className = 'font-display font-bold text-lg text-emerald-950';
-        dom.feedbackHeading.textContent = 'Correct! +10 Points';
-        dom.feedbackBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900';
-        dom.feedbackBadge.textContent = 'Mastered';
+        dom.feedbackHeading.textContent = 'Correct!';
+        dom.tryAgainBtn.classList.add('hidden');
       } else {
-        SoundFX.incorrect();
+        SoundFX.retry();
+        dom.feedbackPanel.className = 'glass-panel rounded-2xl p-4 sm:p-5 border-2 border-amber-400 bg-amber-50/90 transition-all';
+        dom.feedbackIcon.className = 'w-11 h-11 rounded-2xl shrink-0 flex items-center justify-center text-white font-bold text-xl shadow bg-amber-500';
+        dom.feedbackIcon.textContent = '!';
+        dom.feedbackHeading.className = 'font-display font-bold text-lg text-amber-950';
+        dom.feedbackHeading.textContent = 'Not Quite! Try Again!';
+        dom.tryAgainBtn.classList.remove('hidden');
+      }
+
+      dom.nextBtnLabel.textContent = state.currentIndex === state.sessionQuestions.length - 1 ? 'See Final Results' : 'Next Question';
+    }
+
+    // =========================================================================
+    // 7. PART B: MULTIPLE-CHOICE QUIZ
+    // =========================================================================
+    function renderMCQQuestion(q) {
+      const styles = [
+        ['from-sky-50 to-white border-sky-200', 'bg-sky-500'],
+        ['from-purple-50 to-white border-purple-200', 'bg-purple-600'],
+        ['from-pink-50 to-white border-pink-200', 'bg-pink-500'],
+        ['from-indigo-50 to-white border-indigo-200', 'bg-indigo-600']
+      ];
+
+      dom.mcqOptionsGrid.innerHTML = q.options.map((opt, idx) => `
+        <button type="button" data-key="${opt.key}"
+          class="mcq-card pinch-clickable text-left p-5 sm:p-6 rounded-3xl bg-gradient-to-br ${styles[idx][0]} border-2 shadow-sm transition-all flex items-center gap-4">
+          <span class="w-12 h-12 rounded-2xl ${styles[idx][1]} text-white font-display font-bold text-xl shrink-0 flex items-center justify-center shadow">
+            ${opt.key}
+          </span>
+          <span class="font-semibold text-base sm:text-lg text-indigo-950 leading-snug">${opt.text}</span>
+        </button>
+      `).join('');
+
+      dom.mcqOptionsGrid.querySelectorAll('.mcq-card').forEach(btn => {
+        btn.addEventListener('click', () => handleMCQAnswer(btn.dataset.key));
+      });
+    }
+
+    function handleMCQAnswer(key) {
+      if (state.questionSubmitted) return;
+      const q = state.sessionQuestions[state.currentIndex];
+      if (!q || q.type !== 'mcq') return;
+
+      state.questionSubmitted = true;
+      const isCorrect = key === q.correctKey;
+
+      dom.mcqOptionsGrid.querySelectorAll('.mcq-card').forEach(btn => {
+        btn.disabled = true;
+        btn.classList.remove('pinch-target-hover');
+        const k = btn.dataset.key;
+        if (k === q.correctKey) {
+          btn.className = 'mcq-card text-left p-5 sm:p-6 rounded-3xl bg-emerald-100 border-2 border-emerald-500 shadow-md flex items-center gap-4';
+        } else if (k === key && !isCorrect) {
+          btn.className = 'mcq-card text-left p-5 sm:p-6 rounded-3xl bg-rose-100 border-2 border-rose-500 shadow-md flex items-center gap-4';
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      const earned = isCorrect ? q.maxMarks : 0;
+      state.questionMarks[state.currentIndex] = earned;
+      state.questionPassed[state.currentIndex] = isCorrect;
+      if (isCorrect) state.score += earned;
+      updateHUD();
+
+      dom.feedbackPanel.classList.remove('hidden');
+      dom.feedbackMarksPill.textContent = `Marks Earned: ${earned} / ${q.maxMarks}`;
+      dom.feedbackExplanation.textContent = q.explanation;
+      dom.tryAgainBtn.classList.add('hidden');
+
+      if (isCorrect) {
+        SoundFX.correct();
+        dom.feedbackPanel.className = 'glass-panel rounded-2xl p-4 sm:p-5 border-2 border-emerald-400 bg-emerald-50/90 transition-all';
+        dom.feedbackIcon.className = 'w-11 h-11 rounded-2xl shrink-0 flex items-center justify-center text-white font-bold text-xl shadow bg-emerald-500';
+        dom.feedbackIcon.textContent = '✓';
+        dom.feedbackHeading.className = 'font-display font-bold text-lg text-emerald-950';
+        dom.feedbackHeading.textContent = 'Correct!';
+      } else {
+        SoundFX.retry();
         dom.feedbackPanel.className = 'glass-panel rounded-2xl p-4 sm:p-5 border-2 border-rose-400 bg-rose-50/90 transition-all';
         dom.feedbackIcon.className = 'w-11 h-11 rounded-2xl shrink-0 flex items-center justify-center text-white font-bold text-xl shadow bg-rose-500';
         dom.feedbackIcon.textContent = '!';
         dom.feedbackHeading.className = 'font-display font-bold text-lg text-rose-950';
-        dom.feedbackHeading.textContent = 'Not Quite — Review the Science';
-        dom.feedbackBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-200 text-rose-900';
-        dom.feedbackBadge.textContent = '0 Points';
+        dom.feedbackHeading.textContent = 'Not Quite! Try Again!';
       }
 
-      updateHUD();
-      dom.feedbackExplanation.textContent = explanationText;
-      dom.nextBtnLabel.textContent = state.currentIndex === QUESTIONS.length - 1 ? 'View Final Results' : 'Next Question';
-      dom.feedbackPanel.classList.remove('hidden');
+      dom.nextBtnLabel.textContent = state.currentIndex === state.sessionQuestions.length - 1 ? 'See Final Results' : 'Next Question';
     }
 
+    // =========================================================================
+    // 8. FINAL RESULTS SCREEN
+    // =========================================================================
     function showFinalResults() {
-      dom.gameScreen.classList.add('hidden');
-      dom.resultsScreen.classList.remove('hidden');
-
-      const correctCount = state.resultsHistory.filter(Boolean).length;
-      const incorrectCount = QUESTIONS.length - correctCount;
+      showScreen('results');
+      const correctCount = state.questionPassed.filter(Boolean).length;
+      const incorrectCount = state.sessionQuestions.length - correctCount;
 
       document.getElementById('final-score-value').textContent = `${state.score} / 100`;
       document.getElementById('final-correct-value').textContent = String(correctCount);
       document.getElementById('final-incorrect-value').textContent = String(incorrectCount);
 
-      let msg = 'Great effort! Review the stages of Mitosis and Meiosis and try again to reach 100/100.';
+      let msg = 'Good start! Replay to shuffle a fresh set of 10 questions and strengthen your understanding of Mitosis and Meiosis.';
       if (state.score === 100) {
-        msg = 'Phenomenal! A perfect 100/100! You have complete command over Mitosis and Meiosis cell division.';
-      } else if (state.score >= 80) {
-        msg = 'Excellent job! You demonstrated strong understanding of chromosome behavior across Mitosis and Meiosis.';
-      } else if (state.score >= 60) {
-        msg = 'Good work! You grasped the core stages—replay to sharpen the differences between Meiosis I and Meiosis II.';
+        msg = 'Outstanding! Full marks (100/100) across both cell diagram arrangements and multiple-choice questions!';
+      } else if (state.score >= 70) {
+        msg = 'Strong performance! You clearly distinguish chromosome behaviour during Mitosis, Meiosis I, and Meiosis II.';
       }
-      document.getElementById('results-mastery-msg').textContent = msg;
+      document.getElementById('results-performance-msg').textContent = msg;
 
-      const breakdown = document.getElementById('results-breakdown');
-      breakdown.innerHTML = QUESTIONS.map((q, idx) => {
-        const ok = state.resultsHistory[idx];
+      document.getElementById('results-breakdown').innerHTML = state.sessionQuestions.map((q, idx) => {
+        const ok = state.questionPassed[idx];
         return `
           <div class="p-2 rounded-xl border text-center ${ok ? 'bg-emerald-100 border-emerald-300 text-emerald-900' : 'bg-rose-100 border-rose-300 text-rose-900'}">
-            <div class="text-[10px] font-bold">Q${q.id}</div>
-            <div class="font-display font-bold text-sm">${ok ? '✓' : '✗'}</div>
+            <div class="text-[10px] font-bold">#${idx + 1}</div>
+            <div class="font-display font-bold text-xs">${state.questionMarks[idx]}m</div>
           </div>
         `;
       }).join('');
     }
 
-    function resetGame() {
-      state.currentIndex = 0;
-      state.score = 0;
-      state.resultsHistory = [];
-      dom.resultsScreen.classList.add('hidden');
-      dom.introScreen.classList.add('hidden');
-      dom.gameScreen.classList.remove('hidden');
-      loadQuestion(0);
-    }
-
-    // -----------------------------
-    // 8. MEDIAPIPE HANDS DUAL-HAND REAL-TIME TRACKING & GESTURE ENGINE
-    // -----------------------------
+    // =========================================================================
+    // 9. DUAL-HAND MEDIAPIPE TRACKING & FALLBACK MODE
+    // =========================================================================
     let mpHands = null;
     const skeletonCtx = dom.handSkeletonCanvas.getContext('2d');
 
-    function setFallbackMode(reasonText) {
-      state.useCamera = false;
-      state.cameraReady = false;
+    function activateFallbackMode(message) {
+      state.cameraEnabled = false;
+      state.arBackdropOn = false;
+      dom.arBgVideo.classList.add('opacity-0');
+      dom.arBgToggleBtn.innerHTML = '<span>AR Backdrop: Off</span>';
       dom.cursors.L.root.style.display = 'none';
       dom.cursors.R.root.style.display = 'none';
+
+      if (dom.webcamVideo.srcObject) {
+        dom.webcamVideo.srcObject.getTracks().forEach(t => t.stop());
+        dom.webcamVideo.srcObject = null;
+      }
+
       dom.modeDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-500';
       dom.modeLabel.textContent = 'Fallback Mode (Mouse/Touch)';
       dom.pipStatusDot.className = 'w-2 h-2 rounded-full bg-sky-400';
       dom.pipGestureState.textContent = 'FALLBACK';
       dom.pipFallbackOverlay.classList.remove('hidden');
-      dom.statusBanner.className = 'max-w-7xl mx-auto mt-2 px-4 py-2 rounded-xl bg-sky-50/95 border border-sky-300 text-sky-950 text-xs sm:text-sm flex items-center justify-between gap-3 shadow-sm';
-      dom.statusBannerText.textContent = reasonText || 'Fallback Mode Active: Drag biological structures with your mouse or finger and tap quiz options.';
-      dom.enableCameraRetryBtn.classList.remove('hidden');
-      dom.arBgVideo.classList.add('opacity-0');
+      dom.pipFallbackOverlay.innerHTML = `
+        <span class="font-bold text-sky-300 mb-0.5">Mouse / Touch Active</span>
+        <span class="text-[10px] text-slate-400">Drag structures or click cards</span>
+      `;
+      dom.statusBannerText.textContent = message || 'Fallback Mode Active: Drag structures with your mouse or finger and click options.';
     }
 
-    function setCameraActiveMode(activeCount = 0) {
-      state.useCamera = true;
-      state.cameraReady = true;
-      dom.modeDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
-      dom.modeLabel.textContent = activeCount === 2
-        ? '2 Hands Active (Dual-AR)'
-        : activeCount === 1
-          ? '1 Hand Active (Raise Both!)'
-          : 'Dual-Hand Camera Ready';
-      dom.pipStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-      dom.pipFallbackOverlay.classList.add('hidden');
-      dom.statusBanner.className = 'max-w-7xl mx-auto mt-2 px-4 py-2 rounded-xl bg-emerald-50/95 border border-emerald-300 text-emerald-950 text-xs sm:text-sm flex items-center justify-between gap-3 shadow-sm';
-      dom.statusBannerText.textContent = 'Dual-Hand AR Active: Left Hand (Blue L) & Right Hand (Pink R) work independently! Pinch thumb + index finger on both hands to grab 2 items at once.';
-      dom.enableCameraRetryBtn.classList.add('hidden');
-    }
-
-    async function initMediaPipeHands() {
+    async function requestAndActivateCamera() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof Hands === 'undefined') {
-        setFallbackMode('Webcam or MediaPipe unavailable in this browser. Switched to Mouse/Touch Fallback Mode.');
+        activateFallbackMode('Camera or MediaPipe library unavailable. Switched to Mouse / Touch Fallback Mode.');
         return;
       }
 
       try {
-        dom.modeLabel.textContent = 'Starting Camera...';
+        dom.modeLabel.textContent = 'Requesting Camera...';
+        dom.statusBannerText.textContent = 'Requesting camera permission... Please click "Allow" in your browser prompt.';
+
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
           audio: false
@@ -1109,323 +1477,275 @@
           mpHands = new Hands({
             locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
           });
-
-          // Enable BOTH hands simultaneously (maxNumHands: 2)
           mpHands.setOptions({
             maxNumHands: 2,
             modelComplexity: 1,
             minDetectionConfidence: 0.65,
             minTrackingConfidence: 0.6
           });
-
-          mpHands.onResults(onHandResults);
+          mpHands.onResults(onMediaPipeHandsResults);
         }
 
-        setCameraActiveMode(0);
+        state.cameraEnabled = true;
+        dom.modeDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+        dom.modeLabel.textContent = 'Dual-Hand Cam Ready';
+        dom.pipStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        dom.pipFallbackOverlay.classList.add('hidden');
+        dom.statusBannerText.textContent = 'Dual-Hand Tracking Active: Left Hand (Blue L) and Right Hand (Pink R) operate independently. Pinch thumb + index finger to grab or select.';
 
-        const processVideoFrame = async () => {
-          if (state.useCamera && dom.webcamVideo.readyState >= 2) {
+        const loopFrames = async () => {
+          if (state.cameraEnabled && dom.webcamVideo.readyState >= 2) {
             try {
               await mpHands.send({ image: dom.webcamVideo });
-            } catch (err) { /* Frame skip tolerance */ }
+            } catch (_) { /* Skip single frame errors */ }
           }
-          if (state.useCamera) {
-            requestAnimationFrame(processVideoFrame);
-          }
+          if (state.cameraEnabled) requestAnimationFrame(loopFrames);
         };
-        requestAnimationFrame(processVideoFrame);
+        requestAnimationFrame(loopFrames);
 
       } catch (err) {
-        console.warn('Camera permission denied or unavailable:', err);
-        setFallbackMode('Camera permission denied or no webcam detected. Switched to Mouse/Touch Fallback Mode.');
+        activateFallbackMode('Camera permission denied or unavailable. Use Mouse / Touch Fallback Mode or check browser camera permissions.');
       }
     }
 
-    function onHandResults(results) {
-      const canvas = dom.handSkeletonCanvas;
-      if (canvas.width !== dom.webcamVideo.videoWidth && dom.webcamVideo.videoWidth > 0) {
-        canvas.width = dom.webcamVideo.videoWidth;
-        canvas.height = dom.webcamVideo.videoHeight;
+    function onMediaPipeHandsResults(results) {
+      if (dom.handSkeletonCanvas.width !== dom.webcamVideo.videoWidth && dom.webcamVideo.videoWidth > 0) {
+        dom.handSkeletonCanvas.width = dom.webcamVideo.videoWidth;
+        dom.handSkeletonCanvas.height = dom.webcamVideo.videoHeight;
       }
-      skeletonCtx.clearRect(0, 0, canvas.width, canvas.height);
+      skeletonCtx.clearRect(0, 0, dom.handSkeletonCanvas.width, dom.handSkeletonCanvas.height);
 
-      if (!state.useCamera) return;
+      if (!state.cameraEnabled) return;
 
-      const detectedThisFrame = { L: null, R: null };
       const landmarksList = results.multiHandLandmarks || [];
       const handednessList = results.multiHandedness || [];
+      const frameHands = { L: null, R: null };
 
-      // Classify detected hands into Left ('L') and Right ('R')
-      // Note: MediaPipe reports anatomical handedness on selfie camera; because our video & X-axis
-      // are mirrored for natural mirror interaction, MediaPipe 'Right' corresponds to user's visual Left hand
-      // or anatomical Left/Right depending on mirror flip—let's map cleanly & prevent slot collisions.
-      landmarksList.forEach((landmarks, idx) => {
-        const rawLabel = handednessList[idx] && handednessList[idx].label ? handednessList[idx].label : (idx === 0 ? 'Right' : 'Left');
-        // In selfie view without pre-flipping input image, user's physical Left hand is classified as 'Right' by MediaPipe
-        let side = rawLabel === 'Right' ? 'L' : 'R';
-        if (detectedThisFrame[side]) {
-          side = side === 'L' ? 'R' : 'L';
-        }
-        detectedThisFrame[side] = landmarks;
+      landmarksList.forEach((lm, i) => {
+        const label = handednessList[i] && handednessList[i].label ? handednessList[i].label : (i === 0 ? 'Right' : 'Left');
+        // Mirrored selfie mapping: anatomical 'Right' maps visually to Left cursor ('L')
+        let side = label === 'Right' ? 'L' : 'R';
+        if (frameHands[side]) side = side === 'L' ? 'R' : 'L';
+        frameHands[side] = lm;
 
-        // Draw distinct skeleton color per hand in PiP HUD
-        const connectorColor = side === 'L' ? '#38BDF8' : '#F472B6';
-        const landmarkColor = side === 'L' ? '#0284C7' : '#DB2777';
+        const strokeCol = side === 'L' ? '#38BDF8' : '#F472B6';
+        const dotCol = side === 'L' ? '#0284C7' : '#DB2777';
         if (typeof drawConnectors !== 'undefined' && typeof HAND_CONNECTIONS !== 'undefined') {
-          drawConnectors(skeletonCtx, landmarks, HAND_CONNECTIONS, { color: connectorColor, lineWidth: 2.5 });
-          drawLandmarks(skeletonCtx, landmarks, { color: landmarkColor, lineWidth: 1, radius: 3 });
+          drawConnectors(skeletonCtx, lm, HAND_CONNECTIONS, { color: strokeCol, lineWidth: 2.5 });
+          drawLandmarks(skeletonCtx, lm, { color: dotCol, lineWidth: 1, radius: 3 });
         }
       });
 
-      const activeCount = (detectedThisFrame.L ? 1 : 0) + (detectedThisFrame.R ? 1 : 0);
-      dom.modeLabel.textContent = activeCount === 2
-        ? '2 Hands Active (L + R)'
-        : activeCount === 1
-          ? '1 Hand Active (Raise Both!)'
-          : 'Dual-Hand Camera Ready';
+      const count = (frameHands.L ? 1 : 0) + (frameHands.R ? 1 : 0);
+      dom.pipGestureState.textContent = count === 2 ? '2 HANDS (L+R)' : count === 1 ? (frameHands.L ? '1 HAND: L' : '1 HAND: R') : '0 HANDS';
 
-      if (activeCount === 2) {
-        dom.pipGestureState.textContent = '2 HANDS (L+R)';
-        dom.pipGestureState.className = 'text-emerald-300 uppercase font-extrabold';
-      } else if (activeCount === 1) {
-        const which = detectedThisFrame.L ? 'LEFT (L)' : 'RIGHT (R)';
-        dom.pipGestureState.textContent = `1 HAND: ${which}`;
-        dom.pipGestureState.className = 'text-sky-300 uppercase font-bold';
-      } else {
-        dom.pipGestureState.textContent = '0 HANDS';
-        dom.pipGestureState.className = 'text-slate-400 uppercase';
-      }
-
-      // Process each hand slot independently
       ['L', 'R'].forEach(side => {
-        const handSlot = state.hands[side];
-        const landmarks = detectedThisFrame[side];
-
-        if (landmarks) {
-          handSlot.detected = true;
+        const slot = state.hands[side];
+        const lm = frameHands[side];
+        if (lm) {
+          slot.detected = true;
           dom.cursors[side].root.style.display = 'block';
 
-          const indexTip = landmarks[8];
-          const thumbTip = landmarks[4];
+          const idxTip = lm[8];
+          const thmTip = lm[4];
+          const targetX = (1 - (idxTip.x + thmTip.x) * 0.5) * window.innerWidth;
+          const targetY = ((idxTip.y + thmTip.y) * 0.5) * window.innerHeight;
 
-          // Mirror X coordinate so moving hand right moves cursor right
-          const rawX = (1 - (indexTip.x + thumbTip.x) * 0.5) * window.innerWidth;
-          const rawY = ((indexTip.y + thumbTip.y) * 0.5) * window.innerHeight;
+          slot.x += (targetX - slot.x) * 0.45;
+          slot.y += (targetY - slot.y) * 0.45;
 
-          handSlot.x += (rawX - handSlot.x) * 0.45;
-          handSlot.y += (rawY - handSlot.y) * 0.45;
+          slot.wasPinching = slot.isPinching;
+          slot.isPinching = Math.hypot(idxTip.x - thmTip.x, idxTip.y - thmTip.y) < 0.058;
 
-          const pinchDist = Math.hypot(indexTip.x - thumbTip.x, indexTip.y - thumbTip.y);
-          const PINCH_THRESHOLD = 0.058;
-          handSlot.wasPinching = handSlot.isPinching;
-          handSlot.isPinching = pinchDist < PINCH_THRESHOLD;
-
-          updateHandCursorUI(side);
+          renderCursorVisual(side);
         } else {
-          handSlot.detected = false;
-          handSlot.isPinching = false;
-          handSlot.pinchHoldFrames = 0;
+          slot.detected = false;
+          slot.isPinching = false;
+          slot.pinchHoldFrames = 0;
           dom.cursors[side].root.style.display = 'none';
-          if (handSlot.draggingItem) {
-            finishDraggingItem(side, handSlot.x, handSlot.y);
-          }
-          if (handSlot.hoveredButton) {
-            handSlot.hoveredButton.classList.remove('pinch-target-hover');
-            handSlot.hoveredButton = null;
+          if (slot.dragging) endDrag(side, slot.x, slot.y);
+          if (slot.hoveredButton) {
+            slot.hoveredButton.classList.remove('pinch-target-hover');
+            slot.hoveredButton = null;
           }
         }
       });
 
-      // Update token hover highlights across both hands, then execute independent interactions
-      updateDualHandTokenHovers();
-      if (detectedThisFrame.L) processSingleHandInteraction('L');
-      if (detectedThisFrame.R) processSingleHandInteraction('R');
+      updateTrayHoverHighlights();
+      if (frameHands.L) stepHandAction('L');
+      if (frameHands.R) stepHandAction('R');
     }
 
-    function updateHandCursorUI(side) {
-      const handSlot = state.hands[side];
+    function renderCursorVisual(side) {
+      const slot = state.hands[side];
       const ui = dom.cursors[side];
-      ui.root.style.transform = `translate3d(${handSlot.x}px, ${handSlot.y}px, 0)`;
+      const isL = side === 'L';
+      ui.root.style.transform = `translate3d(${slot.x}px, ${slot.y}px, 0)`;
 
-      const isLeft = side === 'L';
-      if (handSlot.isPinching) {
-        ui.halo.setAttribute('stroke', isLeft ? '#0284C7' : '#DB2777');
-        ui.halo.setAttribute('fill', isLeft ? 'rgba(56, 189, 248, 0.30)' : 'rgba(244, 114, 182, 0.30)');
-        ui.core.setAttribute('fill', isLeft ? '#0284C7' : '#DB2777');
+      if (slot.isPinching) {
+        ui.halo.setAttribute('stroke', isL ? '#0284C7' : '#DB2777');
+        ui.halo.setAttribute('fill', isL ? 'rgba(56,189,248,0.28)' : 'rgba(244,114,182,0.28)');
+        ui.core.setAttribute('fill', isL ? '#0284C7' : '#DB2777');
         ui.label.textContent = `${side} • PINCH`;
       } else {
-        ui.halo.setAttribute('stroke', isLeft ? '#38BDF8' : '#F472B6');
-        ui.halo.setAttribute('fill', isLeft ? 'rgba(56, 189, 248, 0.16)' : 'rgba(244, 114, 182, 0.16)');
-        ui.core.setAttribute('fill', isLeft ? '#38BDF8' : '#F472B6');
+        ui.halo.setAttribute('stroke', isL ? '#38BDF8' : '#F472B6');
+        ui.halo.setAttribute('fill', isL ? 'rgba(56,189,248,0.16)' : 'rgba(244,114,182,0.16)');
+        ui.core.setAttribute('fill', isL ? '#38BDF8' : '#F472B6');
         ui.label.textContent = `${side} • OPEN`;
       }
 
-      const circumference = 150.8;
-      const ratio = Math.min(handSlot.pinchHoldFrames / 10, 1);
-      ui.progress.style.strokeDashoffset = String(circumference * (1 - ratio));
+      const circ = 150.8;
+      const prog = Math.min(slot.pinchHoldFrames / 10, 1);
+      ui.progress.style.strokeDashoffset = String(circ * (1 - prog));
     }
 
-    function updateDualHandTokenHovers() {
-      const q = QUESTIONS[state.currentIndex];
-      const tokens = dom.draggableTray.querySelectorAll('.bio-token');
-      tokens.forEach(tok => {
-        tok.classList.remove('hovered-L', 'hovered-R');
-        const id = tok.dataset.draggableId;
-        if (!q || q.part !== 'A' || state.questionAnswered || state.usedDraggableIds.has(id) || isItemGrabbedByAnyActor(id)) {
-          return;
-        }
-        const rect = tok.getBoundingClientRect();
+    function updateTrayHoverHighlights() {
+      const q = state.sessionQuestions[state.currentIndex];
+      dom.draggableTray.querySelectorAll('.bio-token').forEach(card => {
+        card.classList.remove('hovered-L', 'hovered-R');
+        const id = card.dataset.structId;
+        if (!q || q.type !== 'diagram' || state.questionSubmitted || isStructGrabbed(id)) return;
+        const r = card.getBoundingClientRect();
         ['L', 'R'].forEach(side => {
           const h = state.hands[side];
-          if (!h.detected || h.draggingItem) return;
-          const inside = h.x >= rect.left - 8 && h.x <= rect.right + 8 && h.y >= rect.top - 8 && h.y <= rect.bottom + 8;
-          if (inside) {
-            tok.classList.add(side === 'L' ? 'hovered-L' : 'hovered-R');
+          if (!h.detected || h.dragging) return;
+          if (h.x >= r.left - 8 && h.x <= r.right + 8 && h.y >= r.top - 8 && h.y <= r.bottom + 8) {
+            card.classList.add(side === 'L' ? 'hovered-L' : 'hovered-R');
           }
         });
       });
     }
 
-    function processSingleHandInteraction(side) {
-      const handSlot = state.hands[side];
-      const x = handSlot.x;
-      const y = handSlot.y;
+    function stepHandAction(side) {
+      const h = state.hands[side];
 
-      // 1. If this hand is currently dragging a biological structure in Part A
-      if (handSlot.draggingItem) {
-        if (handSlot.isPinching) {
-          updateDraggingPosition(side, x, y);
-        } else {
-          // Released pinch on this hand -> Drop structure!
-          finishDraggingItem(side, x, y);
-        }
+      // 1. Continue dragging or release drop
+      if (h.dragging) {
+        if (h.isPinching) moveDrag(side, h.x, h.y);
+        else endDrag(side, h.x, h.y);
         return;
       }
 
-      // 2. Check if this hand starts pinching over an available Part A draggable token
-      const q = QUESTIONS[state.currentIndex];
-      if (!dom.gameScreen.classList.contains('hidden') && q && q.part === 'A' && !state.questionAnswered) {
-        if (handSlot.isPinching && !handSlot.wasPinching) {
-          const tokens = dom.draggableTray.querySelectorAll('.bio-token');
-          for (const tok of tokens) {
-            const id = tok.dataset.draggableId;
-            if (state.usedDraggableIds.has(id) || isItemGrabbedByAnyActor(id)) continue;
-            const rect = tok.getBoundingClientRect();
-            const inside = x >= rect.left - 8 && x <= rect.right + 8 && y >= rect.top - 8 && y <= rect.bottom + 8;
-            if (inside) {
-              const item = q.draggables.find(d => d.id === id);
-              if (item) {
-                startDraggingItem(side, item, tok, x, y);
-                return;
-              }
+      // 2. Pinch start on draggable structure or placed structure in Diagram mode
+      const q = state.sessionQuestions[state.currentIndex];
+      if (state.screen === 'game' && q && q.type === 'diagram' && !state.questionSubmitted && h.isPinching && !h.wasPinching) {
+        const cards = dom.draggableTray.querySelectorAll('.bio-token');
+        for (const card of cards) {
+          const id = card.dataset.structId;
+          if (getAssignedStructIds().has(id) || isStructGrabbed(id)) continue;
+          const r = card.getBoundingClientRect();
+          if (h.x >= r.left - 8 && h.x <= r.right + 8 && h.y >= r.top - 8 && h.y <= r.bottom + 8) {
+            const item = q.structures.find(s => s.id === id);
+            if (item) {
+              beginDrag(side, item, null, h.x, h.y);
+              return;
             }
           }
         }
       }
 
-      // 3. Check hover over any visible pinch-clickable button or Part B MCQ option card
-      const clickables = Array.from(document.querySelectorAll('.pinch-clickable')).filter(el => {
-        if (el.disabled) return false;
-        const rect = el.getBoundingClientRect();
-        return rect.width > 0 && rect.height > 0;
+      // 3. Pinch hover confirmation on buttons & MCQ cards
+      const targets = Array.from(document.querySelectorAll('.pinch-clickable')).filter(el => {
+        if (el.disabled || el.offsetParent === null) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
       });
 
-      let targetBtn = null;
-      for (const el of clickables) {
-        const rect = el.getBoundingClientRect();
-        if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
-          targetBtn = el;
+      let hitEl = null;
+      for (const el of targets) {
+        const r = el.getBoundingClientRect();
+        if (h.x >= r.left && h.x <= r.right && h.y >= r.top && h.y <= r.bottom) {
+          hitEl = el;
           break;
         }
       }
 
-      if (handSlot.hoveredButton && handSlot.hoveredButton !== targetBtn) {
-        // Only remove hover style if the other hand isn't also hovering the same button
-        const otherSide = side === 'L' ? 'R' : 'L';
-        if (state.hands[otherSide].hoveredButton !== handSlot.hoveredButton) {
-          handSlot.hoveredButton.classList.remove('pinch-target-hover');
+      if (h.hoveredButton && h.hoveredButton !== hitEl) {
+        const other = side === 'L' ? 'R' : 'L';
+        if (state.hands[other].hoveredButton !== h.hoveredButton) {
+          h.hoveredButton.classList.remove('pinch-target-hover');
         }
       }
-      handSlot.hoveredButton = targetBtn;
+      h.hoveredButton = hitEl;
 
-      if (targetBtn) {
-        targetBtn.classList.add('pinch-target-hover');
-        if (handSlot.isPinching) {
-          handSlot.pinchHoldFrames++;
-          if (handSlot.pinchHoldFrames === 10) {
-            targetBtn.click();
-            handSlot.pinchHoldFrames = 0;
+      if (hitEl) {
+        hitEl.classList.add('pinch-target-hover');
+        if (h.isPinching) {
+          h.pinchHoldFrames++;
+          if (h.pinchHoldFrames === 10) {
+            hitEl.click();
+            h.pinchHoldFrames = 0;
           }
         } else {
-          handSlot.pinchHoldFrames = 0;
+          h.pinchHoldFrames = 0;
         }
       } else {
-        handSlot.pinchHoldFrames = 0;
+        h.pinchHoldFrames = 0;
       }
     }
 
-    // -----------------------------
-    // 9. UI BUTTON EVENT WIRING
-    // -----------------------------
-    document.getElementById('start-game-btn').addEventListener('click', () => {
-      SoundFX.snap();
-      resetGame();
+    // =========================================================================
+    // 10. UI EVENT LISTENERS
+    // =========================================================================
+    document.getElementById('start-game-btn').addEventListener('click', startNewRandomizedSession);
+    document.getElementById('replay-game-btn').addEventListener('click', startNewRandomizedSession);
+
+    document.getElementById('home-menu-btn').addEventListener('click', () => {
+      cancelAllDrags();
+      showScreen('menu');
     });
 
-    document.getElementById('next-question-btn').addEventListener('click', () => {
-      if (state.currentIndex < QUESTIONS.length - 1) {
+    document.getElementById('open-instructions-btn').addEventListener('click', () => {
+      dom.instructionsModal.classList.remove('hidden');
+    });
+    document.getElementById('close-instructions-btn').addEventListener('click', () => {
+      dom.instructionsModal.classList.add('hidden');
+    });
+    document.getElementById('got-it-instructions-btn').addEventListener('click', () => {
+      dom.instructionsModal.classList.add('hidden');
+    });
+
+    document.getElementById('camera-activation-btn').addEventListener('click', requestAndActivateCamera);
+    dom.bannerCameraBtn.addEventListener('click', requestAndActivateCamera);
+
+    dom.fallbackModeBtn.addEventListener('click', () => {
+      if (state.cameraEnabled) {
+        activateFallbackMode('Switched to Mouse / Touch Fallback Mode. Click "Camera Activation" anytime to re-enable webcam tracking.');
+      } else {
+        requestAndActivateCamera();
+      }
+    });
+
+    dom.arBgToggleBtn.addEventListener('click', () => {
+      if (!state.cameraEnabled) return;
+      state.arBackdropOn = !state.arBackdropOn;
+      dom.arBgVideo.classList.toggle('opacity-0', !state.arBackdropOn);
+      dom.arBgVideo.classList.toggle('opacity-20', state.arBackdropOn);
+      dom.arBgToggleBtn.innerHTML = `<span>AR Backdrop: ${state.arBackdropOn ? 'On' : 'Off'}</span>`;
+    });
+
+    document.getElementById('clear-slots-btn').addEventListener('click', () => {
+      if (state.questionSubmitted) return;
+      state.slotAssignments = {};
+      renderTrayAndPlacedStructures(state.sessionQuestions[state.currentIndex]);
+    });
+
+    document.getElementById('submit-diagram-btn').addEventListener('click', submitDiagramAnswer);
+
+    dom.tryAgainBtn.addEventListener('click', () => {
+      state.questionSubmitted = false;
+      state.slotAssignments = {};
+      dom.feedbackPanel.classList.add('hidden');
+      dom.tryAgainBtn.classList.add('hidden');
+      renderTrayAndPlacedStructures(state.sessionQuestions[state.currentIndex]);
+    });
+
+    dom.nextQuestionBtn.addEventListener('click', () => {
+      if (state.currentIndex < state.sessionQuestions.length - 1) {
         loadQuestion(state.currentIndex + 1);
       } else {
         showFinalResults();
       }
-    });
-
-    document.getElementById('replay-game-btn').addEventListener('click', () => {
-      SoundFX.snap();
-      resetGame();
-    });
-
-    document.getElementById('reset-pieces-btn').addEventListener('click', () => {
-      if (!state.questionAnswered && QUESTIONS[state.currentIndex].part === 'A') {
-        SoundFX.bounce();
-        loadQuestion(state.currentIndex);
-      }
-    });
-
-    dom.modeToggleBtn.addEventListener('click', () => {
-      if (state.useCamera) {
-        // Switch manually to Fallback Mode
-        if (dom.webcamVideo.srcObject) {
-          dom.webcamVideo.srcObject.getTracks().forEach(t => t.stop());
-          dom.webcamVideo.srcObject = null;
-        }
-        setFallbackMode('Manual Fallback Mode: Use your mouse or touchscreen to drag structures and answer questions.');
-      } else {
-        // Re-enable Camera Hand Tracking
-        initMediaPipeHands();
-      }
-    });
-
-    dom.enableCameraRetryBtn.addEventListener('click', () => {
-      initMediaPipeHands();
-    });
-
-    dom.arBgToggleBtn.addEventListener('click', () => {
-      state.arBgVisible = !state.arBgVisible;
-      if (state.arBgVisible && state.useCamera) {
-        dom.arBgVideo.classList.remove('opacity-0');
-        dom.arBgVideo.classList.add('opacity-20');
-        dom.arBgToggleBtn.innerHTML = '<span>AR View: On</span>';
-      } else {
-        dom.arBgVideo.classList.add('opacity-0');
-        dom.arBgVideo.classList.remove('opacity-20');
-        dom.arBgToggleBtn.innerHTML = '<span>AR View: Off</span>';
-      }
-    });
-
-    // Boot MediaPipe camera hand-tracking on window load
-    window.addEventListener('load', () => {
-      initMediaPipeHands();
     });
   </script>
 </body>
