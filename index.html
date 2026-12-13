@@ -735,9 +735,9 @@
       </div>
 
       <!-- ===================================================================
-           SECTION 4: ACTIVE GAMEPLAY INTERFACE (10 ALTERNATING QUESTIONS)
-           ===================================================================== -->
-      <section id="screen-game" class="screen-panel hidden space-y-5">
+           SECTION 2: GAME INSTRUCTIONS & PINCH ANIMATION (BAHASA MELAYU)
+           =================================================================== -->
+      <div id="section-cara-bermain" class="glass-card rounded-[2rem] p-6 sm:p-8 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
           <div>
             <span class="text-xs font-extrabold uppercase tracking-wider text-purple-700">
@@ -1124,22 +1124,13 @@
                 <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-800">
                   Pilihan Struktur Biologi (Cubitan Tangan atau Seret Tetikus)
                 </span>
-                <div class="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onclick="discardLastPlacedStructure()"
-                    class="px-3 py-1 rounded-xl text-xs font-bold bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-200 transition cursor-pointer"
-                  >
-                    Buang Struktur Terakhir
-                  </button>
-                  <button
-                    type="button"
-                    onclick="clearCurrentDiagramPlacements()"
-                    class="px-3 py-1 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer"
-                  >
-                    Kosongkan Rajah
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onclick="clearCurrentDiagramPlacements()"
+                  class="px-3 py-1 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer"
+                >
+                  Kosongkan Rajah
+                </button>
               </div>
               <div id="structure-bank-container" class="flex flex-wrap gap-2.5"></div>
             </div>
@@ -1316,11 +1307,11 @@
        ======================================================================= -->
   <aside
     id="trash-bin-widget"
-    class="trash-bin-zone hidden glass-card rounded-3xl border-2 border-rose-300 bg-white/95 px-4 py-3.5 max-w-[18rem] shadow-xl select-none"
+    class="trash-bin-zone hidden glass-card rounded-3xl border-2 border-rose-200/90 px-4 py-3.5 max-w-[17rem] select-none"
     aria-label="Tong Sampah Buang Struktur"
   >
     <div class="flex items-center gap-3">
-      <div class="w-12 h-12 shrink-0 rounded-2xl bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-600">
+      <div class="w-12 h-12 shrink-0 rounded-2xl bg-rose-100/90 border border-rose-200 flex items-center justify-center text-rose-600">
         <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none">
           <g class="trash-bin-lid">
             <rect x="8" y="8" width="20" height="3.5" rx="1.75" fill="currentColor" />
@@ -1336,7 +1327,7 @@
           TONG SAMPAH – BUANG STRUKTUR
         </p>
         <p id="trash-bin-status-text" class="text-[11px] font-semibold text-slate-600 leading-snug mt-0.5">
-          Seret atau lepaskan struktur di sini
+          Lepaskan di sini untuk buang
         </p>
       </div>
     </div>
@@ -1859,25 +1850,13 @@
     function syncTrashBinVisibility() {
       const bin = document.getElementById('trash-bin-widget');
       if (!bin) return;
-      const gameScreen = document.getElementById('screen-game');
-      const diagArea = document.getElementById('diagram-question-area');
-      const gameScreenVisible = Boolean(gameScreen && !gameScreen.classList.contains('hidden'));
+      const gameScreenVisible = !document.getElementById('screen-game')?.classList.contains('hidden');
       const currentQ = state.questions[state.currentIndex];
-      const shouldShow = Boolean(
-        gameScreenVisible &&
-        ((currentQ && currentQ.type === 'diagram') || (diagArea && !diagArea.classList.contains('hidden')))
-      );
+      const shouldShow = Boolean(gameScreenVisible && currentQ && currentQ.type === 'diagram');
       bin.classList.toggle('hidden', !shouldShow);
       if (!shouldShow) {
         bin.classList.remove('drag-over', 'hand-hover-highlight');
       }
-    }
-
-    function discardLastPlacedStructure() {
-      if (state.submittedCurrent || state.placedItems.length === 0) return;
-      const removed = state.placedItems.pop();
-      renderPlacedStructures();
-      notifyStructureDiscarded(removed?.label || 'Struktur');
     }
 
     function isPointOverTrashBin(clientX, clientY, padding = 18) {
@@ -1897,7 +1876,7 @@
       const toast = document.getElementById('trash-bin-toast');
       const statusText = document.getElementById('trash-bin-status-text');
       if (statusText) {
-        statusText.textContent = 'Seret atau lepaskan struktur di sini';
+        statusText.textContent = 'Lepaskan di sini untuk buang';
       }
       if (!toast) return;
       toast.textContent = `Struktur "${label}" dibuang ke tong sampah.`;
@@ -2554,7 +2533,7 @@
       const bin = document.getElementById('trash-bin-widget');
       const binStatus = document.getElementById('trash-bin-status-text');
       if (bin) bin.classList.remove('drag-over');
-      if (binStatus) binStatus.textContent = 'Seret atau lepaskan struktur di sini';
+      if (binStatus) binStatus.textContent = 'Lepaskan di sini untuk buang';
 
       if (!state.pointerDrag.active) return;
       const q = state.questions[state.currentIndex];
@@ -3101,7 +3080,17 @@
       const binEl = document.getElementById('trash-bin-widget');
       const binStatusEl = document.getElementById('trash-bin-status-text');
       if (binEl) binEl.classList.remove('drag-over');
-      if (binStatusEl) binStatusEl.textContent = 'Seret atau lepaskan struktur di sini';
+      if (binStatusEl) binStatusEl.textContent = 'Lepaskan di sini untuk buang';
+    }
+      }
+
+      releaseHandGrab(handKey, tr);
+    }
+
+    function releaseHandGrab(handKey, tr) {
+      tr.grabbedUid = null;
+      tr.grabbedBankItem = null;
+      document.querySelectorAll('.grabbed').forEach((el) => el.classList.remove('grabbed'));
     }
 
     function updateCalibrationUI() {
