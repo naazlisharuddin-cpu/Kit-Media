@@ -1293,8 +1293,8 @@
         slotDiv.style.top = `${slot.yPct}%`;
         slotDiv.style.transform = 'translate(-50%, -50%)';
         slotDiv.className =
-          'drop-slot absolute min-w-[106px] sm:min-w-[132px] min-h-[64px] sm:min-h-[74px] px-2 py-1.5 rounded-2xl border-2 border-dashed border-indigo-400/80 bg-white/75 backdrop-blur-sm flex flex-col items-center justify-center text-center transition-all shadow-sm';
-        slotDiv.innerHTML = `<span class="text-[10px] sm:text-[11px] font-bold text-indigo-900/80 leading-tight">${slot.label}</span>`;
+          'drop-slot absolute min-w-[106px] sm:min-w-[132px] min-h-[64px] sm:min-h-[74px] px-2 py-1.5 rounded-2xl border-2 border-dashed border-indigo-400/80 bg-white/65 backdrop-blur-sm flex flex-col items-center justify-center text-center transition-all shadow-sm';
+        slotDiv.innerHTML = '';
         dropLayer.appendChild(slotDiv);
       });
 
@@ -1347,12 +1347,10 @@
         if (tId === tokenId) {
           delete slotOccupants[sId];
           const slotEl = document.getElementById(`slot_${sId}`);
-          const qData = sessionQuestions[currentIndex].data;
-          const slotSpec = qData.slots.find(s => s.id === sId);
-          if (slotEl && slotSpec) {
-            slotEl.innerHTML = `<span class="text-[10px] sm:text-[11px] font-bold text-indigo-900/80 leading-tight">${slotSpec.label}</span>`;
+          if (slotEl) {
+            slotEl.innerHTML = '';
             slotEl.classList.remove('border-solid', 'border-emerald-400', 'border-rose-400', 'bg-emerald-50/90', 'bg-rose-50/90');
-            slotEl.classList.add('border-dashed', 'border-indigo-400/80', 'bg-white/75');
+            slotEl.classList.add('border-dashed', 'border-indigo-400/80', 'bg-white/65');
           }
         }
       }
