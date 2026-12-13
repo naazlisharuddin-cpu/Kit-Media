@@ -440,52 +440,6 @@
       cursor: grabbing;
     }
 
-    /* Bottom-left interactive Tong Sampah (trash bin) for discarding structures */
-    .trash-bin-zone {
-      position: fixed;
-      left: 1.25rem;
-      bottom: 1.25rem;
-      z-index: 60;
-      transition:
-        transform 0.25s var(--ease-spring),
-        box-shadow 0.25s var(--ease-smooth),
-        background-color 0.25s var(--ease-smooth),
-        border-color 0.25s var(--ease-smooth);
-    }
-
-    .trash-bin-zone.drag-over,
-    .trash-bin-zone.hand-hover-highlight {
-      transform: translateY(-4px) scale(1.06) !important;
-      border-color: #f43f5e !important;
-      background: rgba(255, 241, 242, 0.98) !important;
-      box-shadow: 0 18px 34px -8px rgba(244, 63, 94, 0.36) !important;
-    }
-
-    .trash-bin-lid {
-      transform-origin: 18px 18px;
-      transition: transform 0.24s var(--ease-spring);
-    }
-
-    .trash-bin-zone.drag-over .trash-bin-lid,
-    .trash-bin-zone.hand-hover-highlight .trash-bin-lid {
-      transform: rotate(-28deg) translateY(-3px);
-    }
-
-    @keyframes trashPopIn {
-      0% {
-        opacity: 0;
-        transform: translateY(8px) scale(0.95);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    .trash-toast-pop {
-      animation: trashPopIn 0.24s var(--ease-spring) both;
-    }
-
     /* Smooth tab/section fade */
     .screen-panel {
       animation: fadeSlideUp 0.42s var(--ease-smooth) both;
@@ -1303,38 +1257,6 @@
   </div>
 
   <!-- =======================================================================
-       BOTTOM-LEFT INTERACTIVE TONG SAMPAH (SHOWN DURING DIAGRAM QUESTIONS)
-       ======================================================================= -->
-  <aside
-    id="trash-bin-widget"
-    class="trash-bin-zone hidden glass-card rounded-3xl border-2 border-rose-200/90 px-4 py-3.5 max-w-[17rem] select-none"
-    aria-label="Tong Sampah Buang Struktur"
-  >
-    <div class="flex items-center gap-3">
-      <div class="w-12 h-12 shrink-0 rounded-2xl bg-rose-100/90 border border-rose-200 flex items-center justify-center text-rose-600">
-        <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none">
-          <g class="trash-bin-lid">
-            <rect x="8" y="8" width="20" height="3.5" rx="1.75" fill="currentColor" />
-            <path d="M15 8V6.5C15 5.67 15.67 5 16.5 5H19.5C20.33 5 21 5.67 21 6.5V8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
-          </g>
-          <path d="M11 13.5H25L23.8 29.2C23.72 30.23 22.86 31 21.83 31H14.17C13.14 31 12.28 30.23 12.2 29.2L11 13.5Z" fill="#ffe4e6" stroke="currentColor" stroke-width="2.2" />
-          <line x1="15.5" y1="17.5" x2="15.8" y2="26.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          <line x1="20.5" y1="17.5" x2="20.2" y2="26.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-        </svg>
-      </div>
-      <div class="min-w-0">
-        <p class="text-xs font-extrabold tracking-wide text-rose-700 uppercase">
-          TONG SAMPAH – BUANG STRUKTUR
-        </p>
-        <p id="trash-bin-status-text" class="text-[11px] font-semibold text-slate-600 leading-snug mt-0.5">
-          Lepaskan di sini untuk buang
-        </p>
-      </div>
-    </div>
-    <p id="trash-bin-toast" class="hidden trash-toast-pop mt-2 text-[11px] font-bold text-rose-800 bg-rose-100/90 border border-rose-200 rounded-xl px-2.5 py-1.5"></p>
-  </aside>
-
-  <!-- =======================================================================
        COMPLETE GAME ENGINE, BIOLOGICAL DATA & MEDIAPIPE HANDS CONTROLLER
        ======================================================================= -->
   <script>
@@ -1843,64 +1765,7 @@
           el.classList.add('hidden');
         }
       });
-      syncTrashBinVisibility();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function syncTrashBinVisibility() {
-      const bin = document.getElementById('trash-bin-widget');
-      if (!bin) return;
-      const gameScreenVisible = !document.getElementById('screen-game')?.classList.contains('hidden');
-      const currentQ = state.questions[state.currentIndex];
-      const shouldShow = Boolean(gameScreenVisible && currentQ && currentQ.type === 'diagram');
-      bin.classList.toggle('hidden', !shouldShow);
-      if (!shouldShow) {
-        bin.classList.remove('drag-over', 'hand-hover-highlight');
-      }
-    }
-
-    function isPointOverTrashBin(clientX, clientY, padding = 18) {
-      const bin = document.getElementById('trash-bin-widget');
-      if (!bin || bin.classList.contains('hidden')) return false;
-      const rect = bin.getBoundingClientRect();
-      return (
-        clientX >= rect.left - padding &&
-        clientX <= rect.right + padding &&
-        clientY >= rect.top - padding &&
-        clientY <= rect.bottom + padding
-      );
-    }
-
-    let trashToastTimer = null;
-    function notifyStructureDiscarded(label) {
-      const toast = document.getElementById('trash-bin-toast');
-      const statusText = document.getElementById('trash-bin-status-text');
-      if (statusText) {
-        statusText.textContent = 'Lepaskan di sini untuk buang';
-      }
-      if (!toast) return;
-      toast.textContent = `Struktur "${label}" dibuang ke tong sampah.`;
-      toast.classList.remove('hidden');
-      toast.classList.remove('trash-toast-pop');
-      void toast.offsetWidth;
-      toast.classList.add('trash-toast-pop');
-      if (trashToastTimer) clearTimeout(trashToastTimer);
-      trashToastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 2400);
-    }
-
-    function discardDraggedStructureIfOverBin(clientX, clientY, uid, bankItem) {
-      if (!isPointOverTrashBin(clientX, clientY)) return false;
-      let discardedLabel = bankItem?.label || 'Struktur';
-      if (uid) {
-        const existing = state.placedItems.find((it) => it.uid === uid);
-        if (existing) discardedLabel = existing.label;
-        state.placedItems = state.placedItems.filter((it) => it.uid !== uid);
-        renderPlacedStructures();
-      }
-      notifyStructureDiscarded(discardedLabel);
-      return true;
     }
 
     function goToLanding() {
@@ -2075,7 +1940,6 @@
         mcqArea.classList.remove('hidden');
         renderMcqQuestion(q);
       }
-      syncTrashBinVisibility();
     }
 
     function renderDiagramQuestion(q) {
@@ -2503,16 +2367,6 @@
       const q = state.questions[state.currentIndex];
       if (!q || q.type !== 'diagram' || state.submittedCurrent) return;
 
-      const overBin = isPointOverTrashBin(e.clientX, e.clientY);
-      const bin = document.getElementById('trash-bin-widget');
-      const binStatus = document.getElementById('trash-bin-status-text');
-      if (bin) bin.classList.toggle('drag-over', overBin);
-      if (binStatus) {
-        binStatus.textContent = overBin
-          ? 'Lepaskan sekarang untuk buang struktur!'
-          : 'Lepaskan di sini untuk buang';
-      }
-
       const stagePt = clientToStageCoords(
         e.clientX - state.pointerDrag.offsetX,
         e.clientY - state.pointerDrag.offsetY
@@ -2530,11 +2384,6 @@
     });
 
     window.addEventListener('pointerup', (e) => {
-      const bin = document.getElementById('trash-bin-widget');
-      const binStatus = document.getElementById('trash-bin-status-text');
-      if (bin) bin.classList.remove('drag-over');
-      if (binStatus) binStatus.textContent = 'Lepaskan di sini untuk buang';
-
       if (!state.pointerDrag.active) return;
       const q = state.questions[state.currentIndex];
       const drag = { ...state.pointerDrag };
@@ -2545,10 +2394,6 @@
       });
 
       if (!q || q.type !== 'diagram' || state.submittedCurrent) return;
-
-      if (discardDraggedStructureIfOverBin(e.clientX, e.clientY, drag.uid, drag.bankItem)) {
-        return;
-      }
 
       const stagePt = clientToStageCoords(
         e.clientX - drag.offsetX,
@@ -2860,17 +2705,6 @@
           onHandPinchMove(handKey, tr);
         }
 
-        // Visual lid & status feedback when pinching/moving near the bottom-left trash bin
-        const binEl = document.getElementById('trash-bin-widget');
-        const binStatusEl = document.getElementById('trash-bin-status-text');
-        if (binEl && !binEl.classList.contains('hidden')) {
-          const nearBin = isPointOverTrashBin(tr.x, tr.y, 24);
-          binEl.classList.toggle('drag-over', nearBin && Boolean(tr.grabbedUid || tr.grabbedBankItem || tr.pinching));
-          if (binStatusEl && nearBin) {
-            binStatusEl.textContent = 'Lepaskan sekarang untuk buang struktur!';
-          }
-        }
-
         // Detect hover over interactive buttons / MCQ cards / structure chips
         const hoveredEl = findInteractiveElementAt(tr.x, tr.y);
         if (hoveredEl) {
@@ -3049,10 +2883,6 @@
       }
 
       if (tr.grabbedBankItem && !state.submittedCurrent) {
-        if (discardDraggedStructureIfOverBin(tr.x, tr.y, null, tr.grabbedBankItem)) {
-          releaseHandGrab(handKey, tr);
-          return;
-        }
         const stagePt = clientToStageCoords(tr.x, tr.y);
         if (stagePt) {
           const newUid = `hand-${handKey}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
@@ -3066,22 +2896,6 @@
           });
           renderPlacedStructures();
         }
-      } else if (tr.grabbedUid && !state.submittedCurrent) {
-        discardDraggedStructureIfOverBin(tr.x, tr.y, tr.grabbedUid, null);
-      }
-
-      releaseHandGrab(handKey, tr);
-    }
-
-    function releaseHandGrab(handKey, tr) {
-      tr.grabbedUid = null;
-      tr.grabbedBankItem = null;
-      document.querySelectorAll('.grabbed').forEach((el) => el.classList.remove('grabbed'));
-      const binEl = document.getElementById('trash-bin-widget');
-      const binStatusEl = document.getElementById('trash-bin-status-text');
-      if (binEl) binEl.classList.remove('drag-over');
-      if (binStatusEl) binStatusEl.textContent = 'Lepaskan di sini untuk buang';
-    }
       }
 
       releaseHandGrab(handKey, tr);
