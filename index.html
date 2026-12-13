@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PEMBAHAGIAN SEL – CABARAN INTERAKTIF PEMBAHAGIAN SEL</title>
 
-  <!-- Google Fonts: Plus Jakarta Sans & Nunito -->
+  <!-- Google Fonts: Plus Jakarta Sans & Nunito for modern readable science lab typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -27,35 +27,53 @@
           fontFamily: {
             sans: ['"Plus Jakarta Sans"', '"Nunito"', 'system-ui', '-apple-system', 'sans-serif'],
           },
+          colors: {
+            labBlue: '#eff8ff',
+            labPurple: '#f5f0ff',
+            labPink: '#fff0f7',
+            skyPastel: '#bae6fd',
+            lavenderPastel: '#ddd6fe',
+            rosePastel: '#fbcfe8',
+          },
         },
       },
     };
   </script>
 
   <style>
+    /* =========================================================================
+       CUSTOM LABORATORY STYLING, ANIMATIONS & HAND CURSOR OVERLAYS
+       ========================================================================= */
     :root {
-      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
-      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --bg-blue: #eff8ff;
+      --bg-purple: #f5f0ff;
+      --bg-pink: #fff0f7;
+      --surface: rgba(255, 255, 255, 0.88);
+      --border-soft: rgba(148, 163, 184, 0.25);
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --left-hand: #0284c7;
+      --right-hand: #db2777;
     }
 
     * {
       box-sizing: border-box;
     }
 
-    html,
     body {
       margin: 0;
       min-height: 100vh;
       font-family: 'Plus Jakarta Sans', 'Nunito', system-ui, -apple-system, sans-serif;
-      color: #1e293b;
+      color: var(--text-main);
       background:
-        radial-gradient(circle at 12% 14%, rgba(186, 230, 253, 0.75) 0%, transparent 42%),
-        radial-gradient(circle at 86% 18%, rgba(221, 214, 254, 0.75) 0%, transparent 44%),
-        radial-gradient(circle at 52% 88%, rgba(251, 207, 232, 0.75) 0%, transparent 48%),
+        radial-gradient(circle at 12% 14%, rgba(186, 230, 253, 0.72) 0%, transparent 42%),
+        radial-gradient(circle at 86% 18%, rgba(221, 214, 254, 0.72) 0%, transparent 44%),
+        radial-gradient(circle at 52% 88%, rgba(251, 207, 232, 0.72) 0%, transparent 48%),
         linear-gradient(135deg, #eff8ff 0%, #f5f0ff 52%, #fff0f7 100%);
       overflow-x: hidden;
     }
 
+    /* Subtle futuristic grid pattern for digital laboratory feel */
     .lab-grid {
       background-image:
         linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
@@ -64,57 +82,176 @@
     }
 
     .glass-card {
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.86);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.95);
       box-shadow:
-        0 12px 32px -8px rgba(99, 102, 241, 0.11),
+        0 12px 32px -8px rgba(99, 102, 241, 0.10),
         0 4px 12px -4px rgba(14, 165, 233, 0.08);
-      transition: transform 0.32s var(--ease-smooth), box-shadow 0.32s var(--ease-smooth);
     }
 
-    /* Hidden elements never block clicks */
-    .hidden {
-      display: none !important;
-      pointer-events: none !important;
+    /* Floating science background elements */
+    @keyframes floatSlow {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-14px) rotate(6deg);
+      }
     }
 
-    /* Interactive buttons and cards always accept pointer clicks cleanly */
+    @keyframes floatReverse {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(14px) rotate(-7deg);
+      }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        opacity: 0.75;
+        filter: drop-shadow(0 0 6px rgba(14, 165, 233, 0.45));
+      }
+      50% {
+        opacity: 1;
+        filter: drop-shadow(0 0 14px rgba(217, 70, 239, 0.65));
+      }
+    }
+
+    @keyframes spindlePull {
+      0%, 100% {
+        stroke-dashoffset: 0;
+        opacity: 0.85;
+      }
+      50% {
+        stroke-dashoffset: -12;
+        opacity: 1;
+      }
+    }
+
+    @keyframes demoPinchCycle {
+      0%, 18% {
+        transform: translate(0px, 0px);
+      }
+      35% {
+        transform: translate(18px, -10px);
+      }
+      65% {
+        transform: translate(56px, -22px);
+      }
+      85%, 100% {
+        transform: translate(64px, -14px);
+      }
+    }
+
+    @keyframes demoThumbPinch {
+      0%, 22% {
+        transform: translate(0px, 0px) rotate(0deg);
+      }
+      35%, 68% {
+        transform: translate(6px, -7px) rotate(-14deg);
+      }
+      85%, 100% {
+        transform: translate(0px, 0px) rotate(0deg);
+      }
+    }
+
+    @keyframes demoIndexPinch {
+      0%, 22% {
+        transform: translate(0px, 0px) rotate(0deg);
+      }
+      35%, 68% {
+        transform: translate(-4px, 7px) rotate(12deg);
+      }
+      85%, 100% {
+        transform: translate(0px, 0px) rotate(0deg);
+      }
+    }
+
+    .anim-float-slow {
+      animation: floatSlow 9s ease-in-out infinite;
+    }
+
+    .anim-float-reverse {
+      animation: floatReverse 11s ease-in-out infinite;
+    }
+
+    .spindle-active-beam {
+      stroke-dasharray: 7 5;
+      animation: spindlePull 1.3s linear infinite, pulseGlow 2s ease-in-out infinite;
+    }
+
+    .demo-hand-mover {
+      animation: demoPinchCycle 4.2s ease-in-out infinite;
+    }
+
+    .demo-thumb {
+      transform-origin: 28px 54px;
+      animation: demoThumbPinch 4.2s ease-in-out infinite;
+    }
+
+    .demo-index {
+      transform-origin: 54px 26px;
+      animation: demoIndexPinch 4.2s ease-in-out infinite;
+    }
+
+    /* Smooth cubic-bezier lab motion for buttons, cards & interactive controls */
+    :root {
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
     button,
-    [role="button"],
     .mcq-option-card,
     .structure-chip {
-      position: relative;
-      pointer-events: auto;
-      touch-action: manipulation;
       transition:
-        transform 0.24s var(--ease-smooth),
-        box-shadow 0.24s var(--ease-smooth),
-        background-color 0.22s var(--ease-smooth),
-        border-color 0.22s var(--ease-smooth),
-        filter 0.22s var(--ease-smooth);
+        transform 0.28s var(--ease-smooth),
+        box-shadow 0.28s var(--ease-smooth),
+        background-color 0.24s var(--ease-smooth),
+        border-color 0.24s var(--ease-smooth),
+        filter 0.24s var(--ease-smooth),
+        opacity 0.24s var(--ease-smooth);
+      will-change: transform;
     }
 
-    button:not(:disabled):hover,
-    .mcq-option-card:not(:disabled):hover,
-    .structure-chip:hover {
+    button:not(:disabled):hover {
+      transform: translateY(-2px) scale(1.012);
+      box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.22);
+    }
+
+    button:not(:disabled):active {
+      transform: translateY(0px) scale(0.975);
+      transition-duration: 0.11s;
+    }
+
+    .glass-card {
+      transition:
+        transform 0.35s var(--ease-smooth),
+        box-shadow 0.35s var(--ease-smooth),
+        border-color 0.28s var(--ease-smooth);
+    }
+
+    .mcq-option-card:not(:disabled):hover {
       transform: translateY(-2px);
-      box-shadow: 0 10px 22px -6px rgba(79, 70, 229, 0.2);
+      box-shadow: 0 12px 24px -8px rgba(14, 165, 233, 0.22);
     }
 
-    button:not(:disabled):active,
     .mcq-option-card:not(:disabled):active {
-      transform: scale(0.98);
-      transition-duration: 0.1s;
+      transform: scale(0.985);
+      transition-duration: 0.12s;
     }
 
-    .hand-hover-highlight {
-      transform: translateY(-2px) scale(1.02) !important;
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.34), 0 12px 24px -6px rgba(79, 70, 229, 0.24) !important;
+    .mcq-option-card.hand-hover-active,
+    .structure-chip.hand-hover-active,
+    button.hand-hover-active {
+      transform: translateY(-2px) scale(1.025);
+      box-shadow: 0 12px 26px -6px rgba(16, 185, 129, 0.32);
     }
 
-    /* Independent left and right hand cursors (strictly pointer-events: none) */
+    /* Real-time dual hand cursors fixed over the viewport */
     .hand-cursor {
       position: fixed;
       top: 0;
@@ -124,18 +261,16 @@
       margin-left: -24px;
       margin-top: -24px;
       border-radius: 9999px;
-      pointer-events: none !important;
-      user-select: none;
+      pointer-events: none;
       z-index: 9999;
       display: none;
       align-items: center;
       justify-content: center;
       will-change: transform;
-      transition:
-        width 0.16s var(--ease-smooth),
-        height 0.16s var(--ease-smooth),
-        margin 0.16s var(--ease-smooth),
-        box-shadow 0.16s ease;
+      transition: width 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                  margin 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.18s ease;
     }
 
     .hand-cursor.active {
@@ -144,13 +279,13 @@
 
     .hand-cursor.left-hand {
       border: 3px solid #0284c7;
-      background: rgba(14, 165, 233, 0.15);
+      background: rgba(14, 165, 233, 0.14);
       box-shadow: 0 0 18px rgba(2, 132, 199, 0.42);
     }
 
     .hand-cursor.right-hand {
       border: 3px solid #db2777;
-      background: rgba(236, 72, 153, 0.15);
+      background: rgba(236, 72, 153, 0.14);
       box-shadow: 0 0 18px rgba(219, 39, 119, 0.42);
     }
 
@@ -168,7 +303,13 @@
       margin-top: -29px;
       background: rgba(16, 185, 129, 0.24);
       border-color: #059669;
-      box-shadow: 0 0 24px rgba(16, 185, 129, 0.65);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.68);
+    }
+
+    .hand-hover-highlight {
+      transform: scale(1.035) !important;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.32), 0 12px 24px -6px rgba(79, 70, 229, 0.22) !important;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease !important;
     }
 
     .hand-cursor-ring {
@@ -177,7 +318,11 @@
       width: calc(100% + 8px);
       height: calc(100% + 8px);
       transform: rotate(-90deg);
-      pointer-events: none !important;
+      pointer-events: none;
+    }
+
+    .hand-cursor-ring circle {
+      transition: stroke-dashoffset 0.06s linear;
     }
 
     .hand-cursor-badge {
@@ -189,7 +334,8 @@
       border-radius: 9999px;
       color: #ffffff;
       white-space: nowrap;
-      pointer-events: none !important;
+      letter-spacing: 0.03em;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
     }
 
     .hand-cursor.left-hand .hand-cursor-badge {
@@ -204,68 +350,83 @@
       background: #059669;
     }
 
-    /* Pinch gesture illustration animation */
-    @keyframes demoPinchCycle {
-      0%, 18% { transform: translate(0px, 0px); }
-      35% { transform: translate(18px, -10px); }
-      65% { transform: translate(56px, -22px); }
-      85%, 100% { transform: translate(64px, -14px); }
-    }
-
-    @keyframes demoThumbPinch {
-      0%, 22% { transform: translate(0px, 0px) rotate(0deg); }
-      35%, 68% { transform: translate(6px, -7px) rotate(-14deg); }
-      85%, 100% { transform: translate(0px, 0px) rotate(0deg); }
-    }
-
-    @keyframes demoIndexPinch {
-      0%, 22% { transform: translate(0px, 0px) rotate(0deg); }
-      35%, 68% { transform: translate(-4px, 7px) rotate(12deg); }
-      85%, 100% { transform: translate(0px, 0px) rotate(0deg); }
-    }
-
-    .demo-hand-mover {
-      animation: demoPinchCycle 4.2s ease-in-out infinite;
-    }
-
-    .demo-thumb {
-      transform-origin: 28px 54px;
-      animation: demoThumbPinch 4.2s ease-in-out infinite;
-    }
-
-    .demo-index {
-      transform-origin: 54px 26px;
-      animation: demoIndexPinch 4.2s ease-in-out infinite;
-    }
-
-    /* Spindle attachment animation */
-    @keyframes spindlePull {
-      0%, 100% { stroke-dashoffset: 0; opacity: 0.88; }
-      50% { stroke-dashoffset: -12; opacity: 1; }
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { filter: drop-shadow(0 0 6px rgba(14, 165, 233, 0.45)); }
-      50% { filter: drop-shadow(0 0 14px rgba(217, 70, 239, 0.65)); }
-    }
-
-    .spindle-active-beam {
-      stroke-dasharray: 7 5;
-      animation: spindlePull 1.3s linear infinite, pulseGlow 2s ease-in-out infinite;
-    }
-
+    /* Interactive draggable structure chip */
     .structure-chip {
       user-select: none;
       touch-action: none;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hand-cursor.active {
+      display: flex;
+    }
+
+    .hand-cursor.left-hand {
+      border: 3px solid #0284c7;
+      background: rgba(14, 165, 233, 0.16);
+      box-shadow: 0 0 16px rgba(2, 132, 199, 0.45);
+    }
+
+    .hand-cursor.right-hand {
+      border: 3px solid #db2777;
+      background: rgba(236, 72, 153, 0.16);
+      box-shadow: 0 0 16px rgba(219, 39, 119, 0.45);
+    }
+
+    .hand-cursor.pinching {
+      width: 54px;
+      height: 54px;
+      margin-left: -27px;
+      margin-top: -27px;
+      background: rgba(16, 185, 129, 0.25);
+      border-color: #059669;
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.7);
+    }
+
+    .hand-cursor-badge {
+      position: absolute;
+      top: -22px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      color: #ffffff;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+    }
+
+    .hand-cursor.left-hand .hand-cursor-badge {
+      background: #0284c7;
+    }
+
+    .hand-cursor.right-hand .hand-cursor-badge {
+      background: #db2777;
+    }
+
+    .hand-cursor.pinching .hand-cursor-badge {
+      background: #059669;
+    }
+
+    /* Interactive draggable structure chip */
+    .structure-chip {
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .structure-chip:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px -4px rgba(79, 70, 229, 0.18);
     }
 
     .structure-chip.grabbed {
       transform: scale(1.06);
       box-shadow: 0 14px 28px -6px rgba(5, 150, 105, 0.35);
       border-color: #10b981 !important;
-      z-index: 40;
+      z-index: 50;
     }
 
+    /* Placed item inside the cell stage */
     .placed-cell-item {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -279,27 +440,30 @@
       cursor: grabbing;
     }
 
-    /* Bottom-right Tong Sampah widget */
+    /* Bottom-right interactive Tong Sampah (trash bin) for discarding structures */
     .trash-bin-zone {
       position: fixed;
       right: 1.25rem;
       bottom: 1.25rem;
       z-index: 60;
-      pointer-events: auto;
-      transition: transform 0.24s var(--ease-spring), box-shadow 0.24s var(--ease-smooth), border-color 0.24s var(--ease-smooth);
+      transition:
+        transform 0.25s var(--ease-spring),
+        box-shadow 0.25s var(--ease-smooth),
+        background-color 0.25s var(--ease-smooth),
+        border-color 0.25s var(--ease-smooth);
     }
 
     .trash-bin-zone.drag-over,
     .trash-bin-zone.hand-hover-highlight {
-      transform: translateY(-4px) scale(1.05) !important;
+      transform: translateY(-4px) scale(1.06) !important;
       border-color: #f43f5e !important;
       background: rgba(255, 241, 242, 0.98) !important;
-      box-shadow: 0 18px 34px -8px rgba(244, 63, 94, 0.35) !important;
+      box-shadow: 0 18px 34px -8px rgba(244, 63, 94, 0.36) !important;
     }
 
     .trash-bin-lid {
       transform-origin: 18px 18px;
-      transition: transform 0.22s var(--ease-spring);
+      transition: transform 0.24s var(--ease-spring);
     }
 
     .trash-bin-zone.drag-over .trash-bin-lid,
@@ -307,25 +471,43 @@
       transform: rotate(-28deg) translateY(-3px);
     }
 
-    @keyframes fadeSlideUp {
-      from {
+    @keyframes trashPopIn {
+      0% {
         opacity: 0;
-        transform: translateY(12px);
+        transform: translateY(8px) scale(0.95);
       }
-      to {
+      100% {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
       }
     }
 
+    .trash-toast-pop {
+      animation: trashPopIn 0.24s var(--ease-spring) both;
+    }
+
+    /* Smooth tab/section fade */
     .screen-panel {
-      animation: fadeSlideUp 0.35s var(--ease-smooth) both;
+      animation: fadeSlideUp 0.42s var(--ease-smooth) both;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
   </style>
 </head>
 
 <body class="lab-grid min-h-screen text-slate-800 selection:bg-sky-200 selection:text-sky-950">
-  <!-- Independent Left & Right Hand Cursors (Never block clicks) -->
+  <!-- =======================================================================
+       REAL-TIME INDEPENDENT LEFT & RIGHT HAND CURSORS WITH PROGRESS RINGS
+       ======================================================================= -->
   <div id="cursor-left" class="hand-cursor left-hand" aria-hidden="true">
     <svg class="hand-cursor-ring" viewBox="0 0 64 64">
       <circle
@@ -370,12 +552,14 @@
     </svg>
   </div>
 
-  <!-- Main Application Shell -->
-  <div id="app-shell" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <!-- Top Header -->
+  <!-- =======================================================================
+       MAIN APPLICATION CONTAINER
+       ======================================================================= -->
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Top Laboratory Status Bar -->
     <header class="glass-card rounded-3xl px-5 py-4 mb-6 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-200 via-purple-200 to-pink-200 flex items-center justify-center shadow-inner border border-white shrink-0">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-200 via-purple-200 to-pink-200 flex items-center justify-center shadow-inner border border-white">
           <svg class="w-7 h-7 text-indigo-700" viewBox="0 0 28 28" fill="none">
             <circle cx="14" cy="14" r="10" stroke="currentColor" stroke-width="2.2" stroke-dasharray="4 2" />
             <path d="M10 9c2.5 2.5 2.5 7.5 0 10M18 9c-2.5 2.5-2.5 7.5 0 10" stroke="#db2777" stroke-width="2.2" stroke-linecap="round" />
@@ -397,6 +581,7 @@
         </div>
       </div>
 
+      <!-- Camera / Input Mode Status & Quick Navigation -->
       <div class="flex flex-wrap items-center gap-2.5">
         <div
           id="global-tracking-pill"
@@ -410,7 +595,7 @@
           type="button"
           id="btn-toggle-fallback"
           onclick="toggleInputMode()"
-          class="px-3.5 py-2 rounded-2xl text-xs font-bold bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-200 cursor-pointer"
+          class="px-3.5 py-2 rounded-2xl text-xs font-bold bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-200 transition cursor-pointer"
         >
           MOD TETIK / TETIKAN MOUSE (ALTERNATIF)
         </button>
@@ -419,21 +604,21 @@
           type="button"
           id="btn-nav-home"
           onclick="goToLanding()"
-          class="px-3.5 py-2 rounded-2xl text-xs font-bold bg-white hover:bg-sky-50 text-slate-700 border border-slate-200 cursor-pointer"
+          class="px-3.5 py-2 rounded-2xl text-xs font-bold bg-white hover:bg-sky-50 text-slate-700 border border-slate-200 transition cursor-pointer"
         >
           Halaman Utama
         </button>
       </div>
     </header>
 
-    <!-- Notification / Status Banner -->
-    <div id="system-alert-box" class="hidden mb-6 rounded-2xl px-4 py-3 text-sm font-semibold border shadow-sm"></div>
+    <!-- Non-blocking System / Camera Notification Banner -->
+    <div id="system-alert-box" class="hidden mb-6 rounded-2xl px-4 py-3 text-sm font-semibold border shadow-sm transition-all"></div>
 
     <!-- =====================================================================
-         1. LANDING PAGE & BAHASA MELAYU INSTRUCTIONS
+         SECTION 1: LANDING PAGE / OPENING SCREEN (BEFORE QUESTION 1)
          ===================================================================== -->
     <section id="screen-landing" class="screen-panel space-y-6">
-      <div class="glass-card rounded-[2rem] p-6 sm:p-10">
+      <div class="glass-card rounded-[2rem] p-6 sm:p-10 relative overflow-hidden">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div class="lg:col-span-7 space-y-5">
             <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-100/90 text-sky-900 text-xs font-extrabold tracking-wide uppercase border border-sky-200">
@@ -464,12 +649,13 @@
               Permainan ini membawa anda meneroka proses Mitosis dan Meiosis melalui aktiviti interaktif yang menyeronokkan. Gunakan pergerakan tangan untuk menyusun struktur sel dan menjawab soalan bagi menguji kefahaman anda.
             </p>
 
+            <!-- Three Required Landing Page Buttons -->
             <div class="pt-2 flex flex-wrap gap-3.5">
               <button
                 type="button"
                 id="btn-mula-permainan"
                 onclick="openCalibrationScreen()"
-                class="px-6 py-3.5 rounded-2xl font-extrabold text-white bg-gradient-to-r from-sky-500 via-indigo-500 to-pink-500 hover:brightness-105 shadow-lg shadow-indigo-200 cursor-pointer text-sm sm:text-base"
+                class="px-6 py-3.5 rounded-2xl font-extrabold text-white bg-gradient-to-r from-sky-500 via-indigo-500 to-pink-500 hover:brightness-105 active:scale-[0.99] shadow-lg shadow-indigo-200 transition cursor-pointer text-sm sm:text-base"
               >
                 MULA PERMAINAN
               </button>
@@ -478,7 +664,7 @@
                 type="button"
                 id="btn-cara-bermain"
                 onclick="scrollToInstructions()"
-                class="px-6 py-3.5 rounded-2xl font-extrabold text-indigo-900 bg-purple-100 hover:bg-purple-200 border border-purple-300/70 cursor-pointer text-sm sm:text-base"
+                class="px-6 py-3.5 rounded-2xl font-extrabold text-indigo-900 bg-purple-100 hover:bg-purple-200 border border-purple-300/70 transition cursor-pointer text-sm sm:text-base"
               >
                 CARA BERMAIN
               </button>
@@ -487,7 +673,7 @@
                 type="button"
                 id="btn-aktifkan-kamera"
                 onclick="activateCameraTracking(true)"
-                class="px-6 py-3.5 rounded-2xl font-extrabold text-sky-950 bg-sky-100 hover:bg-sky-200 border border-sky-300/80 cursor-pointer text-sm sm:text-base flex items-center gap-2"
+                class="px-6 py-3.5 rounded-2xl font-extrabold text-sky-950 bg-sky-100 hover:bg-sky-200 border border-sky-300/80 transition cursor-pointer text-sm sm:text-base flex items-center gap-2"
               >
                 <svg class="w-5 h-5 text-sky-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                   <path d="M23 7l-7 5 7 5V7z" />
@@ -498,7 +684,8 @@
             </div>
           </div>
 
-          <div class="lg:col-span-5">
+          <!-- Right Visual Card: Cell Mitosis & Meiosis Lab Preview + Live Webcam Mini Card -->
+          <div class="lg:col-span-5 space-y-4">
             <div class="rounded-3xl bg-gradient-to-br from-sky-50 via-purple-50 to-pink-50 border border-white p-5 shadow-inner">
               <div class="flex items-center justify-between mb-3">
                 <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
@@ -509,15 +696,19 @@
                 </span>
               </div>
 
+              <!-- Animated Mitosis/Meiosis Cell Illustration -->
               <svg class="w-full h-48 rounded-2xl bg-white/80 border border-sky-100" viewBox="0 0 360 190" fill="none">
                 <ellipse cx="180" cy="95" rx="145" ry="72" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="2.5" />
                 <line x1="180" y1="26" x2="180" y2="164" stroke="#c4b5fd" stroke-width="1.8" stroke-dasharray="5 5" />
+                <!-- Spindle lines -->
                 <path d="M55 95 Q115 55 168 74" stroke="#93c5fd" stroke-width="1.6" stroke-dasharray="3 3" />
                 <path d="M55 95 Q115 135 168 116" stroke="#93c5fd" stroke-width="1.6" stroke-dasharray="3 3" />
                 <path d="M305 95 Q245 55 192 74" stroke="#f9a8d4" stroke-width="1.6" stroke-dasharray="3 3" />
                 <path d="M305 95 Q245 135 192 116" stroke="#f9a8d4" stroke-width="1.6" stroke-dasharray="3 3" />
+                <!-- Poles -->
                 <circle cx="52" cy="95" r="7" fill="#38bdf8" />
                 <circle cx="308" cy="95" r="7" fill="#f472b6" />
+                <!-- Aligned chromosomes at equatorial plane -->
                 <g transform="translate(172, 68)">
                   <path d="M-4 -12 L4 12" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round" />
                   <path d="M4 -12 L-4 12" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" />
@@ -543,7 +734,9 @@
         </div>
       </div>
 
-      <!-- Instructions Section -->
+      <!-- ===================================================================
+           SECTION 2: GAME INSTRUCTIONS & PINCH ANIMATION (BAHASA MELAYU)
+           =================================================================== -->
       <div id="section-cara-bermain" class="glass-card rounded-[2rem] p-6 sm:p-8 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
           <div>
@@ -557,13 +750,14 @@
           <button
             type="button"
             onclick="openCalibrationScreen()"
-            class="px-5 py-2.5 rounded-2xl text-sm font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow cursor-pointer"
+            class="px-5 py-2.5 rounded-2xl text-sm font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow transition cursor-pointer"
           >
             Teruskan ke Kalibrasi &amp; Permainan →
           </button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- AKTIVITI 1: SUAIKAN RAJAH -->
           <div class="rounded-3xl bg-sky-50/80 border border-sky-200/80 p-5 sm:p-6 space-y-3">
             <h4 class="text-lg font-extrabold text-sky-950 flex items-center gap-2">
               <span class="w-7 h-7 rounded-xl bg-sky-500 text-white text-xs flex items-center justify-center">1</span>
@@ -580,6 +774,7 @@
             </ol>
           </div>
 
+          <!-- AKTIVITI 2: KUIZ PILIHAN JAWAPAN -->
           <div class="rounded-3xl bg-pink-50/80 border border-pink-200/80 p-5 sm:p-6 space-y-3">
             <h4 class="text-lg font-extrabold text-pink-950 flex items-center gap-2">
               <span class="w-7 h-7 rounded-xl bg-pink-500 text-white text-xs flex items-center justify-center">2</span>
@@ -596,6 +791,7 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- PANDUAN PENGGUNAAN TANGAN -->
           <div class="lg:col-span-6 rounded-3xl bg-purple-50/80 border border-purple-200/80 p-5 sm:p-6 space-y-3">
             <h4 class="text-lg font-extrabold text-purple-950">
               PANDUAN PENGGUNAAN TANGAN
@@ -611,6 +807,7 @@
             </ul>
           </div>
 
+          <!-- ANIMATED PINCH GESTURE ILLUSTRATION -->
           <div class="lg:col-span-6 rounded-3xl bg-white border border-indigo-100 p-5 sm:p-6 flex flex-col justify-between space-y-4">
             <div class="flex items-center justify-between">
               <h4 class="text-base sm:text-lg font-extrabold text-slate-900">
@@ -622,20 +819,29 @@
             </div>
 
             <svg class="w-full h-36 rounded-2xl bg-gradient-to-r from-sky-50 via-purple-50 to-pink-50 border border-slate-100" viewBox="0 0 380 140" fill="none">
+              <!-- Target drop zone on right -->
               <rect x="265" y="34" width="84" height="72" rx="14" stroke="#818cf8" stroke-width="2" stroke-dasharray="5 4" fill="#ffffff" fill-opacity="0.7" />
               <text x="307" y="74" text-anchor="middle" fill="#6366f1" font-size="11" font-weight="700">Sasaran</text>
 
+              <!-- Animated hand + grabbed structure -->
               <g class="demo-hand-mover">
+                <!-- Grabbed chromosome structure -->
                 <g transform="translate(88, 62)">
                   <path d="M-5 -12 L5 12" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round" />
                   <path d="M5 -12 L-5 12" stroke="#db2777" stroke-width="4.5" stroke-linecap="round" />
                   <circle cx="0" cy="0" r="3.5" fill="#facc15" />
                 </g>
+
+                <!-- Palm -->
                 <rect x="24" y="42" width="44" height="46" rx="16" fill="#fde68a" stroke="#d97706" stroke-width="2.2" />
+
+                <!-- Thumb (pinches upward/inward) -->
                 <g class="demo-thumb">
                   <path d="M56 50 L84 48" stroke="#fbbf24" stroke-width="11" stroke-linecap="round" />
                   <circle cx="86" cy="48" r="5" fill="#f59e0b" />
                 </g>
+
+                <!-- Index finger (pinches downward/inward) -->
                 <g class="demo-index">
                   <path d="M58 76 L84 74" stroke="#fcd34d" stroke-width="11" stroke-linecap="round" />
                   <circle cx="86" cy="74" r="5" fill="#f59e0b" />
@@ -660,6 +866,7 @@
           </div>
         </div>
 
+        <!-- MOTIVATIONAL SECTION -->
         <div class="rounded-3xl bg-gradient-to-r from-sky-100/90 via-purple-100/90 to-pink-100/90 border border-white p-6 text-center space-y-2">
           <h4 class="text-lg sm:text-xl font-extrabold text-indigo-950">
             JANGAN TAKUT UNTUK MENCUBA!
@@ -675,7 +882,7 @@
     </section>
 
     <!-- =====================================================================
-         2. HAND TRACKING CALIBRATION SCREEN
+         SECTION 3: HAND TRACKING CALIBRATION SCREEN (BEFORE QUESTION 1)
          ===================================================================== -->
     <section id="screen-calibration" class="screen-panel hidden space-y-6">
       <div class="glass-card rounded-[2rem] p-6 sm:p-8">
@@ -692,14 +899,14 @@
             <button
               type="button"
               onclick="goToLanding()"
-              class="px-4 py-2.5 rounded-2xl text-sm font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 cursor-pointer"
+              class="px-4 py-2.5 rounded-2xl text-sm font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition cursor-pointer"
             >
               Kembali
             </button>
             <button
               type="button"
               onclick="activateCameraTracking(true)"
-              class="px-4 py-2.5 rounded-2xl text-sm font-bold bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 cursor-pointer"
+              class="px-4 py-2.5 rounded-2xl text-sm font-bold bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 transition cursor-pointer"
             >
               Aktifkan / Segar Semula Kamera
             </button>
@@ -707,7 +914,7 @@
               type="button"
               id="btn-proceed-q1"
               onclick="startNewGameSequence()"
-              class="px-6 py-2.5 rounded-2xl text-sm font-extrabold text-white bg-gradient-to-r from-sky-500 via-indigo-500 to-pink-500 hover:brightness-105 shadow-md cursor-pointer"
+              class="px-6 py-2.5 rounded-2xl text-sm font-extrabold text-white bg-gradient-to-r from-sky-500 via-indigo-500 to-pink-500 hover:brightness-105 shadow-md transition cursor-pointer"
             >
               Teruskan ke Soalan 1 →
             </button>
@@ -715,6 +922,7 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: Calibration Steps & Confirmation Indicators -->
           <div class="lg:col-span-6 space-y-5">
             <div class="rounded-3xl bg-white/90 border border-slate-200/80 p-5 space-y-3">
               <h3 class="text-base font-extrabold text-slate-900">
@@ -727,12 +935,13 @@
                 <li>Buka semula jari untuk melepaskan cubitan.</li>
               </ol>
               <p class="text-xs font-semibold text-indigo-800 bg-indigo-50 p-3 rounded-2xl border border-indigo-100">
-                Jika hanya satu tangan tersedia atau kamera tidak digunakan, anda boleh terus klik <strong>Teruskan ke Soalan 1 →</strong> atau menggunakan <strong>MOD TETIK / TETIKAN MOUSE (ALTERNATIF)</strong>.
+                Jika hanya satu tangan tersedia atau kamera tidak digunakan, anda tetap boleh meneruskan permainan menggunakan satu tangan atau menggunakan <strong>MOD TETIK / TETIKAN MOUSE (ALTERNATIF)</strong>.
               </p>
             </div>
 
+            <!-- Live Confirmation Indicators -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div id="calib-left-card" class="rounded-2xl p-4 bg-white border-2 border-slate-200">
+              <div id="calib-left-card" class="rounded-2xl p-4 bg-white border-2 border-slate-200 transition">
                 <div class="flex items-center justify-between mb-1">
                   <span class="text-xs font-extrabold uppercase text-sky-700">Tangan Kiri</span>
                   <span id="calib-left-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">
@@ -744,7 +953,7 @@
                 </p>
               </div>
 
-              <div id="calib-right-card" class="rounded-2xl p-4 bg-white border-2 border-slate-200">
+              <div id="calib-right-card" class="rounded-2xl p-4 bg-white border-2 border-slate-200 transition">
                 <div class="flex items-center justify-between mb-1">
                   <span class="text-xs font-extrabold uppercase text-pink-700">Tangan Kanan</span>
                   <span id="calib-right-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">
@@ -756,7 +965,7 @@
                 </p>
               </div>
 
-              <div id="calib-pinch-card" class="rounded-2xl p-4 bg-white border-2 border-slate-200">
+              <div id="calib-pinch-card" class="rounded-2xl p-4 bg-white border-2 border-slate-200 transition">
                 <div class="flex items-center justify-between mb-1">
                   <span class="text-xs font-extrabold uppercase text-emerald-700">Cubitan (Pinch)</span>
                   <span id="calib-pinch-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">
@@ -770,6 +979,7 @@
             </div>
           </div>
 
+          <!-- Right: Shared Live Camera Preview Box -->
           <div class="lg:col-span-6">
             <div id="camera-dock-calibration" class="rounded-3xl bg-slate-900 text-white p-4 shadow-lg border border-slate-700">
               <div class="flex items-center justify-between mb-2.5">
@@ -781,16 +991,16 @@
                 </span>
               </div>
               <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 flex items-center justify-center">
-                <video id="webcam-video" class="w-full h-full object-cover scale-x-[-1] pointer-events-none" playsinline muted></video>
+                <video id="webcam-video" class="w-full h-full object-cover scale-x-[-1]" playsinline muted></video>
                 <canvas id="landmark-canvas" class="absolute inset-0 w-full h-full object-cover scale-x-[-1] pointer-events-none"></canvas>
-                <div id="camera-placeholder-overlay" class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center bg-slate-900/85">
-                  <p class="text-sm font-bold text-slate-200 mb-2.5">
+                <div id="camera-placeholder-overlay" class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center bg-slate-900/90">
+                  <p class="text-sm font-bold text-slate-200 mb-2">
                     Kamera belum diaktifkan atau sedang menunggu kebenaran.
                   </p>
                   <button
                     type="button"
                     onclick="activateCameraTracking(true)"
-                    class="px-4 py-2 rounded-xl text-xs font-extrabold bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer"
+                    class="px-4 py-2 rounded-xl text-xs font-extrabold bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer"
                   >
                     Aktifkan Kamera Sekarang
                   </button>
@@ -803,9 +1013,10 @@
     </section>
 
     <!-- =====================================================================
-         3. GAMEPLAY INTERFACE (10 ALTERNATING QUESTIONS)
+         SECTION 4: ACTIVE GAMEPLAY INTERFACE (10 ALTERNATING QUESTIONS)
          ===================================================================== -->
     <section id="screen-game" class="screen-panel hidden space-y-5">
+      <!-- Top Progress & Score Header -->
       <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
@@ -824,20 +1035,21 @@
             <button
               type="button"
               onclick="openCalibrationScreen()"
-              class="px-3.5 py-1.5 rounded-2xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 cursor-pointer"
+              class="px-3.5 py-1.5 rounded-2xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition cursor-pointer"
             >
               Kalibrasi
             </button>
             <button
               type="button"
               onclick="goToLanding()"
-              class="px-3.5 py-1.5 rounded-2xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 cursor-pointer"
+              class="px-3.5 py-1.5 rounded-2xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition cursor-pointer"
             >
               Kembali
             </button>
           </div>
         </div>
 
+        <!-- Progress Bar -->
         <div class="w-full h-3 rounded-full bg-slate-200/80 overflow-hidden">
           <div
             id="game-progress-bar"
@@ -847,8 +1059,11 @@
         </div>
       </div>
 
+      <!-- Main Gameplay Workspace + Side Camera/Status Column -->
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- Question & Interactive Stage (8 Columns on XL) -->
         <div class="xl:col-span-8 glass-card rounded-[2rem] p-5 sm:p-7 space-y-5">
+          <!-- Question Prompt -->
           <div class="space-y-1.5">
             <h2 id="question-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">
               Tajuk Soalan
@@ -858,14 +1073,15 @@
             </p>
           </div>
 
-          <!-- Diagram Arrangement Stage -->
+          <!-- DIAGRAM ARRANGEMENT STAGE (Shown for Diagram Questions) -->
           <div id="diagram-question-area" class="hidden space-y-4">
-            <!-- Empty Biological Cell Canvas (No labels, no names, no arrows, no hints inside) -->
+            <!-- Empty Biological Cell Canvas: STRICTLY NO LABELS, NO NAMES, NO ARROWS, NO HINTS INSIDE -->
             <div
               id="cell-diagram-stage"
               class="relative w-full aspect-[16/10] rounded-3xl bg-gradient-to-br from-sky-50/95 via-white to-pink-50/95 border-2 border-sky-200/90 shadow-inner overflow-hidden select-none"
             >
-              <svg id="cell-diagram-svg" class="w-full h-full pointer-events-none" viewBox="0 0 800 500" fill="none">
+              <svg id="cell-diagram-svg" class="w-full h-full" viewBox="0 0 800 500" fill="none">
+                <!-- Outer Cell Membrane -->
                 <ellipse
                   cx="400"
                   cy="250"
@@ -875,6 +1091,7 @@
                   stroke="#7dd3fc"
                   stroke-width="4"
                 />
+                <!-- Subtle Cytoplasmic Depth Ring -->
                 <ellipse
                   cx="400"
                   cy="250"
@@ -884,8 +1101,10 @@
                   stroke-width="2"
                   stroke-dasharray="8 6"
                 />
+                <!-- Dynamic Layer for Spindle Attachment Animations & Placed Structures -->
                 <g id="spindle-effects-layer"></g>
                 <g id="placed-structures-svg-layer"></g>
+
                 <defs>
                   <radialGradient id="stageMembraneGrad" cx="50%" cy="50%" r="55%">
                     <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
@@ -895,6 +1114,7 @@
                 </defs>
               </svg>
 
+              <!-- HTML Overlay Layer for Interactive Grab/Drag Placed Items -->
               <div id="placed-items-html-layer" class="absolute inset-0 pointer-events-none"></div>
             </div>
 
@@ -902,12 +1122,12 @@
             <div class="rounded-3xl bg-white/90 border border-purple-200/80 p-4 sm:p-5 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-800">
-                  Pilihan Struktur Biologi (Klik / Seret Tetikus atau Cubitan Tangan)
+                  Pilihan Struktur Biologi (Cubitan Tangan atau Seret Tetikus)
                 </span>
                 <button
                   type="button"
                   onclick="clearCurrentDiagramPlacements()"
-                  class="px-3 py-1 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer"
+                  class="px-3 py-1 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer"
                 >
                   Kosongkan Rajah
                 </button>
@@ -916,12 +1136,12 @@
             </div>
           </div>
 
-          <!-- Multiple Choice Stage -->
+          <!-- MCQ STAGE (Shown for Multiple Choice Questions) -->
           <div id="mcq-question-area" class="hidden space-y-3.5">
             <div id="mcq-options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
           </div>
 
-          <!-- Feedback Box -->
+          <!-- Feedback & Scientific Explanation Box (After Submission) -->
           <div id="question-feedback-box" class="hidden rounded-3xl p-5 border space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 id="feedback-heading" class="text-lg font-extrabold">Maklum Balas</h3>
@@ -939,14 +1159,14 @@
             </div>
           </div>
 
-          <!-- Action Buttons -->
+          <!-- Action Buttons Row -->
           <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80">
             <div class="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 id="btn-hantar-jawapan"
                 onclick="submitCurrentAnswer()"
-                class="px-6 py-3 rounded-2xl font-extrabold text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-105 shadow-md cursor-pointer text-sm sm:text-base"
+                class="px-6 py-3 rounded-2xl font-extrabold text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-105 shadow-md transition cursor-pointer text-sm sm:text-base"
               >
                 Hantar Jawapan
               </button>
@@ -955,7 +1175,7 @@
                 type="button"
                 id="btn-cuba-semula"
                 onclick="retryCurrentQuestion()"
-                class="hidden px-5 py-3 rounded-2xl font-extrabold text-amber-950 bg-amber-200 hover:bg-amber-300 border border-amber-300 cursor-pointer text-sm sm:text-base"
+                class="hidden px-5 py-3 rounded-2xl font-extrabold text-amber-950 bg-amber-200 hover:bg-amber-300 border border-amber-300 transition cursor-pointer text-sm sm:text-base"
               >
                 Cuba Semula
               </button>
@@ -965,13 +1185,14 @@
               type="button"
               id="btn-soalan-seterusnya"
               onclick="advanceToNextQuestion()"
-              class="hidden px-6 py-3 rounded-2xl font-extrabold text-white bg-gradient-to-r from-sky-500 via-indigo-600 to-purple-600 hover:brightness-105 shadow-md cursor-pointer text-sm sm:text-base"
+              class="hidden px-6 py-3 rounded-2xl font-extrabold text-white bg-gradient-to-r from-sky-500 via-indigo-600 to-purple-600 hover:brightness-105 shadow-md transition cursor-pointer text-sm sm:text-base"
             >
               Soalan Seterusnya →
             </button>
           </div>
         </div>
 
+        <!-- Right Side Panel: Live Webcam Dock + Pinch/Gesture Guide (4 Columns on XL) -->
         <div class="xl:col-span-4 space-y-4">
           <div id="camera-dock-game" class="glass-card rounded-3xl p-4 space-y-3">
             <div class="flex items-center justify-between">
@@ -981,11 +1202,12 @@
               <button
                 type="button"
                 onclick="activateCameraTracking(true)"
-                class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-sky-100 hover:bg-sky-200 text-sky-900 cursor-pointer"
+                class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-sky-100 hover:bg-sky-200 text-sky-900 transition cursor-pointer"
               >
                 Kamera
               </button>
             </div>
+            <!-- Live camera video & canvas will be moved here during gameplay -->
             <div id="game-camera-slot"></div>
 
             <div class="grid grid-cols-2 gap-2 text-xs font-bold">
@@ -1004,8 +1226,8 @@
             <h3 class="text-sm font-extrabold text-slate-900">
               Tip Kawalan Pantas
             </h3>
-            <p>• Klik atau seret struktur menggunakan tetikus, atau cubit jari dengan kamera aktif.</p>
-            <p>• Seret atau lepaskan struktur yang tidak diperlukan ke TONG SAMPAH di penjuru bawah kanan.</p>
+            <p>• Rapatkan ibu jari &amp; jari telunjuk untuk mengambil atau memilih.</p>
+            <p>• Buka jari semula untuk melepaskan struktur pada kedudukan yang dikehendaki.</p>
             <p>• Gunakan kedua-dua tangan secara serentak untuk menyusun struktur dengan pantas.</p>
           </div>
         </div>
@@ -1013,7 +1235,7 @@
     </section>
 
     <!-- =====================================================================
-         4. FINAL RESULTS SCREEN
+         SECTION 5: FINAL RESULTS SCREEN (AFTER 10 QUESTIONS)
          ===================================================================== -->
     <section id="screen-results" class="screen-panel hidden">
       <div class="glass-card rounded-[2rem] p-6 sm:p-10 text-center space-y-6 max-w-4xl mx-auto">
@@ -1063,7 +1285,7 @@
             type="button"
             id="btn-main-semula"
             onclick="startNewGameSequence()"
-            class="px-8 py-4 rounded-2xl font-extrabold text-white bg-gradient-to-r from-sky-500 via-indigo-600 to-pink-600 hover:brightness-105 shadow-lg cursor-pointer text-base"
+            class="px-8 py-4 rounded-2xl font-extrabold text-white bg-gradient-to-r from-sky-500 via-indigo-600 to-pink-600 hover:brightness-105 shadow-lg transition cursor-pointer text-base"
           >
             MAIN SEMULA
           </button>
@@ -1071,7 +1293,7 @@
           <button
             type="button"
             onclick="goToLanding()"
-            class="px-6 py-4 rounded-2xl font-extrabold text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 cursor-pointer text-base"
+            class="px-6 py-4 rounded-2xl font-extrabold text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 transition cursor-pointer text-base"
           >
             Kembali ke Halaman Utama
           </button>
@@ -1080,14 +1302,16 @@
     </section>
   </div>
 
-  <!-- Bottom-Right Tong Sampah Widget (Shown only during diagram questions) -->
+  <!-- =======================================================================
+       BOTTOM-RIGHT INTERACTIVE TONG SAMPAH (SHOWN DURING DIAGRAM QUESTIONS)
+       ======================================================================= -->
   <aside
     id="trash-bin-widget"
     class="trash-bin-zone hidden glass-card rounded-3xl border-2 border-rose-200/90 px-4 py-3.5 max-w-[17rem] select-none"
     aria-label="Tong Sampah Buang Struktur"
   >
     <div class="flex items-center gap-3">
-      <div class="w-12 h-12 shrink-0 rounded-2xl bg-rose-100/90 border border-rose-200 flex items-center justify-center text-rose-600 pointer-events-none">
+      <div class="w-12 h-12 shrink-0 rounded-2xl bg-rose-100/90 border border-rose-200 flex items-center justify-center text-rose-600">
         <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none">
           <g class="trash-bin-lid">
             <rect x="8" y="8" width="20" height="3.5" rx="1.75" fill="currentColor" />
@@ -1098,7 +1322,7 @@
           <line x1="20.5" y1="17.5" x2="20.2" y2="26.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg>
       </div>
-      <div class="min-w-0 pointer-events-none">
+      <div class="min-w-0">
         <p class="text-xs font-extrabold tracking-wide text-rose-700 uppercase">
           TONG SAMPAH – BUANG STRUKTUR
         </p>
@@ -1107,12 +1331,15 @@
         </p>
       </div>
     </div>
-    <p id="trash-bin-toast" class="hidden mt-2 text-[11px] font-bold text-rose-800 bg-rose-100/90 border border-rose-200 rounded-xl px-2.5 py-1.5 pointer-events-none"></p>
+    <p id="trash-bin-toast" class="hidden trash-toast-pop mt-2 text-[11px] font-bold text-rose-800 bg-rose-100/90 border border-rose-200 rounded-xl px-2.5 py-1.5"></p>
   </aside>
 
+  <!-- =======================================================================
+       COMPLETE GAME ENGINE, BIOLOGICAL DATA & MEDIAPIPE HANDS CONTROLLER
+       ======================================================================= -->
   <script>
     /* =====================================================================
-       1. FIVE MULTIPLE-CHOICE QUESTIONS (BAHASA MELAYU)
+       1. FIVE MULTIPLE-CHOICE QUESTIONS (EXACT WORDING IN BAHASA MELAYU)
        ===================================================================== */
     const MCQ_BANK = [
       {
@@ -1189,22 +1416,72 @@
 
     /* =====================================================================
        2. FIVE DIAGRAM ARRANGEMENT QUESTIONS (SUAIKAN RAJAH)
+       Normalized SVG coordinates inside 800x500 cell stage:
+       Left pole: (115, 250) | Right pole: (685, 250)
+       Equatorial plane: x = 400
        ===================================================================== */
     const DIAGRAM_BANK = [
       {
         id: 'diag-metafasa-mitosis',
         type: 'diagram',
+        stageCode: 'metafasa-mitosis',
         title: 'Suaikan Rajah – Metafasa Mitosis',
         prompt: 'Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Metafasa dalam Mitosis.',
         explanation: 'Semasa Metafasa Mitosis, kromosom berduplikasi tersusun sebaris di satah khatulistiwa dengan kromatid saudara masih bercantum pada sentromer, manakala gentian gelendong memanjang dari kutub bertentangan ke sentromer.',
         poleLeft: { x: 115, y: 250 },
         poleRight: { x: 685, y: 250 },
         slots: [
-          { slotId: 'chr-top', label: 'Kromosom', visualKind: 'sister-pair-blue', targetX: 400, targetY: 165, radius: 75, marks: 2, pullDir: { x: 0, y: 0 } },
-          { slotId: 'chr-mid', label: 'Kromatid Saudara', visualKind: 'sister-pair-pink', targetX: 400, targetY: 250, radius: 75, marks: 2, pullDir: { x: 0, y: 0 } },
-          { slotId: 'chr-bot', label: 'Kromosom', visualKind: 'sister-pair-purple', targetX: 400, targetY: 335, radius: 75, marks: 2, pullDir: { x: 0, y: 0 } },
-          { slotId: 'spindle-left', label: 'Gentian Gelendong', visualKind: 'spindle-both', targetX: 255, targetY: 250, radius: 95, marks: 2 },
-          { slotId: 'spindle-right', label: 'Gentian Gelendong', visualKind: 'spindle-both', targetX: 545, targetY: 250, radius: 95, marks: 2 },
+          {
+            slotId: 'chr-top',
+            label: 'Kromosom',
+            visualKind: 'sister-pair-blue',
+            targetX: 400,
+            targetY: 165,
+            radius: 75,
+            marks: 2,
+            spindleSide: 'both',
+            pullDir: { x: 0, y: 0 },
+          },
+          {
+            slotId: 'chr-mid',
+            label: 'Kromatid Saudara',
+            visualKind: 'sister-pair-pink',
+            targetX: 400,
+            targetY: 250,
+            radius: 75,
+            marks: 2,
+            spindleSide: 'both',
+            pullDir: { x: 0, y: 0 },
+          },
+          {
+            slotId: 'chr-bot',
+            label: 'Kromosom',
+            visualKind: 'sister-pair-purple',
+            targetX: 400,
+            targetY: 335,
+            radius: 75,
+            marks: 2,
+            spindleSide: 'both',
+            pullDir: { x: 0, y: 0 },
+          },
+          {
+            slotId: 'spindle-left',
+            label: 'Gentian Gelendong',
+            visualKind: 'spindle-left',
+            targetX: 255,
+            targetY: 250,
+            radius: 95,
+            marks: 2,
+          },
+          {
+            slotId: 'spindle-right',
+            label: 'Gentian Gelendong',
+            visualKind: 'spindle-right',
+            targetX: 545,
+            targetY: 250,
+            radius: 95,
+            marks: 2,
+          },
         ],
         distractors: [
           { id: 'dist-1', label: 'Kromosom Homolog', visualKind: 'homolog-pair' },
@@ -1214,17 +1491,66 @@
       {
         id: 'diag-anafasa-mitosis',
         type: 'diagram',
+        stageCode: 'anafasa-mitosis',
         title: 'Suaikan Rajah – Anafasa Mitosis',
         prompt: 'Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Anafasa dalam Mitosis.',
         explanation: 'Semasa Anafasa Mitosis, sentromer membahagi dan kromatid saudara berpisah lalu ditarik oleh gentian gelendong sebagai kromosom anak ke arah kutub bertentangan.',
         poleLeft: { x: 115, y: 250 },
         poleRight: { x: 685, y: 250 },
         slots: [
-          { slotId: 'chr-l1', label: 'Kromatid Saudara', visualKind: 'single-chr-blue', targetX: 235, targetY: 170, radius: 75, marks: 2, pullDir: { x: -10, y: 0 } },
-          { slotId: 'chr-l2', label: 'Kromosom', visualKind: 'single-chr-pink', targetX: 235, targetY: 325, radius: 75, marks: 2, pullDir: { x: -10, y: 0 } },
-          { slotId: 'chr-r1', label: 'Kromatid Saudara', visualKind: 'single-chr-blue', targetX: 565, targetY: 170, radius: 75, marks: 2, pullDir: { x: 10, y: 0 } },
-          { slotId: 'chr-r2', label: 'Kromosom', visualKind: 'single-chr-pink', targetX: 565, targetY: 325, radius: 75, marks: 2, pullDir: { x: 10, y: 0 } },
-          { slotId: 'spindle-pull', label: 'Gentian Gelendong', visualKind: 'spindle-both', targetX: 400, targetY: 250, radius: 105, marks: 2 },
+          {
+            slotId: 'chr-l1',
+            label: 'Kromatid Saudara',
+            visualKind: 'single-chr-blue',
+            targetX: 235,
+            targetY: 170,
+            radius: 75,
+            marks: 2,
+            spindleSide: 'left',
+            pullDir: { x: -10, y: 0 },
+          },
+          {
+            slotId: 'chr-l2',
+            label: 'Kromosom',
+            visualKind: 'single-chr-pink',
+            targetX: 235,
+            targetY: 325,
+            radius: 75,
+            marks: 2,
+            spindleSide: 'left',
+            pullDir: { x: -10, y: 0 },
+          },
+          {
+            slotId: 'chr-r1',
+            label: 'Kromatid Saudara',
+            visualKind: 'single-chr-blue',
+            targetX: 565,
+            targetY: 170,
+            radius: 75,
+            marks: 2,
+            spindleSide: 'right',
+            pullDir: { x: 10, y: 0 },
+          },
+          {
+            slotId: 'chr-r2',
+            label: 'Kromosom',
+            visualKind: 'single-chr-pink',
+            targetX: 565,
+            targetY: 325,
+            radius: 75,
+            marks: 2,
+            spindleSide: 'right',
+            pullDir: { x: 10, y: 0 },
+          },
+          {
+            slotId: 'spindle-pull',
+            label: 'Gentian Gelendong',
+            visualKind: 'spindle-both',
+            targetX: 400,
+            targetY: 250,
+            radius: 105,
+            marks: 2,
+          },
         ],
         distractors: [
           { id: 'dist-a1', label: 'Kromosom Homolog', visualKind: 'homolog-pair' },
@@ -1234,15 +1560,44 @@
       {
         id: 'diag-metafasa-1-meiosis',
         type: 'diagram',
+        stageCode: 'metafasa-1',
         title: 'Suaikan Rajah – Metafasa I Meiosis',
         prompt: 'Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Metafasa I dalam Meiosis.',
         explanation: 'Pada Metafasa I Meiosis, pasangan kromosom homolog tersusun bersebelahan di satah khatulistiwa dengan setiap kromosom masih mempunyai dua kromatid saudara dan gentian gelendong melekat dari kutub bertentangan.',
         poleLeft: { x: 115, y: 250 },
         poleRight: { x: 685, y: 250 },
         slots: [
-          { slotId: 'homolog-top', label: 'Kromosom Homolog', visualKind: 'homolog-pair', targetX: 400, targetY: 175, radius: 82, marks: 4, pullDir: { x: 0, y: 0 } },
-          { slotId: 'homolog-bot', label: 'Kromosom Homolog', visualKind: 'homolog-pair', targetX: 400, targetY: 325, radius: 82, marks: 3, pullDir: { x: 0, y: 0 } },
-          { slotId: 'spindle-m1', label: 'Gentian Gelendong', visualKind: 'spindle-both', targetX: 265, targetY: 250, radius: 100, marks: 3 },
+          {
+            slotId: 'homolog-top',
+            label: 'Kromosom Homolog',
+            visualKind: 'homolog-pair',
+            targetX: 400,
+            targetY: 175,
+            radius: 82,
+            marks: 4,
+            spindleSide: 'both',
+            pullDir: { x: 0, y: 0 },
+          },
+          {
+            slotId: 'homolog-bot',
+            label: 'Kromosom Homolog',
+            visualKind: 'homolog-pair',
+            targetX: 400,
+            targetY: 325,
+            radius: 82,
+            marks: 3,
+            spindleSide: 'both',
+            pullDir: { x: 0, y: 0 },
+          },
+          {
+            slotId: 'spindle-m1',
+            label: 'Gentian Gelendong',
+            visualKind: 'spindle-both',
+            targetX: 265,
+            targetY: 250,
+            radius: 100,
+            marks: 3,
+          },
         ],
         distractors: [
           { id: 'dist-m1-a', label: 'Kromatid Saudara', visualKind: 'single-chr-blue' },
@@ -1253,16 +1608,57 @@
       {
         id: 'diag-anafasa-1-meiosis',
         type: 'diagram',
+        stageCode: 'anafasa-1',
         title: 'Suaikan Rajah – Anafasa I Meiosis',
         prompt: 'Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Anafasa I dalam Meiosis.',
         explanation: 'Pada Anafasa I Meiosis, kromosom homolog terpisah ke kutub bertentangan tetapi kromatid saudara kekal bercantum pada sentromer masing-masing.',
         poleLeft: { x: 115, y: 250 },
         poleRight: { x: 685, y: 250 },
         slots: [
-          { slotId: 'anaf1-left-top', label: 'Kromosom Homolog', visualKind: 'sister-pair-blue', targetX: 235, targetY: 175, radius: 78, marks: 2.5, pullDir: { x: -10, y: 0 } },
-          { slotId: 'anaf1-left-bot', label: 'Kromosom', visualKind: 'sister-pair-pink', targetX: 235, targetY: 325, radius: 78, marks: 2.5, pullDir: { x: -10, y: 0 } },
-          { slotId: 'anaf1-right-top', label: 'Kromosom Homolog', visualKind: 'sister-pair-pink', targetX: 565, targetY: 175, radius: 78, marks: 2.5, pullDir: { x: 10, y: 0 } },
-          { slotId: 'anaf1-right-bot', label: 'Kromatid Saudara', visualKind: 'sister-pair-blue', targetX: 565, targetY: 325, radius: 78, marks: 2.5, pullDir: { x: 10, y: 0 } },
+          {
+            slotId: 'anaf1-left-top',
+            label: 'Kromosom Homolog',
+            visualKind: 'sister-pair-blue',
+            targetX: 235,
+            targetY: 175,
+            radius: 78,
+            marks: 2.5,
+            spindleSide: 'left',
+            pullDir: { x: -10, y: 0 },
+          },
+          {
+            slotId: 'anaf1-left-bot',
+            label: 'Kromosom',
+            visualKind: 'sister-pair-pink',
+            targetX: 235,
+            targetY: 325,
+            radius: 78,
+            marks: 2.5,
+            spindleSide: 'left',
+            pullDir: { x: -10, y: 0 },
+          },
+          {
+            slotId: 'anaf1-right-top',
+            label: 'Kromosom Homolog',
+            visualKind: 'sister-pair-pink',
+            targetX: 565,
+            targetY: 175,
+            radius: 78,
+            marks: 2.5,
+            spindleSide: 'right',
+            pullDir: { x: 10, y: 0 },
+          },
+          {
+            slotId: 'anaf1-right-bot',
+            label: 'Kromatid Saudara',
+            visualKind: 'sister-pair-blue',
+            targetX: 565,
+            targetY: 325,
+            radius: 78,
+            marks: 2.5,
+            spindleSide: 'right',
+            pullDir: { x: 10, y: 0 },
+          },
         ],
         distractors: [
           { id: 'dist-a1-x', label: 'Gentian Gelendong', visualKind: 'spindle-both' },
@@ -1272,15 +1668,44 @@
       {
         id: 'diag-metafasa-2-meiosis',
         type: 'diagram',
+        stageCode: 'metafasa-2',
         title: 'Suaikan Rajah – Metafasa II Meiosis',
         prompt: 'Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Metafasa II dalam Meiosis.',
         explanation: 'Pada Metafasa II Meiosis, kromosom tersusun secara individu di satah khatulistiwa dengan setiap kromosom masih terdiri daripada dua kromatid saudara yang bercantum pada sentromer.',
         poleLeft: { x: 115, y: 250 },
         poleRight: { x: 685, y: 250 },
         slots: [
-          { slotId: 'm2-top', label: 'Kromosom', visualKind: 'sister-pair-blue', targetX: 400, targetY: 170, radius: 76, marks: 3.5, pullDir: { x: 0, y: 0 } },
-          { slotId: 'm2-bot', label: 'Kromatid Saudara', visualKind: 'sister-pair-pink', targetX: 400, targetY: 330, radius: 76, marks: 3.5, pullDir: { x: 0, y: 0 } },
-          { slotId: 'm2-spindle', label: 'Gentian Gelendong', visualKind: 'spindle-both', targetX: 540, targetY: 250, radius: 95, marks: 3 },
+          {
+            slotId: 'm2-top',
+            label: 'Kromosom',
+            visualKind: 'sister-pair-blue',
+            targetX: 400,
+            targetY: 170,
+            radius: 76,
+            marks: 3.5,
+            spindleSide: 'both',
+            pullDir: { x: 0, y: 0 },
+          },
+          {
+            slotId: 'm2-bot',
+            label: 'Kromatid Saudara',
+            visualKind: 'sister-pair-pink',
+            targetX: 400,
+            targetY: 330,
+            radius: 76,
+            marks: 3.5,
+            spindleSide: 'both',
+            pullDir: { x: 0, y: 0 },
+          },
+          {
+            slotId: 'm2-spindle',
+            label: 'Gentian Gelendong',
+            visualKind: 'spindle-both',
+            targetX: 540,
+            targetY: 250,
+            radius: 95,
+            marks: 3,
+          },
         ],
         distractors: [
           { id: 'dist-m2-1', label: 'Kromosom Homolog', visualKind: 'homolog-pair' },
@@ -1290,16 +1715,16 @@
     ];
 
     /* =====================================================================
-       3. STATE & SEQUENCE MANAGEMENT
+       3. APPLICATION STATE & ALTERNATING 10-QUESTION SEQUENCE GENERATOR
        ===================================================================== */
     const state = {
-      questions: [],
+      questions: [], // 10 alternating items: [diag, mcq, diag, mcq, ...]
       currentIndex: 0,
       scoresPerQuestion: Array(10).fill(0),
       completedPerQuestion: Array(10).fill(false),
       correctFlags: Array(10).fill(false),
       selectedMcqKey: null,
-      placedItems: [],
+      placedItems: [], // { uid, bankId, label, visualKind, x, y } in stage coords (0..800, 0..500)
       submittedCurrent: false,
       mouseFallbackMode: false,
       cameraActive: false,
@@ -1310,24 +1735,45 @@
         bankItem: null,
         offsetX: 0,
         offsetY: 0,
-        startX: 0,
-        startY: 0,
-        moved: false,
       },
       handTrackers: {
         Left: {
-          x: null, y: null, targetX: null, targetY: null,
-          visible: false, pinching: false, pinchProgress: 0,
-          pinchCounter: 0, releaseCounter: 0,
-          grabbedUid: null, grabbedBankItem: null,
-          hoverTarget: null, hoverStartTime: 0, lastDwellActivateTime: 0,
+          x: null,
+          y: null,
+          targetX: null,
+          targetY: null,
+          vx: 0,
+          vy: 0,
+          visible: false,
+          pinching: false,
+          pinchProgress: 0,
+          pinchCounter: 0,
+          releaseCounter: 0,
+          grabbedUid: null,
+          grabbedBankItem: null,
+          hoverTarget: null,
+          hoverStartTime: 0,
+          lastDwellActivateTime: 0,
+          lastPinchSelectTime: 0,
         },
         Right: {
-          x: null, y: null, targetX: null, targetY: null,
-          visible: false, pinching: false, pinchProgress: 0,
-          pinchCounter: 0, releaseCounter: 0,
-          grabbedUid: null, grabbedBankItem: null,
-          hoverTarget: null, hoverStartTime: 0, lastDwellActivateTime: 0,
+          x: null,
+          y: null,
+          targetX: null,
+          targetY: null,
+          vx: 0,
+          vy: 0,
+          visible: false,
+          pinching: false,
+          pinchProgress: 0,
+          pinchCounter: 0,
+          releaseCounter: 0,
+          grabbedUid: null,
+          grabbedBankItem: null,
+          hoverTarget: null,
+          hoverStartTime: 0,
+          lastDwellActivateTime: 0,
+          lastPinchSelectTime: 0,
         },
       },
       calibrationConfirmed: {
@@ -1369,7 +1815,7 @@
     }
 
     /* =====================================================================
-       4. NAVIGATION, ALERTS & TRASH BIN
+       4. NAVIGATION & ALERT HELPERS
        ===================================================================== */
     function showAlert(message, tone = 'info') {
       const box = document.getElementById('system-alert-box');
@@ -1379,7 +1825,7 @@
         warn: 'bg-amber-50 border-amber-200 text-amber-950',
         error: 'bg-rose-50 border-rose-200 text-rose-950',
       };
-      box.className = `mb-6 rounded-2xl px-4 py-3 text-sm font-semibold border shadow-sm ${palette[tone] || palette.info}`;
+      box.className = `mb-6 rounded-2xl px-4 py-3 text-sm font-semibold border shadow-sm transition-all ${palette[tone] || palette.info}`;
       box.textContent = message;
       box.classList.remove('hidden');
     }
@@ -1391,8 +1837,10 @@
     function showScreen(screenId) {
       ['screen-landing', 'screen-calibration', 'screen-game', 'screen-results'].forEach((id) => {
         const el = document.getElementById(id);
-        if (el) {
-          el.classList.toggle('hidden', id !== screenId);
+        if (id === screenId) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
         }
       });
       syncTrashBinVisibility();
@@ -1402,9 +1850,9 @@
     function syncTrashBinVisibility() {
       const bin = document.getElementById('trash-bin-widget');
       if (!bin) return;
-      const gameVisible = !document.getElementById('screen-game')?.classList.contains('hidden');
-      const q = state.questions[state.currentIndex];
-      const shouldShow = Boolean(gameVisible && q && q.type === 'diagram');
+      const gameScreenVisible = !document.getElementById('screen-game')?.classList.contains('hidden');
+      const currentQ = state.questions[state.currentIndex];
+      const shouldShow = Boolean(gameScreenVisible && currentQ && currentQ.type === 'diagram');
       bin.classList.toggle('hidden', !shouldShow);
       if (!shouldShow) {
         bin.classList.remove('drag-over', 'hand-hover-highlight');
@@ -1426,13 +1874,20 @@
     let trashToastTimer = null;
     function notifyStructureDiscarded(label) {
       const toast = document.getElementById('trash-bin-toast');
+      const statusText = document.getElementById('trash-bin-status-text');
+      if (statusText) {
+        statusText.textContent = 'Lepaskan di sini untuk buang';
+      }
       if (!toast) return;
       toast.textContent = `Struktur "${label}" dibuang ke tong sampah.`;
       toast.classList.remove('hidden');
+      toast.classList.remove('trash-toast-pop');
+      void toast.offsetWidth;
+      toast.classList.add('trash-toast-pop');
       if (trashToastTimer) clearTimeout(trashToastTimer);
       trashToastTimer = setTimeout(() => {
         toast.classList.add('hidden');
-      }, 2200);
+      }, 2400);
     }
 
     function discardDraggedStructureIfOverBin(clientX, clientY, uid, bankItem) {
@@ -1460,7 +1915,7 @@
           const topOffset = target.getBoundingClientRect().top + window.scrollY - 24;
           window.scrollTo({ top: Math.max(0, topOffset), behavior: 'smooth' });
         }
-      }, 80);
+      }, 90);
     }
 
     function openCalibrationScreen() {
@@ -1471,8 +1926,10 @@
     function dockCameraInto(targetContainerId) {
       const dock = document.getElementById('camera-dock-calibration');
       const gameSlot = document.getElementById('game-camera-slot');
-      if (targetContainerId === 'game-camera-slot' && gameSlot && dock && !gameSlot.contains(dock)) {
-        gameSlot.appendChild(dock);
+      if (targetContainerId === 'game-camera-slot' && gameSlot && dock) {
+        if (!gameSlot.contains(dock)) {
+          gameSlot.appendChild(dock);
+        }
       }
     }
 
@@ -1483,14 +1940,14 @@
         btn.classList.remove('bg-purple-100', 'text-purple-900');
         btn.classList.add('bg-emerald-600', 'text-white');
         showAlert(
-          'MOD TETIK / TETIKAN MOUSE (ALTERNATIF) diaktifkan. Anda boleh menggunakan tetikus atau skrin sentuh secara penuh.',
+          'MOD TETIK / TETIKAN MOUSE (ALTERNATIF) diaktifkan. Anda boleh menggunakan tetikus atau skrin sentuh sebagai alternatif kawalan kamera.',
           'info'
         );
       } else {
         btn.classList.remove('bg-emerald-600', 'text-white');
         btn.classList.add('bg-purple-100', 'text-purple-900');
         showAlert(
-          'Mod alternatif tetikus dimatikan. Kawalan utama kamera tangan (atau klik/seret tetikus) sedia digunakan.',
+          'Mod alternatif tetikus dimatikan. Kawalan utama menggunakan isyarat tangan kamera (atau klik tetikus jika kamera tidak aktif).',
           'info'
         );
       }
@@ -1516,7 +1973,7 @@
     }
 
     /* =====================================================================
-       5. BIOLOGICAL SVG STRUCTURE RENDERER
+       5. BIOLOGICAL SVG STRUCTURE RENDERER (SCIENTIFIC ACCURACY)
        ===================================================================== */
     function renderStructureSvg(visualKind, size = 56) {
       if (visualKind === 'sister-pair-blue') {
@@ -1545,9 +2002,11 @@
       }
       if (visualKind === 'homolog-pair') {
         return `<svg width="${size}" height="${size}" viewBox="0 0 74 64" fill="none">
+          <!-- Homolog 1 (Blue tones) -->
           <path d="M16 12 C13 22, 13 42, 16 52" stroke="#0284c7" stroke-width="5" stroke-linecap="round" />
           <path d="M25 12 C28 22, 28 42, 25 52" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" />
           <circle cx="20.5" cy="32" r="4" fill="#facc15" stroke="#ca8a04" stroke-width="1.5" />
+          <!-- Homolog 2 (Rose/Pink tones) -->
           <path d="M49 12 C46 22, 46 42, 49 52" stroke="#db2777" stroke-width="5" stroke-linecap="round" />
           <path d="M58 12 C61 22, 61 42, 58 52" stroke="#f472b6" stroke-width="5" stroke-linecap="round" />
           <circle cx="53.5" cy="32" r="4" fill="#facc15" stroke="#ca8a04" stroke-width="1.5" />
@@ -1579,7 +2038,7 @@
     }
 
     /* =====================================================================
-       6. QUESTION RENDERING & DIAGRAM INTERACTIONS
+       6. QUESTION LOADING, DIAGRAM RENDERING & SPINDLE ATTACHMENT EFFECT
        ===================================================================== */
     function loadQuestion(index) {
       state.currentIndex = index;
@@ -1619,24 +2078,13 @@
       syncTrashBinVisibility();
     }
 
-    function placeBankItemAt(item, stagePt) {
-      const newUid = `placed-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      state.placedItems.push({
-        uid: newUid,
-        bankId: item.bankId,
-        label: item.label,
-        visualKind: item.visualKind,
-        x: stagePt.x,
-        y: stagePt.y,
-      });
-      renderPlacedStructures();
-    }
-
     function renderDiagramQuestion(q) {
+      // Clear SVG & HTML layers inside the empty cell diagram (no labels/hints inside!)
       document.getElementById('spindle-effects-layer').innerHTML = '';
       document.getElementById('placed-structures-svg-layer').innerHTML = '';
       document.getElementById('placed-items-html-layer').innerHTML = '';
 
+      // Build bank items (required slot items + distractors, shuffled)
       const bankEntries = [];
       q.slots.forEach((slot, idx) => {
         bankEntries.push({
@@ -1658,8 +2106,7 @@
       bankContainer.innerHTML = '';
 
       shuffledBank.forEach((item) => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
+        const chip = document.createElement('div');
         chip.className =
           'structure-chip rounded-2xl bg-gradient-to-br from-white to-sky-50/80 border-2 border-sky-200/90 px-3.5 py-2 flex items-center gap-2.5 cursor-grab shadow-sm';
         chip.dataset.bankId = item.bankId;
@@ -1668,24 +2115,10 @@
           <span class="text-xs sm:text-sm font-extrabold text-slate-800">${item.label}</span>
         `;
 
-        // Quick click/tap adds to an open spot inside the cell stage so single-click works effortlessly too
-        chip.addEventListener('click', () => {
-          if (state.submittedCurrent || state.pointerDrag.moved) return;
-          const spots = [
-            { x: 400, y: 170 },
-            { x: 400, y: 250 },
-            { x: 400, y: 330 },
-            { x: 255, y: 250 },
-            { x: 545, y: 250 },
-            { x: 235, y: 175 },
-            { x: 565, y: 325 },
-          ];
-          const spot = spots[state.placedItems.length % spots.length];
-          placeBankItemAt(item, spot);
-        });
-
+        // Mouse / Touch drag support from bank into diagram stage
         chip.addEventListener('pointerdown', (e) => {
           if (state.submittedCurrent) return;
+          e.preventDefault();
           const rect = chip.getBoundingClientRect();
           state.pointerDrag = {
             active: true,
@@ -1693,9 +2126,6 @@
             bankItem: item,
             offsetX: e.clientX - (rect.left + rect.width / 2),
             offsetY: e.clientY - (rect.top + rect.height / 2),
-            startX: e.clientX,
-            startY: e.clientY,
-            moved: false,
           };
           chip.classList.add('grabbed');
         });
@@ -1717,16 +2147,23 @@
       if (!q || q.type !== 'diagram') return;
 
       const effectsLayer = document.getElementById('spindle-effects-layer');
+      const svgLayer = document.getElementById('placed-structures-svg-layer');
       const htmlLayer = document.getElementById('placed-items-html-layer');
+
       effectsLayer.innerHTML = '';
+      svgLayer.innerHTML = '';
       htmlLayer.innerHTML = '';
 
+      // Evaluate spindle fibre attachments for glowing connection & pull animation
       const spindleItems = state.placedItems.filter((it) => it.visualKind.startsWith('spindle'));
       const chrItems = state.placedItems.filter((it) => !it.visualKind.startsWith('spindle'));
 
       spindleItems.forEach((sp) => {
+        // Check if placed within proximity of a valid spindle slot or chromosome centromere
         const matchedSlot = q.slots.find(
-          (s) => s.visualKind.startsWith('spindle') && Math.hypot(sp.x - s.targetX, sp.y - s.targetY) <= s.radius
+          (s) =>
+            s.visualKind.startsWith('spindle') &&
+            Math.hypot(sp.x - s.targetX, sp.y - s.targetY) <= s.radius
         );
         const nearChr = chrItems.find((c) => Math.hypot(sp.x - c.x, sp.y - c.y) <= 135);
 
@@ -1734,6 +2171,8 @@
           const targetChr = nearChr || chrItems[0];
           const cx = targetChr ? targetChr.x : 400;
           const cy = targetChr ? targetChr.y : 250;
+
+          // Glowing beam from left pole and right pole to chromosome centromere
           effectsLayer.innerHTML += `
             <line x1="${q.poleLeft.x}" y1="${q.poleLeft.y}" x2="${cx}" y2="${cy}"
               stroke="#0ea5e9" stroke-width="3" class="spindle-active-beam" />
@@ -1744,10 +2183,12 @@
         }
       });
 
+      // Render each placed item both on stage (interactive handle) and in SVG
       state.placedItems.forEach((item) => {
         const pctX = (item.x / 800) * 100;
         const pctY = (item.y / 500) * 100;
 
+        // Subtle pull offset if item is a chromosome with a spindle fibre attached
         let pullTransform = '';
         if (!item.visualKind.startsWith('spindle') && spindleItems.length > 0) {
           const matchingSlot = q.slots.find(
@@ -1782,9 +2223,6 @@
             bankItem: null,
             offsetX: e.clientX - itemPxX,
             offsetY: e.clientY - itemPxY,
-            startX: e.clientX,
-            startY: e.clientY,
-            moved: false,
           };
           node.classList.add('grabbed');
         });
@@ -1811,7 +2249,7 @@
     }
 
     /* =====================================================================
-       7. MULTIPLE CHOICE & SCORING
+       7. MULTIPLE-CHOICE QUESTION RENDERER & HAND/CLICK SELECTION
        ===================================================================== */
     function renderMcqQuestion(q) {
       const grid = document.getElementById('mcq-options-grid');
@@ -1822,7 +2260,7 @@
         card.type = 'button';
         card.dataset.optionKey = opt.key;
         card.className =
-          'mcq-option-card w-full text-left p-4 sm:p-5 rounded-3xl bg-white/95 hover:bg-sky-50/80 border-2 border-slate-200 flex items-start gap-3.5 cursor-pointer shadow-sm';
+          'mcq-option-card w-full text-left p-4 sm:p-5 rounded-3xl bg-white/95 hover:bg-sky-50/80 border-2 border-slate-200 transition flex items-start gap-3.5 cursor-pointer shadow-sm';
         card.innerHTML = `
           <span class="w-9 h-9 shrink-0 rounded-2xl bg-indigo-100 text-indigo-900 font-extrabold text-sm flex items-center justify-center border border-indigo-200">
             ${opt.key}
@@ -1854,6 +2292,9 @@
       });
     }
 
+    /* =====================================================================
+       8. ANSWER EVALUATION, PARTIAL SCORING & ENCOURAGING FEEDBACK
+       ===================================================================== */
     function submitCurrentAnswer() {
       if (state.submittedCurrent) return;
       const q = state.questions[state.currentIndex];
@@ -1873,6 +2314,7 @@
         state.scoresPerQuestion[idx] = awarded;
         state.correctFlags[idx] = isCorrect;
 
+        // Highlight correct and selected options
         document.querySelectorAll('.mcq-option-card').forEach((card) => {
           const k = card.dataset.optionKey;
           card.disabled = true;
@@ -1886,11 +2328,14 @@
         showFeedbackPanel({
           isFull: isCorrect,
           score: awarded,
-          encouragement: pickEncouraging(isCorrect),
+          encouragement: isCorrect
+            ? pickEncouraging(true)
+            : pickEncouraging(false),
           breakdown: `Jawapan anda: ${state.selectedMcqKey} • Jawapan betul: ${q.correctKey}`,
           explanation: q.explanation,
         });
       } else {
+        // Diagram question evaluation with partial marking out of 10
         if (state.placedItems.length === 0) {
           showAlert('Sila susun struktur sel pada rajah terlebih dahulu sebelum menekan "Hantar Jawapan".', 'warn');
           return;
@@ -1907,7 +2352,8 @@
           const match = state.placedItems.find((item) => {
             if (usedItemUids.has(item.uid)) return false;
             const dist = Math.hypot(item.x - slot.targetX, item.y - slot.targetY);
-            return item.label === slot.label && dist <= slot.radius;
+            const labelMatch = item.label === slot.label;
+            return labelMatch && dist <= slot.radius;
           });
 
           if (match) {
@@ -1919,6 +2365,7 @@
           }
         });
 
+        // Penalize extra distractor / stray items slightly if over-placed
         const extraItems = state.placedItems.filter((it) => !usedItemUids.has(it.uid));
         if (extraItems.length > 0) {
           const penalty = Math.min(earned, extraItems.length * 1);
@@ -2016,6 +2463,9 @@
       return Number.isInteger(val) ? String(val) : val.toFixed(1);
     }
 
+    /* =====================================================================
+       9. FINAL RESULTS DASHBOARD
+       ===================================================================== */
     function renderFinalResults() {
       const total = Math.round(getTotalScore());
       const correctCount = state.correctFlags.filter(Boolean).length;
@@ -2046,36 +2496,35 @@
     }
 
     /* =====================================================================
-       8. POINTER DRAG-AND-DROP (MOUSE & TOUCH)
+       10. MOUSE & TOUCH POINTER INTERACTION SUPPORT
        ===================================================================== */
     window.addEventListener('pointermove', (e) => {
       if (!state.pointerDrag.active) return;
-      if (Math.hypot(e.clientX - state.pointerDrag.startX, e.clientY - state.pointerDrag.startY) > 6) {
-        state.pointerDrag.moved = true;
-      }
       const q = state.questions[state.currentIndex];
       if (!q || q.type !== 'diagram' || state.submittedCurrent) return;
 
       const overBin = isPointOverTrashBin(e.clientX, e.clientY);
       const bin = document.getElementById('trash-bin-widget');
       const binStatus = document.getElementById('trash-bin-status-text');
-      if (bin) bin.classList.toggle('drag-over', overBin && state.pointerDrag.moved);
-      if (binStatus && overBin && state.pointerDrag.moved) {
-        binStatus.textContent = 'Lepaskan sekarang untuk buang!';
+      if (bin) bin.classList.toggle('drag-over', overBin);
+      if (binStatus) {
+        binStatus.textContent = overBin
+          ? 'Lepaskan sekarang untuk buang struktur!'
+          : 'Lepaskan di sini untuk buang';
       }
 
-      if (state.pointerDrag.uid && state.pointerDrag.moved) {
-        const stagePt = clientToStageCoords(
-          e.clientX - state.pointerDrag.offsetX,
-          e.clientY - state.pointerDrag.offsetY
-        );
-        if (stagePt) {
-          const existing = state.placedItems.find((it) => it.uid === state.pointerDrag.uid);
-          if (existing) {
-            existing.x = stagePt.x;
-            existing.y = stagePt.y;
-            renderPlacedStructures();
-          }
+      const stagePt = clientToStageCoords(
+        e.clientX - state.pointerDrag.offsetX,
+        e.clientY - state.pointerDrag.offsetY
+      );
+      if (!stagePt) return;
+
+      if (state.pointerDrag.uid) {
+        const existing = state.placedItems.find((it) => it.uid === state.pointerDrag.uid);
+        if (existing) {
+          existing.x = stagePt.x;
+          existing.y = stagePt.y;
+          renderPlacedStructures();
         }
       }
     });
@@ -2089,29 +2538,43 @@
       if (!state.pointerDrag.active) return;
       const q = state.questions[state.currentIndex];
       const drag = { ...state.pointerDrag };
-      state.pointerDrag = { active: false, uid: null, bankItem: null, offsetX: 0, offsetY: 0, startX: 0, startY: 0, moved: false };
+      state.pointerDrag = { active: false, uid: null, bankItem: null, offsetX: 0, offsetY: 0 };
 
       document.querySelectorAll('.structure-chip.grabbed, .placed-cell-item.grabbed').forEach((el) => {
         el.classList.remove('grabbed');
       });
 
-      if (!q || q.type !== 'diagram' || state.submittedCurrent || !drag.moved) return;
+      if (!q || q.type !== 'diagram' || state.submittedCurrent) return;
 
       if (discardDraggedStructureIfOverBin(e.clientX, e.clientY, drag.uid, drag.bankItem)) {
         return;
       }
 
-      const stagePt = clientToStageCoords(e.clientX - drag.offsetX, e.clientY - drag.offsetY);
+      const stagePt = clientToStageCoords(
+        e.clientX - drag.offsetX,
+        e.clientY - drag.offsetY
+      );
+
       if (drag.bankItem && stagePt) {
-        placeBankItemAt(drag.bankItem, stagePt);
+        const newUid = `placed-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        state.placedItems.push({
+          uid: newUid,
+          bankId: drag.bankItem.bankId,
+          label: drag.bankItem.label,
+          visualKind: drag.bankItem.visualKind,
+          x: stagePt.x,
+          y: stagePt.y,
+        });
+        renderPlacedStructures();
       } else if (drag.uid && !stagePt) {
+        // Released outside diagram removes item back to bank
         state.placedItems = state.placedItems.filter((it) => it.uid !== drag.uid);
         renderPlacedStructures();
       }
     });
 
     /* =====================================================================
-       9. MEDIAPIPE HANDS CAMERA TRACKING & PINCH GESTURES
+       11. REAL-TIME MEDIAPIPE HANDS CAMERA TRACKING & PINCH ENGINE
        ===================================================================== */
     let mpHandsInstance = null;
     let mpCameraInstance = null;
@@ -2132,7 +2595,7 @@
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         showAlert(
-          'Pelayar ini tidak menyokong akses kamera. Sila gunakan MOD TETIK / TETIKAN MOUSE (ALTERNATIF).',
+          'Pelayar ini tidak menyokong akses kamera (getUserMedia). Sila gunakan pelayar moden atau MOD TETIK / TETIKAN MOUSE (ALTERNATIF).',
           'error'
         );
         return;
@@ -2207,8 +2670,8 @@
         const isDenied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
         showAlert(
           isDenied
-            ? 'Kebenaran kamera ditolak oleh pelayar. Sila benarkan akses kamera atau gunakan MOD TETIK / TETIKAN MOUSE (ALTERNATIF).'
-            : `Kamera tidak tersedia atau gagal dimulakan. Anda boleh menggunakan MOD TETIK / TETIKAN MOUSE (ALTERNATIF).`,
+            ? 'Kebenaran kamera ditolak oleh pelayar. Sila benarkan akses kamera dalam tetapan pelayar atau gunakan MOD TETIK / TETIKAN MOUSE (ALTERNATIF).'
+            : `Kamera tidak tersedia atau gagal dimulakan (${err && err.message ? err.message : 'ralat peranti'}). Anda boleh menggunakan MOD TETIK / TETIKAN MOUSE (ALTERNATIF).`,
           'warn'
         );
       }
@@ -2230,6 +2693,7 @@
       if (results.multiHandLandmarks && results.multiHandedness) {
         results.multiHandLandmarks.forEach((landmarks, i) => {
           const handednessObj = results.multiHandedness[i];
+          // Mirror-aware label: MediaPipe reports from camera perspective; for selfie view, swap Left/Right
           const rawLabel = handednessObj && handednessObj.label ? handednessObj.label : 'Right';
           const label = rawLabel === 'Left' ? 'Right' : 'Left';
           seenLabels.add(label);
@@ -2238,14 +2702,17 @@
             drawHandSkeleton(ctx, landmarks, canvas.width, canvas.height, label);
           }
 
+          // Index tip (8) and thumb tip (4)
           const thumbTip = landmarks[4];
           const indexTip = landmarks[8];
           const wrist = landmarks[0];
           const middleMcp = landmarks[9];
 
+          // Normalize pinch distance by hand scale (wrist to middle MCP) for distance invariance
           const handScale = Math.max(0.06, Math.hypot(middleMcp.x - wrist.x, middleMcp.y - wrist.y));
           const pinchDist = Math.hypot(thumbTip.x - indexTip.x, thumbTip.y - indexTip.y) / handScale;
 
+          // Mirrored X for natural screen movement
           const normX = 1 - ((thumbTip.x + indexTip.x) * 0.5);
           const normY = (thumbTip.y + indexTip.y) * 0.5;
           const screenX = Math.max(12, Math.min(window.innerWidth - 12, normX * window.innerWidth));
@@ -2255,6 +2722,7 @@
         });
       }
 
+      // Mark unseen hands for smooth fade-out / release
       ['Left', 'Right'].forEach((handKey) => {
         if (!seenLabels.has(handKey)) {
           const tr = state.handTrackers[handKey];
@@ -2274,6 +2742,9 @@
     function drawHandSkeleton(ctx, landmarks, w, h, label) {
       ctx.save();
       ctx.fillStyle = label === 'Left' ? '#38bdf8' : '#f472b6';
+      ctx.strokeStyle = label === 'Left' ? '#0284c7' : '#db2777';
+      ctx.lineWidth = 2;
+
       for (let i = 0; i < landmarks.length; i++) {
         const pt = landmarks[i];
         ctx.beginPath();
@@ -2287,6 +2758,7 @@
       const tr = state.handTrackers[handKey];
       tr.visible = true;
 
+      // Outlier jump rejection (> 340px in a single frame is treated as a damped step)
       if (tr.targetX !== null && tr.targetY !== null) {
         const jumpDist = Math.hypot(rawX - tr.targetX, rawY - tr.targetY);
         if (jumpDist > 340) {
@@ -2303,11 +2775,12 @@
         tr.y = rawY;
       }
 
-      const PINCH_ON = 0.35;
-      const PINCH_OFF = 0.47;
+      // Hysteresis thresholds with smooth progress fill to avoid jitter/flicker
+      const PINCH_ON_THRESHOLD = 0.35;
+      const PINCH_OFF_THRESHOLD = 0.47;
 
       if (!tr.pinching) {
-        if (pinchRatio < PINCH_ON) {
+        if (pinchRatio < PINCH_ON_THRESHOLD) {
           tr.pinchCounter += 1;
           tr.pinchProgress = Math.min(1, tr.pinchCounter / 2);
           if (tr.pinchCounter >= 2) {
@@ -2321,7 +2794,7 @@
           tr.pinchProgress = Math.max(0, tr.pinchProgress - 0.25);
         }
       } else {
-        if (pinchRatio > PINCH_OFF) {
+        if (pinchRatio > PINCH_OFF_THRESHOLD) {
           tr.releaseCounter += 1;
           if (tr.releaseCounter >= 3) {
             tr.pinching = false;
@@ -2355,6 +2828,7 @@
       }
     }
 
+    // High-frequency requestAnimationFrame loop for silky cursor gliding, hover & dwell activation
     function runSmoothHandLoop(now) {
       const activeHoverEls = new Set();
 
@@ -2368,24 +2842,36 @@
           return;
         }
 
+        // Smooth critically-damped lerp per animation frame
+        const prevX = tr.x;
+        const prevY = tr.y;
         const smoothFactor = tr.pinching ? 0.28 : 0.24;
         tr.x += (tr.targetX - tr.x) * smoothFactor;
         tr.y += (tr.targetY - tr.y) * smoothFactor;
+        tr.vx = tr.x - prevX;
+        tr.vy = tr.y - prevY;
 
         if (cursorEl) {
           cursorEl.style.transform = `translate3d(${tr.x.toFixed(1)}px, ${tr.y.toFixed(1)}px, 0)`;
         }
 
+        // If actively dragging a placed structure inside the diagram, update smoothly every frame
         if (tr.pinching && tr.grabbedUid) {
           onHandPinchMove(handKey, tr);
         }
 
+        // Visual lid & status feedback when pinching/moving near the bottom-left trash bin
         const binEl = document.getElementById('trash-bin-widget');
+        const binStatusEl = document.getElementById('trash-bin-status-text');
         if (binEl && !binEl.classList.contains('hidden')) {
           const nearBin = isPointOverTrashBin(tr.x, tr.y, 24);
           binEl.classList.toggle('drag-over', nearBin && Boolean(tr.grabbedUid || tr.grabbedBankItem || tr.pinching));
+          if (binStatusEl && nearBin) {
+            binStatusEl.textContent = 'Lepaskan sekarang untuk buang struktur!';
+          }
         }
 
+        // Detect hover over interactive buttons / MCQ cards / structure chips
         const hoveredEl = findInteractiveElementAt(tr.x, tr.y);
         if (hoveredEl) {
           activeHoverEls.add(hoveredEl);
@@ -2395,16 +2881,18 @@
             tr.hoverTarget = hoveredEl;
             tr.hoverStartTime = now;
           } else if (!tr.pinching && !tr.grabbedUid && !tr.grabbedBankItem) {
+            // Smooth dwell progress ring (850ms steady hover activates button/card cleanly)
             const dwellMs = now - tr.hoverStartTime;
-            const ratio = Math.min(1, Math.max(0, dwellMs / 900));
+            const ratio = Math.min(1, Math.max(0, dwellMs / 850));
             if (ringEl) {
-              ringEl.style.strokeDashoffset = String(175.93 * (1 - ratio));
+              const circumference = 175.93;
+              ringEl.style.strokeDashoffset = String(circumference * (1 - ratio));
             }
-            if (ratio >= 1 && now - tr.lastDwellActivateTime > 950) {
+            if (ratio >= 1 && now - tr.lastDwellActivateTime > 900) {
               tr.lastDwellActivateTime = now;
-              tr.hoverStartTime = now + 450;
+              tr.hoverStartTime = now + 400;
               if (ringEl) ringEl.style.strokeDashoffset = '175.93';
-              hoveredEl.click();
+              activateHoveredElement(hoveredEl);
             }
           }
         } else {
@@ -2412,13 +2900,17 @@
           tr.hoverStartTime = now;
           if (cursorEl) cursorEl.classList.remove('hovering-target');
           if (ringEl) {
-            ringEl.style.strokeDashoffset = String(175.93 * (1 - tr.pinchProgress));
+            const circumference = 175.93;
+            const pinchOffset = circumference * (1 - tr.pinchProgress);
+            ringEl.style.strokeDashoffset = String(pinchOffset);
           }
         }
       });
 
       document.querySelectorAll('.hand-hover-highlight').forEach((el) => {
-        if (!activeHoverEls.has(el)) el.classList.remove('hand-hover-highlight');
+        if (!activeHoverEls.has(el)) {
+          el.classList.remove('hand-hover-highlight');
+        }
       });
       activeHoverEls.forEach((el) => el.classList.add('hand-hover-highlight'));
 
@@ -2432,6 +2924,7 @@
         if (style.display === 'none' || style.visibility === 'hidden') continue;
         const rect = el.getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0) continue;
+        // Slight magnetic padding (10px) for effortless hand targeting
         if (px >= rect.left - 10 && px <= rect.right + 10 && py >= rect.top - 10 && py <= rect.bottom + 10) {
           return el;
         }
@@ -2439,8 +2932,42 @@
       return null;
     }
 
+    function activateHoveredElement(el) {
+      if (el.classList.contains('structure-chip')) {
+        // Bring chip into stage or highlight selection
+        const q = state.questions[state.currentIndex];
+        if (q && q.type === 'diagram' && !state.submittedCurrent) {
+          const bankId = el.dataset.bankId;
+          const label = el.querySelector('span')?.textContent || 'Struktur';
+          const visualKind = inferVisualKindFromBankChip(bankId, label);
+          const offsetIdx = state.placedItems.length % 5;
+          const presetSpots = [
+            { x: 400, y: 170 },
+            { x: 400, y: 250 },
+            { x: 400, y: 330 },
+            { x: 255, y: 250 },
+            { x: 545, y: 250 },
+          ];
+          const spot = presetSpots[offsetIdx];
+          state.placedItems.push({
+            uid: `dwell-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+            bankId,
+            label,
+            visualKind,
+            x: spot.x,
+            y: spot.y,
+          });
+          renderPlacedStructures();
+        }
+        return;
+      }
+      el.click();
+    }
+
     function onHandPinchStart(handKey, tr) {
       const q = state.questions[state.currentIndex];
+
+      // Allow pinching buttons on any screen (landing, calibration, game, results)
       const hoveredBtn = findInteractiveElementAt(tr.x, tr.y);
       if (hoveredBtn && !hoveredBtn.classList.contains('structure-chip')) {
         hoveredBtn.click();
@@ -2449,8 +2976,10 @@
 
       if (!q || state.submittedCurrent) return;
 
+      // 1. If MCQ question, pinch over an answer card selects it
       if (q.type === 'mcq') {
-        document.querySelectorAll('.mcq-option-card').forEach((card) => {
+        const cards = document.querySelectorAll('.mcq-option-card');
+        cards.forEach((card) => {
           const rect = card.getBoundingClientRect();
           if (tr.x >= rect.left - 10 && tr.x <= rect.right + 10 && tr.y >= rect.top - 10 && tr.y <= rect.bottom + 10) {
             selectMcqOption(card.dataset.optionKey);
@@ -2459,6 +2988,7 @@
         return;
       }
 
+      // 2. If Diagram question, check already-placed items first, then bank chips
       const placedEls = document.querySelectorAll('.placed-cell-item');
       for (const el of placedEls) {
         const rect = el.getBoundingClientRect();
@@ -2476,7 +3006,8 @@
         if (tr.x >= rect.left - 12 && tr.x <= rect.right + 12 && tr.y >= rect.top - 12 && tr.y <= rect.bottom + 12) {
           const bankId = chip.dataset.bankId;
           const label = chip.querySelector('span')?.textContent || 'Struktur';
-          tr.grabbedBankItem = { bankId, label, visualKind: inferVisualKindFromBankChip(bankId, label) };
+          const visualKind = inferVisualKindFromBankChip(bankId, label);
+          tr.grabbedBankItem = { bankId, label, visualKind };
           tr.grabbedUid = null;
           chip.classList.add('grabbed');
           return;
@@ -2498,6 +3029,7 @@
     function onHandPinchMove(handKey, tr) {
       const q = state.questions[state.currentIndex];
       if (!q || q.type !== 'diagram' || state.submittedCurrent) return;
+
       if (tr.grabbedUid) {
         const stagePt = clientToStageCoords(tr.x, tr.y);
         const item = state.placedItems.find((it) => it.uid === tr.grabbedUid);
@@ -2523,7 +3055,16 @@
         }
         const stagePt = clientToStageCoords(tr.x, tr.y);
         if (stagePt) {
-          placeBankItemAt(tr.grabbedBankItem, stagePt);
+          const newUid = `hand-${handKey}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
+          state.placedItems.push({
+            uid: newUid,
+            bankId: tr.grabbedBankItem.bankId,
+            label: tr.grabbedBankItem.label,
+            visualKind: tr.grabbedBankItem.visualKind,
+            x: stagePt.x,
+            y: stagePt.y,
+          });
+          renderPlacedStructures();
         }
       } else if (tr.grabbedUid && !state.submittedCurrent) {
         discardDraggedStructureIfOverBin(tr.x, tr.y, tr.grabbedUid, null);
@@ -2537,7 +3078,19 @@
       tr.grabbedBankItem = null;
       document.querySelectorAll('.grabbed').forEach((el) => el.classList.remove('grabbed'));
       const binEl = document.getElementById('trash-bin-widget');
+      const binStatusEl = document.getElementById('trash-bin-status-text');
       if (binEl) binEl.classList.remove('drag-over');
+      if (binStatusEl) binStatusEl.textContent = 'Lepaskan di sini untuk buang';
+    }
+      }
+
+      releaseHandGrab(handKey, tr);
+    }
+
+    function releaseHandGrab(handKey, tr) {
+      tr.grabbedUid = null;
+      tr.grabbedBankItem = null;
+      document.querySelectorAll('.grabbed').forEach((el) => el.classList.remove('grabbed'));
     }
 
     function updateCalibrationUI() {
@@ -2573,7 +3126,7 @@
     }
 
     /* =====================================================================
-       10. STARTUP
+       12. INITIALIZATION
        ===================================================================== */
     window.addEventListener('DOMContentLoaded', () => {
       state.questions = buildAlternatingSequence();
