@@ -198,22 +198,163 @@
       animation: demoIndexPinch 4.2s ease-in-out infinite;
     }
 
+    /* Smooth cubic-bezier lab motion for buttons, cards & interactive controls */
+    :root {
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    button,
+    .mcq-option-card,
+    .structure-chip {
+      transition:
+        transform 0.28s var(--ease-smooth),
+        box-shadow 0.28s var(--ease-smooth),
+        background-color 0.24s var(--ease-smooth),
+        border-color 0.24s var(--ease-smooth),
+        filter 0.24s var(--ease-smooth),
+        opacity 0.24s var(--ease-smooth);
+      will-change: transform;
+    }
+
+    button:not(:disabled):hover {
+      transform: translateY(-2px) scale(1.012);
+      box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.22);
+    }
+
+    button:not(:disabled):active {
+      transform: translateY(0px) scale(0.975);
+      transition-duration: 0.11s;
+    }
+
+    .glass-card {
+      transition:
+        transform 0.35s var(--ease-smooth),
+        box-shadow 0.35s var(--ease-smooth),
+        border-color 0.28s var(--ease-smooth);
+    }
+
+    .mcq-option-card:not(:disabled):hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(14, 165, 233, 0.22);
+    }
+
+    .mcq-option-card:not(:disabled):active {
+      transform: scale(0.985);
+      transition-duration: 0.12s;
+    }
+
+    .mcq-option-card.hand-hover-active,
+    .structure-chip.hand-hover-active,
+    button.hand-hover-active {
+      transform: translateY(-2px) scale(1.025);
+      box-shadow: 0 12px 26px -6px rgba(16, 185, 129, 0.32);
+    }
+
     /* Real-time dual hand cursors fixed over the viewport */
     .hand-cursor {
       position: fixed;
       top: 0;
       left: 0;
-      width: 44px;
-      height: 44px;
-      margin-left: -22px;
-      margin-top: -22px;
+      width: 48px;
+      height: 48px;
+      margin-left: -24px;
+      margin-top: -24px;
       border-radius: 9999px;
       pointer-events: none;
       z-index: 9999;
       display: none;
       align-items: center;
       justify-content: center;
-      transition: transform 0.04s linear, width 0.14s ease, height 0.14s ease, box-shadow 0.14s ease;
+      will-change: transform;
+      transition: width 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                  margin 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.18s ease;
+    }
+
+    .hand-cursor.active {
+      display: flex;
+    }
+
+    .hand-cursor.left-hand {
+      border: 3px solid #0284c7;
+      background: rgba(14, 165, 233, 0.14);
+      box-shadow: 0 0 18px rgba(2, 132, 199, 0.42);
+    }
+
+    .hand-cursor.right-hand {
+      border: 3px solid #db2777;
+      background: rgba(236, 72, 153, 0.14);
+      box-shadow: 0 0 18px rgba(219, 39, 119, 0.42);
+    }
+
+    .hand-cursor.hovering-target {
+      width: 56px;
+      height: 56px;
+      margin-left: -28px;
+      margin-top: -28px;
+    }
+
+    .hand-cursor.pinching {
+      width: 58px;
+      height: 58px;
+      margin-left: -29px;
+      margin-top: -29px;
+      background: rgba(16, 185, 129, 0.24);
+      border-color: #059669;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.68);
+    }
+
+    .hand-hover-highlight {
+      transform: scale(1.035) !important;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.32), 0 12px 24px -6px rgba(79, 70, 229, 0.22) !important;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease !important;
+    }
+
+    .hand-cursor-ring {
+      position: absolute;
+      inset: -4px;
+      width: calc(100% + 8px);
+      height: calc(100% + 8px);
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+
+    .hand-cursor-ring circle {
+      transition: stroke-dashoffset 0.06s linear;
+    }
+
+    .hand-cursor-badge {
+      position: absolute;
+      top: -24px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      color: #ffffff;
+      white-space: nowrap;
+      letter-spacing: 0.03em;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    }
+
+    .hand-cursor.left-hand .hand-cursor-badge {
+      background: #0284c7;
+    }
+
+    .hand-cursor.right-hand .hand-cursor-badge {
+      background: #db2777;
+    }
+
+    .hand-cursor.pinching .hand-cursor-badge {
+      background: #059669;
+    }
+
+    /* Interactive draggable structure chip */
+    .structure-chip {
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
     }
 
     .hand-cursor.active {
@@ -301,17 +442,17 @@
 
     /* Smooth tab/section fade */
     .screen-panel {
-      animation: fadeSlideUp 0.35s ease-out;
+      animation: fadeSlideUp 0.42s var(--ease-smooth) both;
     }
 
     @keyframes fadeSlideUp {
       from {
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateY(14px) scale(0.992);
       }
       to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
       }
     }
   </style>
@@ -319,51 +460,23 @@
 
 <body class="lab-grid min-h-screen text-slate-800 selection:bg-sky-200 selection:text-sky-950">
   <!-- =======================================================================
-       ANIMATED FLOATING LABORATORY BACKGROUND (CELLS, CHROMOSOMES, DNA)
-       ======================================================================= -->
-  <div class="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
-    <!-- Floating Cell Top-Left -->
-    <svg class="anim-float-slow absolute -top-6 -left-6 w-44 h-44 opacity-55" viewBox="0 0 160 160" fill="none">
-      <circle cx="80" cy="80" r="62" fill="url(#cellGrad1)" stroke="#7dd3fc" stroke-width="2.5" stroke-dasharray="6 4" />
-      <circle cx="80" cy="80" r="26" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2" />
-      <circle cx="74" cy="75" r="7" fill="#7dd3fc" opacity="0.8" />
-      <defs>
-        <radialGradient id="cellGrad1" cx="40%" cy="35%" r="65%">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
-          <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.45" />
-        </radialGradient>
-      </defs>
-    </svg>
-
-    <!-- Floating Chromosome Top-Right -->
-    <svg class="anim-float-reverse absolute top-14 right-6 w-36 h-36 opacity-50" viewBox="0 0 140 140" fill="none">
-      <path d="M46 28 C56 46, 56 94, 46 112" stroke="#c084fc" stroke-width="11" stroke-linecap="round" />
-      <path d="M94 28 C84 46, 84 94, 94 112" stroke="#f472b6" stroke-width="11" stroke-linecap="round" />
-      <circle cx="70" cy="70" r="9" fill="#fef08a" stroke="#eab308" stroke-width="2.5" />
-    </svg>
-
-    <!-- Floating DNA Helix Bottom-Left -->
-    <svg class="anim-float-reverse absolute bottom-10 left-8 w-40 h-40 opacity-45" viewBox="0 0 150 150" fill="none">
-      <path d="M35 20 C75 45, 75 75, 35 100 C15 112, 15 128, 35 140" stroke="#60a5fa" stroke-width="4" stroke-linecap="round" />
-      <path d="M115 20 C75 45, 75 75, 115 100 C135 112, 135 128, 115 140" stroke="#e879f9" stroke-width="4" stroke-linecap="round" />
-      <line x1="48" y1="36" x2="102" y2="36" stroke="#a5f3fc" stroke-width="3" />
-      <line x1="65" y1="60" x2="85" y2="60" stroke="#f5d0fe" stroke-width="3" />
-      <line x1="48" y1="84" x2="102" y2="84" stroke="#fbcfe8" stroke-width="3" />
-      <line x1="52" y1="112" x2="98" y2="112" stroke="#bae6fd" stroke-width="3" />
-    </svg>
-
-    <!-- Floating Cell Bottom-Right -->
-    <svg class="anim-float-slow absolute bottom-8 right-12 w-48 h-48 opacity-50" viewBox="0 0 180 180" fill="none">
-      <ellipse cx="90" cy="90" rx="70" ry="52" fill="#fce7f3" fill-opacity="0.45" stroke="#f9a8d4" stroke-width="2.5" />
-      <circle cx="64" cy="90" r="10" fill="#c4b5fd" />
-      <circle cx="116" cy="90" r="10" fill="#93c5fd" />
-    </svg>
-  </div>
-
-  <!-- =======================================================================
-       REAL-TIME INDEPENDENT LEFT & RIGHT HAND CURSORS
+       REAL-TIME INDEPENDENT LEFT & RIGHT HAND CURSORS WITH PROGRESS RINGS
        ======================================================================= -->
   <div id="cursor-left" class="hand-cursor left-hand" aria-hidden="true">
+    <svg class="hand-cursor-ring" viewBox="0 0 64 64">
+      <circle
+        id="ring-left"
+        cx="32"
+        cy="32"
+        r="28"
+        fill="none"
+        stroke="#059669"
+        stroke-width="4"
+        stroke-dasharray="175.93"
+        stroke-dashoffset="175.93"
+        stroke-linecap="round"
+      />
+    </svg>
     <span class="hand-cursor-badge">KIRI</span>
     <svg class="w-5 h-5 text-sky-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
       <circle cx="12" cy="12" r="4" />
@@ -372,6 +485,20 @@
   </div>
 
   <div id="cursor-right" class="hand-cursor right-hand" aria-hidden="true">
+    <svg class="hand-cursor-ring" viewBox="0 0 64 64">
+      <circle
+        id="ring-right"
+        cx="32"
+        cy="32"
+        r="28"
+        fill="none"
+        stroke="#059669"
+        stroke-width="4"
+        stroke-dasharray="175.93"
+        stroke-dashoffset="175.93"
+        stroke-linecap="round"
+      />
+    </svg>
     <span class="hand-cursor-badge">KANAN</span>
     <svg class="w-5 h-5 text-pink-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
       <circle cx="12" cy="12" r="4" />
@@ -396,7 +523,7 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
-              CELL DIVISION
+              PEMBAHAGIAN SEL
             </h1>
             <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-gradient-to-r from-sky-100 via-purple-100 to-pink-100 text-indigo-800 border border-indigo-200/70">
               100 MARKAH KESELURUHAN
@@ -457,7 +584,7 @@
                 SELAMAT DATANG, SAINTIS MUDA!
               </p>
               <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-900 leading-tight">
-                CELL DIVISION
+                PEMBAHAGIAN SEL
               </h2>
               <p class="text-lg sm:text-2xl font-bold bg-gradient-to-r from-sky-600 via-purple-600 to-pink-600 bg-clip-text text-transparent mt-1">
                 CABARAN INTERAKTIF PEMBAHAGIAN SEL
@@ -1535,21 +1662,39 @@
         Left: {
           x: null,
           y: null,
+          targetX: null,
+          targetY: null,
+          vx: 0,
+          vy: 0,
+          visible: false,
           pinching: false,
+          pinchProgress: 0,
           pinchCounter: 0,
           releaseCounter: 0,
           grabbedUid: null,
           grabbedBankItem: null,
+          hoverTarget: null,
+          hoverStartTime: 0,
+          lastDwellActivateTime: 0,
           lastPinchSelectTime: 0,
         },
         Right: {
           x: null,
           y: null,
+          targetX: null,
+          targetY: null,
+          vx: 0,
+          vy: 0,
+          visible: false,
           pinching: false,
+          pinchProgress: 0,
           pinchCounter: 0,
           releaseCounter: 0,
           grabbedUid: null,
           grabbedBankItem: null,
+          hoverTarget: null,
+          hoverStartTime: 0,
+          lastDwellActivateTime: 0,
           lastPinchSelectTime: 0,
         },
       },
@@ -1631,8 +1776,11 @@
       showScreen('screen-landing');
       setTimeout(() => {
         const target = document.getElementById('section-cara-bermain');
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 80);
+        if (target) {
+          const topOffset = target.getBoundingClientRect().top + window.scrollY - 24;
+          window.scrollTo({ top: Math.max(0, topOffset), behavior: 'smooth' });
+        }
+      }, 90);
     }
 
     function openCalibrationScreen() {
@@ -2412,22 +2560,22 @@
           // Mirrored X for natural screen movement
           const normX = 1 - ((thumbTip.x + indexTip.x) * 0.5);
           const normY = (thumbTip.y + indexTip.y) * 0.5;
-          const screenX = normX * window.innerWidth;
-          const screenY = normY * window.innerHeight;
+          const screenX = Math.max(12, Math.min(window.innerWidth - 12, normX * window.innerWidth));
+          const screenY = Math.max(12, Math.min(window.innerHeight - 12, normY * window.innerHeight));
 
-          updateHandTracker(label, screenX, screenY, pinchDist);
+          ingestHandFrame(label, screenX, screenY, pinchDist);
         });
       }
 
-      // Hide cursors for hands not currently detected in frame
+      // Mark unseen hands for smooth fade-out / release
       ['Left', 'Right'].forEach((handKey) => {
         if (!seenLabels.has(handKey)) {
           const tr = state.handTrackers[handKey];
+          tr.visible = false;
           tr.pinchCounter = 0;
           tr.releaseCounter = 0;
+          tr.pinchProgress = Math.max(0, tr.pinchProgress - 0.25);
           releaseHandGrab(handKey, tr);
-          tr.x = null;
-          tr.y = null;
           const cursorEl = document.getElementById(handKey === 'Left' ? 'cursor-left' : 'cursor-right');
           if (cursorEl) cursorEl.classList.remove('active');
         }
@@ -2451,56 +2599,66 @@
       ctx.restore();
     }
 
-    function updateHandTracker(handKey, rawX, rawY, pinchRatio) {
+    function ingestHandFrame(handKey, rawX, rawY, pinchRatio) {
       const tr = state.handTrackers[handKey];
-      const alpha = 0.42; // Exponential smoothing to reduce jitter
+      tr.visible = true;
 
+      // Outlier jump rejection (> 340px in a single frame is treated as a damped step)
+      if (tr.targetX !== null && tr.targetY !== null) {
+        const jumpDist = Math.hypot(rawX - tr.targetX, rawY - tr.targetY);
+        if (jumpDist > 340) {
+          const scale = 220 / jumpDist;
+          rawX = tr.targetX + (rawX - tr.targetX) * scale;
+          rawY = tr.targetY + (rawY - tr.targetY) * scale;
+        }
+      }
+
+      tr.targetX = rawX;
+      tr.targetY = rawY;
       if (tr.x === null || tr.y === null) {
         tr.x = rawX;
         tr.y = rawY;
-      } else {
-        tr.x = tr.x + alpha * (rawX - tr.x);
-        tr.y = tr.y + alpha * (rawY - tr.y);
       }
 
-      // Hysteresis thresholds to prevent accidental grab/release flicker
-      const PINCH_ON_THRESHOLD = 0.34;
-      const PINCH_OFF_THRESHOLD = 0.46;
+      // Hysteresis thresholds with smooth progress fill to avoid jitter/flicker
+      const PINCH_ON_THRESHOLD = 0.35;
+      const PINCH_OFF_THRESHOLD = 0.47;
 
       if (!tr.pinching) {
         if (pinchRatio < PINCH_ON_THRESHOLD) {
           tr.pinchCounter += 1;
+          tr.pinchProgress = Math.min(1, tr.pinchCounter / 2);
           if (tr.pinchCounter >= 2) {
             tr.pinching = true;
+            tr.pinchProgress = 1;
             tr.pinchCounter = 0;
             onHandPinchStart(handKey, tr);
           }
         } else {
-          tr.pinchCounter = 0;
+          tr.pinchCounter = Math.max(0, tr.pinchCounter - 1);
+          tr.pinchProgress = Math.max(0, tr.pinchProgress - 0.25);
         }
       } else {
         if (pinchRatio > PINCH_OFF_THRESHOLD) {
           tr.releaseCounter += 1;
           if (tr.releaseCounter >= 3) {
             tr.pinching = false;
+            tr.pinchProgress = 0;
             tr.releaseCounter = 0;
             onHandPinchRelease(handKey, tr);
           }
         } else {
           tr.releaseCounter = 0;
-          onHandPinchMove(handKey, tr);
+          tr.pinchProgress = 1;
         }
       }
 
-      // Position cursor element
       const cursorEl = document.getElementById(handKey === 'Left' ? 'cursor-left' : 'cursor-right');
       if (cursorEl) {
         cursorEl.classList.add('active');
         cursorEl.classList.toggle('pinching', tr.pinching);
-        cursorEl.style.transform = `translate3d(${tr.x}px, ${tr.y}px, 0)`;
       }
 
-      // Update calibration & live indicators
       if (handKey === 'Left') {
         state.calibrationConfirmed.left = true;
         const liveLeft = document.getElementById('live-left-state');
@@ -2515,8 +2673,141 @@
       }
     }
 
+    // High-frequency requestAnimationFrame loop for silky cursor gliding, hover & dwell activation
+    function runSmoothHandLoop(now) {
+      const activeHoverEls = new Set();
+
+      ['Left', 'Right'].forEach((handKey) => {
+        const tr = state.handTrackers[handKey];
+        const ringEl = document.getElementById(handKey === 'Left' ? 'ring-left' : 'ring-right');
+        const cursorEl = document.getElementById(handKey === 'Left' ? 'cursor-left' : 'cursor-right');
+
+        if (!tr.visible || tr.targetX === null || tr.targetY === null || tr.x === null || tr.y === null) {
+          if (ringEl) ringEl.style.strokeDashoffset = '175.93';
+          return;
+        }
+
+        // Smooth critically-damped lerp per animation frame
+        const prevX = tr.x;
+        const prevY = tr.y;
+        const smoothFactor = tr.pinching ? 0.28 : 0.24;
+        tr.x += (tr.targetX - tr.x) * smoothFactor;
+        tr.y += (tr.targetY - tr.y) * smoothFactor;
+        tr.vx = tr.x - prevX;
+        tr.vy = tr.y - prevY;
+
+        if (cursorEl) {
+          cursorEl.style.transform = `translate3d(${tr.x.toFixed(1)}px, ${tr.y.toFixed(1)}px, 0)`;
+        }
+
+        // If actively dragging a placed structure inside the diagram, update smoothly every frame
+        if (tr.pinching && tr.grabbedUid) {
+          onHandPinchMove(handKey, tr);
+        }
+
+        // Detect hover over interactive buttons / MCQ cards / structure chips
+        const hoveredEl = findInteractiveElementAt(tr.x, tr.y);
+        if (hoveredEl) {
+          activeHoverEls.add(hoveredEl);
+          if (cursorEl) cursorEl.classList.add('hovering-target');
+
+          if (tr.hoverTarget !== hoveredEl) {
+            tr.hoverTarget = hoveredEl;
+            tr.hoverStartTime = now;
+          } else if (!tr.pinching && !tr.grabbedUid && !tr.grabbedBankItem) {
+            // Smooth dwell progress ring (850ms steady hover activates button/card cleanly)
+            const dwellMs = now - tr.hoverStartTime;
+            const ratio = Math.min(1, Math.max(0, dwellMs / 850));
+            if (ringEl) {
+              const circumference = 175.93;
+              ringEl.style.strokeDashoffset = String(circumference * (1 - ratio));
+            }
+            if (ratio >= 1 && now - tr.lastDwellActivateTime > 900) {
+              tr.lastDwellActivateTime = now;
+              tr.hoverStartTime = now + 400;
+              if (ringEl) ringEl.style.strokeDashoffset = '175.93';
+              activateHoveredElement(hoveredEl);
+            }
+          }
+        } else {
+          tr.hoverTarget = null;
+          tr.hoverStartTime = now;
+          if (cursorEl) cursorEl.classList.remove('hovering-target');
+          if (ringEl) {
+            const circumference = 175.93;
+            const pinchOffset = circumference * (1 - tr.pinchProgress);
+            ringEl.style.strokeDashoffset = String(pinchOffset);
+          }
+        }
+      });
+
+      document.querySelectorAll('.hand-hover-highlight').forEach((el) => {
+        if (!activeHoverEls.has(el)) {
+          el.classList.remove('hand-hover-highlight');
+        }
+      });
+      activeHoverEls.forEach((el) => el.classList.add('hand-hover-highlight'));
+
+      requestAnimationFrame(runSmoothHandLoop);
+    }
+
+    function findInteractiveElementAt(px, py) {
+      const candidates = document.querySelectorAll('button:not(:disabled), .mcq-option-card, .structure-chip');
+      for (const el of candidates) {
+        const style = window.getComputedStyle(el);
+        if (style.display === 'none' || style.visibility === 'hidden') continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) continue;
+        // Slight magnetic padding (10px) for effortless hand targeting
+        if (px >= rect.left - 10 && px <= rect.right + 10 && py >= rect.top - 10 && py <= rect.bottom + 10) {
+          return el;
+        }
+      }
+      return null;
+    }
+
+    function activateHoveredElement(el) {
+      if (el.classList.contains('structure-chip')) {
+        // Bring chip into stage or highlight selection
+        const q = state.questions[state.currentIndex];
+        if (q && q.type === 'diagram' && !state.submittedCurrent) {
+          const bankId = el.dataset.bankId;
+          const label = el.querySelector('span')?.textContent || 'Struktur';
+          const visualKind = inferVisualKindFromBankChip(bankId, label);
+          const offsetIdx = state.placedItems.length % 5;
+          const presetSpots = [
+            { x: 400, y: 170 },
+            { x: 400, y: 250 },
+            { x: 400, y: 330 },
+            { x: 255, y: 250 },
+            { x: 545, y: 250 },
+          ];
+          const spot = presetSpots[offsetIdx];
+          state.placedItems.push({
+            uid: `dwell-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+            bankId,
+            label,
+            visualKind,
+            x: spot.x,
+            y: spot.y,
+          });
+          renderPlacedStructures();
+        }
+        return;
+      }
+      el.click();
+    }
+
     function onHandPinchStart(handKey, tr) {
       const q = state.questions[state.currentIndex];
+
+      // Allow pinching buttons on any screen (landing, calibration, game, results)
+      const hoveredBtn = findInteractiveElementAt(tr.x, tr.y);
+      if (hoveredBtn && !hoveredBtn.classList.contains('structure-chip')) {
+        hoveredBtn.click();
+        return;
+      }
+
       if (!q || state.submittedCurrent) return;
 
       // 1. If MCQ question, pinch over an answer card selects it
@@ -2524,7 +2815,7 @@
         const cards = document.querySelectorAll('.mcq-option-card');
         cards.forEach((card) => {
           const rect = card.getBoundingClientRect();
-          if (tr.x >= rect.left && tr.x <= rect.right && tr.y >= rect.top && tr.y <= rect.bottom) {
+          if (tr.x >= rect.left - 10 && tr.x <= rect.right + 10 && tr.y >= rect.top - 10 && tr.y <= rect.bottom + 10) {
             selectMcqOption(card.dataset.optionKey);
           }
         });
@@ -2535,7 +2826,7 @@
       const placedEls = document.querySelectorAll('.placed-cell-item');
       for (const el of placedEls) {
         const rect = el.getBoundingClientRect();
-        if (tr.x >= rect.left - 10 && tr.x <= rect.right + 10 && tr.y >= rect.top - 10 && tr.y <= rect.bottom + 10) {
+        if (tr.x >= rect.left - 14 && tr.x <= rect.right + 14 && tr.y >= rect.top - 14 && tr.y <= rect.bottom + 14) {
           tr.grabbedUid = el.dataset.uid;
           tr.grabbedBankItem = null;
           el.classList.add('grabbed');
@@ -2546,7 +2837,7 @@
       const bankEls = document.querySelectorAll('.structure-chip');
       for (const chip of bankEls) {
         const rect = chip.getBoundingClientRect();
-        if (tr.x >= rect.left - 8 && tr.x <= rect.right + 8 && tr.y >= rect.top - 8 && tr.y <= rect.bottom + 8) {
+        if (tr.x >= rect.left - 12 && tr.x <= rect.right + 12 && tr.y >= rect.top - 12 && tr.y <= rect.bottom + 12) {
           const bankId = chip.dataset.bankId;
           const label = chip.querySelector('span')?.textContent || 'Struktur';
           const visualKind = inferVisualKindFromBankChip(bankId, label);
@@ -2655,6 +2946,7 @@
       state.questions = buildAlternatingSequence();
       showScreen('screen-landing');
       updateTrackingStatusPill();
+      requestAnimationFrame(runSmoothHandLoop);
     });
   </script>
 </body>
