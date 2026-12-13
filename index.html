@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ms">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -324,8 +324,8 @@
         </button>
 
         <!-- PIP Toggle -->
-        <button id="toggle-pip-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-white hover:bg-sky-50 text-sky-900 border border-sky-200 shadow-sm transition cursor-pointer" title="Tukar Paparan Kamera PIP">
-          📷 PIP
+        <button id="toggle-pip-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-white hover:bg-sky-50 text-sky-900 border border-sky-200 shadow-sm transition cursor-pointer" title="Tukar Paparan Kamera Kecil (PIP)">
+          📷 Kamera Kecil
         </button>
 
         <!-- Audio Mute Toggle -->
@@ -639,9 +639,9 @@
         ],
         pieces: [
           { id: 'p1-sp-l', kind: 'spindle-left', name: 'Gentian Gelendong Kiri', requiredSlot: 'spindle-l' },
-          { id: 'p1-chr-1', kind: 'dup-chr-blue', name: 'Kromatid Kembar (Biru)', requiredSlot: 'eq-top' },
-          { id: 'p1-chr-2', kind: 'dup-chr-pink', name: 'Kromatid Kembar (Merah Jambu)', requiredSlot: 'eq-mid' },
-          { id: 'p1-chr-3', kind: 'dup-chr-purple', name: 'Kromatid Kembar (Ungu)', requiredSlot: 'eq-bot' },
+          { id: 'p1-chr-1', kind: 'dup-chr-blue', name: 'Kromosom Berduplikasi (Biru)', requiredSlot: 'eq-top' },
+          { id: 'p1-chr-2', kind: 'dup-chr-pink', name: 'Kromosom Berduplikasi (Merah Jambu)', requiredSlot: 'eq-mid' },
+          { id: 'p1-chr-3', kind: 'dup-chr-purple', name: 'Kromosom Berduplikasi (Ungu)', requiredSlot: 'eq-bot' },
           { id: 'p1-sp-r', kind: 'spindle-right', name: 'Gentian Gelendong Kanan', requiredSlot: 'spindle-r' }
         ],
         explanation: 'Semasa Metafasa dalam Mitosis, kromosom berduplikasi berbaris sebaris di satah khatulistiwa sel manakala gentian gelendong dari kutub bertentangan melekat pada sentromer.'
@@ -1592,7 +1592,7 @@
         cursorBadgeEl.textContent = state.grabbedPieceId ? 'Memegang' : 'Cubit';
       } else {
         handCursorEl.classList.remove('pinching');
-        cursorBadgeEl.textContent = state.hoveredType ? 'Cubit Sini' : 'Tangan Terbuka';
+        cursorBadgeEl.textContent = state.hoveredType ? 'Cubit Di Sini' : 'Tangan Terbuka';
       }
 
       moveDraggedLayer(x, y);
@@ -1790,7 +1790,7 @@
 
         startHandDetectionLoop();
       } catch (err) {
-        console.warn("Mod sandaran diaktifkan kerana kamera gagal dimulakan:", err);
+        console.warn('Mod sandaran diaktifkan kerana kamera tidak dapat dimulakan:', err);
         state.cameraActive = false;
         state.cameraError = err.message || 'Kamera tidak tersedia';
         state.fallbackMode = true;
@@ -1945,7 +1945,7 @@
     toggleAudioBtn.addEventListener('click', () => {
       const nextMuted = !SoundFX.isMuted();
       SoundFX.setMuted(nextMuted);
-      toggleAudioBtn.textContent = nextMuted ? '🔇 Bisukan' : '🔊 Bunyi';
+      toggleAudioBtn.textContent = nextMuted ? '🔇 Bunyi Tutup' : '🔊 Bunyi';
     });
 
     document.addEventListener('pointermove', (e) => {
