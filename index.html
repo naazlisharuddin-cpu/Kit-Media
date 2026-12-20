@@ -704,11 +704,11 @@
       border-color: #ec4899;
       box-shadow: 0 14px 32px rgba(236, 72, 153, 0.35);
       background: #ffffff;
-      width: 118px;
+      width: 112px;
       cursor: grabbing;
     }
 
-    .struct-item svg { width: 82px; height: 56px; display: block; border-radius: 8px; }
+    .struct-item svg { width: 68px; height: 54px; display: block; }
     .struct-label { font-size: 0.72rem; font-weight: 700; color: #334155; margin-top: 4px; line-height: 1.2; }
 
     .cell-stage-wrap {
@@ -736,8 +736,8 @@
     .drop-zone {
       position: absolute;
       transform: translate(-50%, -50%);
-      width: 118px;
-      height: 94px;
+      width: 114px;
+      height: 92px;
       border: 2.5px dashed #93c5fd;
       border-radius: 16px;
       background: rgba(255, 255, 255, 0.62);
@@ -758,8 +758,8 @@
     .drop-zone.correct-zone { border-color: #10b981; border-style: solid; background: rgba(209, 250, 229, 0.65); box-shadow: 0 0 18px rgba(16, 185, 129, 0.35); }
     .drop-zone.wrong-zone { border-color: #ef4444; border-style: solid; background: rgba(254, 226, 226, 0.65); }
 
-    .drop-zone .struct-item { width: 106px; height: 84px; padding: 4px; border-width: 1.5px; border-color: transparent; background: transparent; box-shadow: none; }
-    .drop-zone .struct-item svg { width: 78px; height: 54px; }
+    .drop-zone .struct-item { width: 102px; height: 82px; padding: 4px; border-width: 1.5px; border-color: transparent; background: transparent; box-shadow: none; }
+    .drop-zone .struct-item svg { width: 66px; height: 52px; }
 
     .spindle-fx-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 
@@ -1201,52 +1201,7 @@
   <script>
     const SVGS = {
       pole: `<svg viewBox="0 0 80 60"><circle cx="40" cy="30" r="14" fill="#c084fc" opacity="0.35"/><rect x="33" y="18" width="6" height="24" rx="2" fill="#7e22ce"/><rect x="42" y="18" width="6" height="24" rx="2" fill="#9333ea" transform="rotate(20 45 30)"/></svg>`,
-      spindle: `
-        <svg viewBox="0 0 110 70">
-          <defs>
-            <clipPath id="spindleClipL">
-              <path d="M2 35 Q12 6 42 4 L108 4 L108 66 L42 66 Q12 64 2 35 Z"/>
-            </clipPath>
-          </defs>
-          <g clip-path="url(#spindleClipL)">
-            <rect x="0" y="0" width="110" height="70" fill="#dff6ff"/>
-            <path d="M18 35 Q6 14 2 6" stroke="#1d4ed8" stroke-width="2" fill="none"/>
-            <path d="M18 35 Q12 10 22 2" stroke="#1d4ed8" stroke-width="2" fill="none"/>
-            <path d="M18 35 Q6 56 2 64" stroke="#1d4ed8" stroke-width="2" fill="none"/>
-            <path d="M18 35 Q12 60 22 68" stroke="#1d4ed8" stroke-width="2" fill="none"/>
-            <path d="M18 35 Q56 12 108 8" stroke="#1d4ed8" stroke-width="2.2" fill="none"/>
-            <path d="M18 35 Q58 22 108 20" stroke="#1d4ed8" stroke-width="2.2" fill="none"/>
-            <path d="M18 35 L108 35" stroke="#1d4ed8" stroke-width="2.4" fill="none"/>
-            <path d="M18 35 Q58 48 108 50" stroke="#1d4ed8" stroke-width="2.2" fill="none"/>
-            <path d="M18 35 Q56 58 108 62" stroke="#1d4ed8" stroke-width="2.2" fill="none"/>
-            <rect x="10" y="21" width="9" height="17" rx="1.5" fill="#f97316" stroke="#1e293b" stroke-width="1.4" transform="rotate(-32 14 29)"/>
-            <rect x="15" y="33" width="9" height="17" rx="1.5" fill="#fb923c" stroke="#1e293b" stroke-width="1.4" transform="rotate(35 19 41)"/>
-            <circle cx="27" cy="31" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
-          </g>
-        </svg>`,
-      spindleRight: `
-        <svg viewBox="0 0 110 70" style="transform: scaleX(-1);">
-          <defs>
-            <clipPath id="spindleClipR">
-              <path d="M2 35 Q12 6 42 4 L108 4 L108 66 L42 66 Q12 64 2 35 Z"/>
-            </clipPath>
-          </defs>
-          <g clip-path="url(#spindleClipR)">
-            <rect x="0" y="0" width="110" height="70" fill="#dff6ff"/>
-            <path d="M18 35 Q6 14 2 6" stroke="#1d4ed8" stroke-width="2" fill="none"/>
-            <path d="M18 35 Q12 10 22 2" stroke="#1d4ed8" stroke-width="2" fill="none"/>
-            <path d="M18 35 Q6 56 2 64" stroke="#1d4ed8" stroke-width="2" fill="none"/>
-            <path d="M18 35 Q12 60 22 68" stroke="#1d4ed8" stroke-width="2" fill="none"/>
-            <path d="M18 35 Q56 12 108 8" stroke="#1d4ed8" stroke-width="2.2" fill="none"/>
-            <path d="M18 35 Q58 22 108 20" stroke="#1d4ed8" stroke-width="2.2" fill="none"/>
-            <path d="M18 35 L108 35" stroke="#1d4ed8" stroke-width="2.4" fill="none"/>
-            <path d="M18 35 Q58 48 108 50" stroke="#1d4ed8" stroke-width="2.2" fill="none"/>
-            <path d="M18 35 Q56 58 108 62" stroke="#1d4ed8" stroke-width="2.2" fill="none"/>
-            <rect x="10" y="21" width="9" height="17" rx="1.5" fill="#f97316" stroke="#1e293b" stroke-width="1.4" transform="rotate(-32 14 29)"/>
-            <rect x="15" y="33" width="9" height="17" rx="1.5" fill="#fb923c" stroke="#1e293b" stroke-width="1.4" transform="rotate(35 19 41)"/>
-            <circle cx="27" cy="31" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
-          </g>
-        </svg>`,
+      spindle: `<svg viewBox="0 0 80 60"><path d="M8 30 Q40 12 72 30" stroke="#7e22ce" stroke-width="3" fill="none" stroke-dasharray="5 3"/><path d="M8 30 Q40 30 72 30" stroke="#a855f7" stroke-width="3" fill="none"/><path d="M8 30 Q40 48 72 30" stroke="#c084fc" stroke-width="3" fill="none" stroke-dasharray="5 3"/></svg>`,
       sisterChromBlue: `<svg viewBox="0 0 80 60"><path d="M26 10 Q38 28 26 50" stroke="#0284c7" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M54 10 Q42 28 54 50" stroke="#0284c7" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="40" cy="30" r="6" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/></svg>`,
       sisterChromPink: `<svg viewBox="0 0 80 60"><path d="M26 10 Q38 28 26 50" stroke="#db2777" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M54 10 Q42 28 54 50" stroke="#db2777" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="40" cy="30" r="6" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/></svg>`,
       singleChromLeft: `<svg viewBox="0 0 80 60"><path d="M52 12 L28 30 L52 48" stroke="#0284c7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="28" cy="30" r="5" fill="#f59e0b"/></svg>`,
@@ -1269,8 +1224,8 @@
         options: [
           { uid: 'o1', key: 'pole', label: 'Kutub Sel', svg: SVGS.pole },
           { uid: 'o2', key: 'pole', label: 'Kutub Sel', svg: SVGS.pole },
-          { uid: 'o3', key: 'spindle', label: 'Gentian Gelendong (Kiri)', svg: SVGS.spindle },
-          { uid: 'o4', key: 'spindle', label: 'Gentian Gelendong (Kanan)', svg: SVGS.spindleRight },
+          { uid: 'o3', key: 'spindle', label: 'Gentian Gelendong', svg: SVGS.spindle },
+          { uid: 'o4', key: 'spindle', label: 'Gentian Gelendong', svg: SVGS.spindle },
           { uid: 'o5', key: 'sisterChrom', label: 'Kromosom (Kromatid Saudara)', svg: SVGS.sisterChromBlue },
           { uid: 'o6', key: 'homologPair', label: 'Pasangan Kromosom Homolog', svg: SVGS.homologPair },
           { uid: 'o7', key: 'nucleus', label: 'Membran Nukleus', svg: SVGS.nucleusDistractor }
@@ -1315,8 +1270,8 @@
         options: [
           { uid: 'o1', key: 'pole', label: 'Kutub Sel', svg: SVGS.pole },
           { uid: 'o2', key: 'pole', label: 'Kutub Sel', svg: SVGS.pole },
-          { uid: 'o3', key: 'spindle', label: 'Gentian Gelendong (Kiri)', svg: SVGS.spindle },
-          { uid: 'o4', key: 'spindle', label: 'Gentian Gelendong (Kanan)', svg: SVGS.spindleRight },
+          { uid: 'o3', key: 'spindle', label: 'Gentian Gelendong', svg: SVGS.spindle },
+          { uid: 'o4', key: 'spindle', label: 'Gentian Gelendong', svg: SVGS.spindle },
           { uid: 'o5', key: 'homologPair', label: 'Pasangan Kromosom Homolog', svg: SVGS.homologPair },
           { uid: 'o6', key: 'singleL', label: 'Kromatid Berpisah', svg: SVGS.singleChromLeft },
           { uid: 'o7', key: 'nucleus', label: 'Membran Nukleus', svg: SVGS.nucleusDistractor }
@@ -1361,8 +1316,8 @@
         options: [
           { uid: 'o1', key: 'pole', label: 'Kutub Sel', svg: SVGS.pole },
           { uid: 'o2', key: 'pole', label: 'Kutub Sel', svg: SVGS.pole },
-          { uid: 'o3', key: 'spindle', label: 'Gentian Gelendong (Kiri)', svg: SVGS.spindle },
-          { uid: 'o4', key: 'spindle', label: 'Gentian Gelendong (Kanan)', svg: SVGS.spindleRight },
+          { uid: 'o3', key: 'spindle', label: 'Gentian Gelendong', svg: SVGS.spindle },
+          { uid: 'o4', key: 'spindle', label: 'Gentian Gelendong', svg: SVGS.spindle },
           { uid: 'o5', key: 'sisterChrom', label: 'Kromosom (Kromatid Saudara)', svg: SVGS.sisterChromPink },
           { uid: 'o6', key: 'homologPair', label: 'Pasangan Kromosom Homolog', svg: SVGS.homologPair },
           { uid: 'o7', key: 'nucleus', label: 'Membran Nukleus', svg: SVGS.nucleusDistractor }
