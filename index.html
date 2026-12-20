@@ -4,932 +4,729 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CELL DIVISION – Cabaran Interaktif Pembahagian Sel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
   <style>
     :root {
-      --bg-1: #eef6ff;
-      --bg-2: #f5efff;
-      --bg-3: #fff0f7;
-      --surface: rgba(255, 255, 255, 0.92);
-      --ink: #1d223d;
-      --muted: #586082;
-      --blue: #5b8def;
-      --purple: #8462f5;
-      --pink: #ea66a6;
-      --ok: #1b8a5a;
-      --border: rgba(132, 98, 245, 0.22);
-      --shadow: 0 16px 40px rgba(68, 56, 132, 0.12);
+      --bg-grad-1: #eef4ff;
+      --bg-grad-2: #f4ecff;
+      --bg-grad-3: #ffeef7;
+      --pastel-blue: #cfe3ff;
+      --pastel-blue-deep: #4f7df3;
+      --pastel-purple: #e2d4ff;
+      --pastel-purple-deep: #7c4dff;
+      --pastel-pink: #ffd6ea;
+      --pastel-pink-deep: #e84a9b;
+      --white: #ffffff;
+      --glass: rgba(255, 255, 255, 0.84);
+      --glass-strong: rgba(255, 255, 255, 0.95);
+      --text-main: #1f2240;
+      --text-muted: #585f84;
+      --border-soft: rgba(124, 77, 255, 0.18);
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --left-hand: #2563eb;
+      --right-hand: #db2777;
+      --shadow-soft: 0 12px 32px rgba(79, 125, 243, 0.12);
+      --shadow-card: 0 8px 24px rgba(124, 77, 255, 0.10);
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      margin: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      color: var(--ink);
-      background:
-        radial-gradient(circle at 12% 14%, rgba(91, 141, 239, 0.22), transparent 36%),
-        radial-gradient(circle at 88% 18%, rgba(234, 102, 166, 0.22), transparent 38%),
-        radial-gradient(circle at 50% 92%, rgba(132, 98, 245, 0.18), transparent 46%),
-        linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--bg-3));
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
       min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 50%, var(--bg-grad-3) 100%);
+      overflow-x: hidden;
+      position: relative;
     }
 
-    .wrap {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 24px 18px 72px;
+    .lab-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .lab-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(124, 77, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(79, 125, 243, 0.05) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+    .floating-cell { position: absolute; border-radius: 50%; filter: blur(1px); opacity: 0.45; animation: floatCell 16s ease-in-out infinite; }
+    .cell-1 { width: 240px; height: 240px; top: 4%; left: -40px; background: radial-gradient(circle at 35% 35%, #ffffff, #cfe3ff 65%, #b5d0ff); border: 2px dashed rgba(79, 125, 243, 0.35); }
+    .cell-2 { width: 300px; height: 300px; bottom: -60px; right: -50px; background: radial-gradient(circle at 35% 35%, #ffffff, #ffd6ea 65%, #f8bbd8); border: 2px dashed rgba(232, 74, 155, 0.3); animation-delay: -5s; }
+    .cell-3 { width: 170px; height: 170px; top: 45%; right: 8%; background: radial-gradient(circle at 35% 35%, #ffffff, #e2d4ff 65%, #cdb7ff); border: 2px dotted rgba(124, 77, 255, 0.35); animation-delay: -9s; }
+    .bg-dna { position: absolute; opacity: 0.22; animation: spinSlow 28s linear infinite; }
+    .bg-dna-1 { top: 10%; right: 14%; width: 130px; }
+    .bg-dna-2 { bottom: 12%; left: 8%; width: 140px; animation-direction: reverse; }
+
+    @keyframes floatCell { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-22px) scale(1.04); } }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spindlePull { 0%, 100% { stroke-dashoffset: 0; } 50% { stroke-dashoffset: 16; } }
+    @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spindleAttachedPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+    .app-shell { position: relative; z-index: 2; max-width: 1360px; margin: 0 auto; padding: 18px 22px 40px; }
+    .screen { display: none; animation: fadeSlideIn 0.38s ease forwards; }
+    .screen.active { display: block; }
+
+    .title-font { font-family: 'Orbitron', sans-serif; letter-spacing: 0.04em; }
+    .pill-badge {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 999px;
+      background: linear-gradient(90deg, var(--pastel-blue), var(--pastel-purple), var(--pastel-pink));
+      color: var(--text-main); font-weight: 700; font-size: 0.85rem;
+      border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 4px 12px rgba(124, 77, 255, 0.12);
     }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 26px;
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(12px);
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 13px 24px; border-radius: 999px; border: none; font-family: inherit;
+      font-weight: 700; font-size: 0.98rem; cursor: pointer; transition: all 0.22s ease;
+      text-decoration: none; user-select: none;
+    }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; transform: none !important; }
+    .btn-primary { background: linear-gradient(135deg, var(--pastel-blue-deep), var(--pastel-purple-deep)); color: #fff; box-shadow: 0 8px 20px rgba(124, 77, 255, 0.28); }
+    .btn-pink { background: linear-gradient(135deg, var(--pastel-purple-deep), var(--pastel-pink-deep)); color: #fff; box-shadow: 0 8px 20px rgba(232, 74, 155, 0.25); }
+    .btn-soft { background: var(--white); color: var(--text-main); border: 2px solid var(--pastel-purple); box-shadow: 0 4px 14px rgba(79, 125, 243, 0.08); }
+    .btn-success { background: linear-gradient(135deg, #16a34a, #0d9488); color: #fff; box-shadow: 0 8px 20px rgba(22, 163, 74, 0.26); }
+
+    .glass-card {
+      background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 255, 255, 0.92); border-radius: 26px; box-shadow: var(--shadow-soft);
     }
 
-    .hero {
-      display: grid;
-      grid-template-columns: 1.12fr 0.88fr;
-      gap: 26px;
-      align-items: center;
+    .hero-card { padding: 36px 40px; text-align: center; position: relative; overflow: hidden; margin-bottom: 26px; }
+    .hero-visual-row { display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap; margin-bottom: 16px; }
+    .hero-title {
+      font-size: clamp(2.1rem, 4.2vw, 3.4rem); font-weight: 800;
+      background: linear-gradient(135deg, #3b66e0 0%, #7c4dff 52%, #e84a9b 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 10px 0 6px;
     }
+    .hero-subtitle { font-size: clamp(1.05rem, 2vw, 1.38rem); font-weight: 800; color: var(--pastel-purple-deep); letter-spacing: 0.06em; margin-bottom: 16px; }
+    .welcome-banner { display: inline-block; background: linear-gradient(90deg, #e7f0ff, #f2e8ff, #ffe8f4); border: 1.5px solid #d9c7ff; padding: 10px 24px; border-radius: 16px; font-weight: 800; font-size: 1.08rem; color: #3a2e78; margin-bottom: 14px; }
+    .hero-intro { max-width: 780px; margin: 0 auto 14px; font-size: 1.08rem; line-height: 1.65; color: var(--text-main); font-weight: 500; }
+    .tagline-strip { display: inline-flex; align-items: center; gap: 10px; padding: 8px 22px; border-radius: 999px; background: var(--white); border: 1.5px solid var(--pastel-pink); font-weight: 800; font-size: 0.95rem; color: var(--pastel-pink-deep); letter-spacing: 0.08em; margin-bottom: 16px; }
+    .hero-desc { max-width: 820px; margin: 0 auto 24px; font-size: 0.98rem; line-height: 1.65; color: var(--text-muted); }
+    .hero-actions { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+    .camera-status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; font-size: 0.88rem; font-weight: 700; background: rgba(255, 255, 255, 0.9); border: 1px solid #d8d0ff; color: var(--text-muted); }
+    .status-dot { width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; }
+    .status-dot.ready { background: #16a34a; box-shadow: 0 0 8px #16a34a; }
+    .status-dot.warn { background: #d97706; }
+    .status-dot.err { background: #dc2626; }
 
-    @media (max-width: 900px) {
-      .hero { grid-template-columns: 1fr; }
-    }
+    .instructions-section { padding: 30px 32px; margin-bottom: 24px; }
+    .section-heading { text-align: center; font-size: 1.55rem; font-weight: 800; color: var(--text-main); margin-bottom: 22px; }
+    .instructions-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 24px; }
+    @media (max-width: 980px) { .instructions-grid { grid-template-columns: 1fr; } }
+    .inst-card { background: var(--glass-strong); border-radius: 22px; padding: 22px; border: 1.5px solid var(--border-soft); box-shadow: var(--shadow-card); }
+    .inst-card h3 { font-size: 1.06rem; font-weight: 800; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--pastel-blue); color: var(--pastel-blue-deep); display: flex; align-items: center; gap: 8px; }
+    .inst-card.pink-accent h3 { border-bottom-color: var(--pastel-pink); color: var(--pastel-pink-deep); }
+    .inst-card.purple-accent h3 { border-bottom-color: var(--pastel-purple); color: var(--pastel-purple-deep); }
+    .inst-list { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 0.93rem; line-height: 1.5; }
+    .inst-bullets { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.93rem; line-height: 1.5; }
+    .inst-bullets li::before { content: "✦ "; color: var(--pastel-purple-deep); font-weight: 800; }
 
-    .badge {
-      display: inline-block;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(132, 98, 245, 0.14);
-      color: #5635d6;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-    }
+    .pinch-demo-box { background: linear-gradient(135deg, #f3f7ff, #f9f2ff, #fff2f8); border: 1.5px solid #dccbff; border-radius: 22px; padding: 20px 24px; display: grid; grid-template-columns: 280px 1fr; gap: 24px; align-items: center; margin-bottom: 22px; }
+    @media (max-width: 820px) { .pinch-demo-box { grid-template-columns: 1fr; } }
+    .pinch-stage-canvas { background: var(--white); border-radius: 18px; height: 155px; position: relative; overflow: hidden; border: 1.5px dashed #b9a4ff; display: flex; align-items: center; justify-content: center; }
+    .demo-drop-target { position: absolute; right: 26px; width: 66px; height: 66px; border-radius: 14px; border: 2px dashed #7c4dff; background: rgba(124, 77, 255, 0.06); display: flex; align-items: center; justify-content: center; font-size: 0.68rem; font-weight: 700; color: #7c4dff; }
+    .demo-chromo { position: absolute; left: 34px; width: 44px; height: 44px; animation: demoObjMove 5s ease-in-out infinite; }
+    .demo-hand-badge { position: absolute; left: 38px; top: 66px; padding: 4px 10px; border-radius: 999px; background: #2563eb; color: #fff; font-size: 0.72rem; font-weight: 800; animation: demoHandMove 5s ease-in-out infinite; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3); }
+    @keyframes demoObjMove { 0%, 20% { transform: translateX(0) scale(1); } 30% { transform: translateX(0) scale(1.12); } 65%, 80% { transform: translateX(132px) scale(1.05); } 90%, 100% { transform: translateX(132px) scale(1); } }
+    @keyframes demoHandMove { 0% { transform: translate(0, -14px); background: #2563eb; } 22%, 75% { transform: translate(0, 0); background: #db2777; } 65%, 80% { transform: translate(132px, 0); background: #db2777; } 90%, 100% { transform: translate(132px, -16px); background: #2563eb; } }
+    .pinch-steps-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .pinch-step-item { background: var(--white); padding: 12px 14px; border-radius: 14px; border: 1px solid #e7dcff; font-size: 0.9rem; }
+    .pinch-step-item strong { display: block; color: var(--pastel-purple-deep); margin-bottom: 3px; }
+    .motivation-banner { background: linear-gradient(135deg, #dbeafe 0%, #ede9fe 50%, #fce7f3 100%); border-radius: 20px; padding: 22px 26px; text-align: center; border: 1.5px solid #ffffff; }
+    .motivation-banner h4 { font-size: 1.15rem; font-weight: 800; color: #4c1d95; margin-bottom: 8px; }
+    .motivation-banner p { font-size: 0.96rem; color: var(--text-main); max-width: 780px; margin: 0 auto 6px; line-height: 1.55; }
 
-    h1 {
-      margin: 10px 0 4px;
-      font-size: clamp(2.1rem, 4.2vw, 3.1rem);
-      background: linear-gradient(90deg, var(--blue), var(--purple), var(--pink));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+    .calibration-card { max-width: 820px; margin: 24px auto; padding: 32px; text-align: center; }
+    .calib-preview-wrap { position: relative; width: 100%; max-width: 460px; height: 290px; margin: 18px auto; border-radius: 22px; overflow: hidden; background: #14172b; border: 3px solid var(--pastel-purple); box-shadow: var(--shadow-soft); }
+    .calib-preview-wrap video, .calib-preview-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+    .calib-checks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0 22px; }
+    @media (max-width: 700px) { .calib-checks { grid-template-columns: 1fr; } }
+    .calib-check-item { background: var(--white); border-radius: 16px; padding: 14px; border: 2px solid #e2e8f0; font-weight: 700; font-size: 0.9rem; }
+    .calib-check-item.ok { border-color: var(--success); background: var(--success-bg); color: #14532d; }
 
-    .subtitle {
-      font-weight: 800;
-      color: var(--muted);
-      letter-spacing: 0.05em;
-      margin-bottom: 14px;
-    }
+    .game-hud { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 14px 22px; margin-bottom: 18px; }
+    .hud-brand { display: flex; align-items: center; gap: 12px; }
+    .hud-title { font-size: 1.15rem; font-weight: 800; color: var(--pastel-purple-deep); }
+    .hud-progress-wrap { flex: 1; min-width: 220px; max-width: 420px; }
+    .hud-progress-label { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 700; margin-bottom: 6px; }
+    .progress-track { height: 11px; border-radius: 999px; background: rgba(124, 77, 255, 0.14); overflow: hidden; }
+    .progress-fill { height: 100%; width: 10%; border-radius: 999px; background: linear-gradient(90deg, var(--pastel-blue-deep), var(--pastel-purple-deep), var(--pastel-pink-deep)); transition: width 0.4s ease; }
+    .score-chip { background: linear-gradient(135deg, #eef2ff, #fae8ff); border: 1.5px solid #d8b4fe; padding: 8px 16px; border-radius: 999px; font-weight: 800; font-size: 0.95rem; color: #4c1d95; }
 
-    .tagline {
-      font-weight: 800;
-      color: var(--purple);
-      letter-spacing: 0.04em;
-      margin: 12px 0;
-    }
+    .q-banner { padding: 18px 24px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .q-type-tag { display: inline-block; padding: 5px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+    .tag-diagram { background: var(--pastel-blue); color: #1e3a8a; }
+    .tag-mcq { background: var(--pastel-pink); color: #831843; }
+    .q-prompt-text { font-size: 1.18rem; font-weight: 700; color: var(--text-main); line-height: 1.45; }
 
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 18px;
-    }
+    .diagram-workspace { display: grid; grid-template-columns: 300px 1fr 270px; gap: 18px; align-items: start; }
+    @media (max-width: 1120px) { .diagram-workspace { grid-template-columns: 1fr; } }
+    .panel-box { padding: 18px; }
+    .panel-title { font-size: 0.95rem; font-weight: 800; color: var(--pastel-purple-deep); margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; }
+    .panel-sub { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px; }
 
-    button {
-      border: 0;
-      border-radius: 16px;
-      padding: 12px 18px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
+    .structure-palette { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .struct-card { background: var(--white); border: 2px solid #e2d8ff; border-radius: 16px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; cursor: grab; user-select: none; }
+    .struct-card.is-grabbed { border-color: #db2777; background: #fff5fa; transform: scale(1.03); }
+    .struct-card.placed-in-palette { opacity: 0.45; border-style: dashed; }
+    .struct-thumb { width: 58px; height: 58px; flex-shrink: 0; border-radius: 12px; background: #f8f7ff; border: 1px solid #ede9fe; display: flex; align-items: center; justify-content: center; }
+    .struct-info strong { display: block; font-size: 0.88rem; color: var(--text-main); line-height: 1.25; }
+    .struct-info span { font-size: 0.75rem; color: var(--text-muted); }
 
-    button:hover:not(:disabled) { transform: translateY(-2px); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .cell-arena-card { padding: 18px; display: flex; flex-direction: column; align-items: center; }
+    .cell-stage { position: relative; width: 100%; max-width: 620px; height: 450px; border-radius: 26px; background: radial-gradient(circle at 50% 50%, #ffffff 0%, #f3f6ff 68%, #ebe4ff 100%); border: 2.5px solid #d5c6ff; box-shadow: inset 0 0 36px rgba(124, 77, 255, 0.08); overflow: hidden; }
+    .cell-membrane-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .drop-zone { position: absolute; border-radius: 16px; border: 2.5px dashed rgba(124, 77, 255, 0.42); background: rgba(255, 255, 255, 0.62); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .drop-zone.hover-target { border-color: #db2777; background: rgba(255, 214, 234, 0.45); transform: scale(1.04); }
+    .drop-zone.occupied { border-style: solid; border-color: rgba(79, 125, 243, 0.55); background: rgba(255, 255, 255, 0.88); }
+    .drop-zone.eval-correct { border-color: var(--success) !important; background: rgba(220, 252, 231, 0.85) !important; }
+    .drop-zone.eval-wrong { border-color: var(--danger) !important; background: rgba(254, 226, 226, 0.85) !important; }
+    .placed-item-visual { width: 92%; height: 92%; display: flex; align-items: center; justify-content: center; cursor: grab; }
+    .spindle-connected { filter: drop-shadow(0 0 8px rgba(124, 77, 255, 0.75)); animation: spindleAttachedPulse 1.8s ease-in-out infinite; }
 
-    .btn-primary {
-      background: linear-gradient(135deg, var(--purple), var(--pink));
-      color: #fff;
-      box-shadow: 0 8px 20px rgba(132, 98, 245, 0.28);
-    }
+    .cam-panel { display: flex; flex-direction: column; gap: 14px; }
+    .webcam-box { position: relative; width: 100%; height: 185px; border-radius: 18px; overflow: hidden; background: #16192e; border: 2px solid var(--pastel-blue-deep); }
+    .webcam-box video, .webcam-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+    .hand-legend { display: flex; justify-content: space-between; gap: 8px; font-size: 0.78rem; font-weight: 700; }
+    .legend-pill { flex: 1; padding: 6px 8px; border-radius: 10px; text-align: center; background: var(--white); border: 1.5px solid #e2e8f0; }
+    .legend-pill.left { border-color: var(--left-hand); color: var(--left-hand); }
+    .legend-pill.right { border-color: var(--right-hand); color: var(--right-hand); }
+    .mode-banner { padding: 10px 12px; border-radius: 14px; font-size: 0.8rem; font-weight: 700; line-height: 1.4; background: #eef4ff; border: 1px solid #bfd7ff; color: #1e3a8a; }
+    .mode-banner.fallback { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
 
-    .btn-secondary { background: #eaf0ff; color: #283a74; }
-    .btn-camera { background: #ffe8f3; color: #9a2461; }
+    .hand-cursor { position: fixed; width: 34px; height: 34px; border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%); display: none; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 800; color: #fff; }
+    .hand-cursor.left-cursor { background: rgba(37, 99, 235, 0.82); border: 3px solid #fff; }
+    .hand-cursor.right-cursor { background: rgba(219, 39, 119, 0.82); border: 3px solid #fff; }
+    .hand-cursor.pinching { width: 24px; height: 24px; box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.55); }
+    .drag-ghost { position: fixed; width: 96px; height: 96px; pointer-events: none; z-index: 9998; transform: translate(-50%, -50%); background: rgba(255, 255, 255, 0.94); border: 2.5px solid #db2777; border-radius: 18px; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 6px; }
+    .drag-ghost span { font-size: 0.68rem; font-weight: 800; color: var(--text-main); text-align: center; }
 
-    .showcase {
-      background: linear-gradient(180deg, #ffffff, #fff2f8);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 14px;
-    }
+    .mcq-container { max-width: 880px; margin: 0 auto; padding: 28px 32px; }
+    .mcq-options-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 20px 0 24px; }
+    .mcq-card { background: var(--white); border: 2.5px solid #e2d8ff; border-radius: 20px; padding: 18px 22px; display: flex; align-items: center; gap: 16px; cursor: pointer; text-align: left; width: 100%; font-family: inherit; }
+    .mcq-card.selected { border-color: var(--pastel-blue-deep); background: linear-gradient(90deg, #eff6ff, #f5f3ff); }
+    .mcq-card.correct-ans { border-color: var(--success); background: var(--success-bg); }
+    .mcq-card.wrong-ans { border-color: var(--danger); background: var(--danger-bg); }
+    .mcq-letter { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, var(--pastel-blue), var(--pastel-purple)); font-weight: 800; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .mcq-card.selected .mcq-letter { background: linear-gradient(135deg, var(--pastel-blue-deep), var(--pastel-purple-deep)); color: #fff; }
+    .mcq-card.correct-ans .mcq-letter { background: var(--success); color: #fff; }
+    .mcq-card.wrong-ans .mcq-letter { background: var(--danger); color: #fff; }
+    .mcq-text { font-size: 1.04rem; font-weight: 600; line-height: 1.45; }
 
-    .svg-full { width: 100%; height: auto; display: block; }
+    .feedback-panel { margin-top: 18px; padding: 22px 26px; border-radius: 22px; display: none; animation: fadeSlideIn 0.3s ease; }
+    .feedback-panel.show { display: block; }
+    .feedback-panel.fb-success { background: #f0fdf4; border: 2px solid #86efac; }
+    .feedback-panel.fb-partial { background: #fffbeb; border: 2px solid #fcd34d; }
+    .feedback-panel.fb-error { background: #fef2f2; border: 2px solid #fca5a5; }
+    .fb-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .fb-title { font-size: 1.22rem; font-weight: 800; }
+    .fb-score-badge { padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 0.9rem; background: var(--white); border: 1.5px solid currentColor; }
+    .fb-explanation { font-size: 0.98rem; line-height: 1.6; margin-bottom: 14px; }
+    .solution-reveal-box { background: var(--white); border: 1.5px solid #d8b4fe; border-radius: 18px; padding: 16px; margin: 14px 0; display: none; }
+    .solution-reveal-box.show { display: block; }
+    .solution-list { margin-top: 10px; padding-left: 20px; font-size: 0.92rem; line-height: 1.55; }
+    .fb-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
 
-    .hidden { display: none; }
-    .mt-20 { margin-top: 20px; }
-
-    /* Animasi Isyarat Cubitan 4 Fasa */
-    .gesture-stage {
-      display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 18px;
-      align-items: center;
-      margin-top: 14px;
-      background: #f8f6ff;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
-    }
-
-    @media (max-width: 780px) {
-      .gesture-stage { grid-template-columns: 1fr; }
-    }
-
-    .gesture-steps {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(150px, 1fr));
-      gap: 10px;
-    }
-
-    .step-card {
-      background: #fff;
-      border: 2px solid rgba(132, 98, 245, 0.18);
-      border-radius: 14px;
-      padding: 10px 12px;
-      font-size: 0.85rem;
-      transition: all 0.25s ease;
-    }
-
-    .step-card.active {
-      border-color: var(--pink);
-      background: #fff0f7;
-      box-shadow: 0 6px 16px rgba(234, 102, 166, 0.18);
-    }
-
-    .status-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 14px;
-      padding: 10px 14px;
-      border-radius: 16px;
-      background: #f4f6ff;
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .progress-wrap {
-      height: 11px;
-      border-radius: 999px;
-      background: rgba(132, 98, 245, 0.16);
-      overflow: hidden;
-      margin: 12px 0 18px;
-    }
-
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--blue), var(--pink));
-      transition: width 0.3s ease;
-    }
-
-    .mcq-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(240px, 1fr));
-      gap: 14px;
-      margin-top: 14px;
-    }
-
-    @media (max-width: 720px) {
-      .mcq-grid { grid-template-columns: 1fr; }
-    }
-
-    .mcq-card {
-      text-align: left;
-      background: #fff;
-      border: 2px solid rgba(132, 98, 245, 0.2);
-      border-radius: 18px;
-      padding: 16px;
-      color: var(--ink);
-      line-height: 1.45;
-    }
-
-    .mcq-card.selected {
-      border-color: var(--purple);
-      background: #f4efff;
-    }
-
-    .diagram-grid {
-      display: grid;
-      grid-template-columns: 245px 1fr 230px;
-      gap: 16px;
-      align-items: start;
-      margin-top: 14px;
-    }
-
-    @media (max-width: 980px) {
-      .diagram-grid { grid-template-columns: 1fr; }
-    }
-
-    .panel {
-      background: #fbf9ff;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 14px;
-    }
-
-    .chip-list { display: flex; flex-direction: column; gap: 9px; }
-
-    .chip {
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: #fff;
-      border: 2px solid rgba(132, 98, 245, 0.28);
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: grab;
-      user-select: none;
-    }
-
-    .chip.grabbed {
-      border-color: var(--pink);
-      box-shadow: 0 0 0 3px rgba(234, 102, 166, 0.28);
-    }
-
-    .slots-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(120px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .drop-slot {
-      min-height: 68px;
-      border: 2px dashed rgba(132, 98, 245, 0.48);
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.82);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px;
-      font-weight: 700;
-      font-size: 0.86rem;
-      text-align: center;
-    }
-
-    .drop-slot.over { border-color: var(--pink); background: #fff0f7; }
-
-    .cam-preview {
-      width: 100%;
-      border-radius: 14px;
-      background: #17192b;
-      transform: scaleX(-1);
-      aspect-ratio: 4 / 3;
-      object-fit: cover;
-    }
-
-    .hand-cursor {
-      position: fixed;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      pointer-events: none;
-      transform: translate(-50%, -50%);
-      z-index: 9999;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 800;
-      color: #fff;
-      border: 3px solid #fff;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
-    }
-
-    #cursorLeft { background: var(--blue); }
-    #cursorRight { background: var(--pink); }
-    .hand-cursor.pinching { transform: translate(-50%, -50%) scale(0.76); outline: 3px solid #ffd43b; }
-
-    .feedback {
-      margin-top: 16px;
-      padding: 16px;
-      border-radius: 18px;
-      background: #f5f2ff;
-      border-left: 5px solid var(--purple);
-    }
-
-    .calib-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: #e9ecf8; }
-    .pill.ok { background: #dcfce7; color: var(--ok); }
+    .results-card { max-width: 760px; margin: 28px auto; padding: 38px 34px; text-align: center; }
+    .final-score-ring { width: 170px; height: 170px; margin: 18px auto; border-radius: 50%; background: linear-gradient(135deg, var(--pastel-blue), var(--pastel-purple), var(--pastel-pink)); display: flex; flex-direction: column; align-items: center; justify-content: center; border: 6px solid #fff; }
+    .final-score-num { font-size: 2.8rem; font-weight: 800; color: var(--pastel-purple-deep); line-height: 1; }
+    .final-score-den { font-size: 0.95rem; font-weight: 700; color: var(--text-muted); margin-top: 4px; }
+    .performance-badge { display: inline-block; padding: 10px 26px; border-radius: 999px; font-size: 1.35rem; font-weight: 800; background: linear-gradient(135deg, var(--pastel-blue-deep), var(--pastel-pink-deep)); color: #fff; margin-bottom: 18px; }
+    .results-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0 24px; }
+    @media (max-width: 640px) { .results-stats-grid { grid-template-columns: 1fr; } }
+    .stat-tile { background: var(--white); border-radius: 18px; padding: 16px; border: 1.5px solid #e4d9ff; }
+    .stat-tile strong { display: block; font-size: 1.65rem; color: var(--pastel-purple-deep); }
+    .stat-tile span { font-size: 0.86rem; font-weight: 700; color: var(--text-muted); }
   </style>
 </head>
 <body>
-  <div id="cursorLeft" class="hand-cursor">L</div>
-  <div id="cursorRight" class="hand-cursor">R</div>
+  <div class="lab-bg" aria-hidden="true">
+    <div class="lab-grid"></div>
+    <div class="floating-cell cell-1"></div>
+    <div class="floating-cell cell-2"></div>
+    <div class="floating-cell cell-3"></div>
+  </div>
 
-  <div class="wrap">
-    <!-- LANDING PAGE -->
-    <section id="landing" class="card hero">
-      <div>
-        <span class="badge">TINGKATAN 4 KSSM • BAB 5.1 PEMBAHAGIAN SEL</span>
-        <h1>CELL DIVISION</h1>
-        <div class="subtitle">CABARAN INTERAKTIF PEMBAHAGIAN SEL</div>
-        <h3>SELAMAT DATANG, SAINTIS MUDA!</h3>
-        <p>Jom terokai dunia pembahagian sel! Uji pengetahuan, susun struktur sel dan cabar diri anda melalui permainan interaktif ini.</p>
-        <div class="tagline">BELAJAR • TEROKA • SUSUN • MENANG!</div>
-        <p>Permainan ini membawa anda meneroka proses Mitosis dan Meiosis melalui aktiviti interaktif yang menyeronokkan. Gunakan pergerakan tangan untuk menyusun struktur sel dan menjawab soalan bagi menguji kefahaman anda.</p>
+  <div id="cursor-left" class="hand-cursor left-cursor">KIRI</div>
+  <div id="cursor-right" class="hand-cursor right-cursor">KANAN</div>
+  <div id="drag-ghost-left" class="drag-ghost"></div>
+  <div id="drag-ghost-right" class="drag-ghost"></div>
 
-        <div class="btn-row">
-          <button class="btn-primary" id="btnStart">MULA PERMAINAN</button>
-          <button class="btn-secondary" id="btnGuide">CARA BERMAIN</button>
-          <button class="btn-camera" id="btnCamera">AKTIFKAN KAMERA</button>
+  <div class="app-shell">
+    <section id="screen-landing" class="screen active">
+      <div class="glass-card hero-card">
+        <div class="hero-visual-row"><span class="pill-badge">🧬 MAKMAL BIOLOGI DIGITAL INTERAKTIF</span></div>
+        <h1 class="title-font hero-title">CELL DIVISION</h1>
+        <div class="hero-subtitle">CABARAN INTERAKTIF PEMBAHAGIAN SEL</div>
+        <div class="welcome-banner">SELAMAT DATANG, SAINTIS MUDA!</div>
+        <p class="hero-intro">"Jom terokai dunia pembahagian sel! Uji pengetahuan, susun struktur sel dan cabar diri anda melalui permainan interaktif ini."</p>
+        <div class="tagline-strip">BELAJAR • TEROKA • SUSUN • MENANG!</div>
+        <p class="hero-desc">"Permainan ini membawa anda meneroka proses Mitosis dan Meiosis melalui aktiviti interaktif yang menyeronokkan. Gunakan pergerakan tangan untuk menyusun struktur sel dan menjawab soalan bagi menguji kefahaman anda."</p>
+        <div class="hero-actions">
+          <button id="btn-start-game" class="btn btn-primary">🚀 MULA PERMAINAN</button>
+          <button id="btn-how-to-play" class="btn btn-soft">📘 CARA BERMAIN</button>
+          <button id="btn-activate-cam" class="btn btn-pink">📷 AKTIFKAN KAMERA</button>
         </div>
-
-        <div class="status-bar">
-          <span id="camStatus">Kamera: Belum diaktifkan</span>
-          <span id="modeBadge">MOD MOUSE / SENTUHAN (ALTERNATIF)</span>
-        </div>
-      </div>
-
-      <!-- RAJAH MUKA DEPAN MENGIKUT SCREENSHOT 2026-12-20 235517.png -->
-      <div class="showcase">
-        <svg class="svg-full" viewBox="0 0 440 340" aria-label="Rajah sel haiwan lengkap">
-          <defs>
-            <radialGradient id="refCellBg" cx="52%" cy="48%" r="54%">
-              <stop offset="0%" stop-color="#ffd8ed" />
-              <stop offset="62%" stop-color="#f79fd1" />
-              <stop offset="100%" stop-color="#e58ac2" />
-            </radialGradient>
-          </defs>
-
-          <!-- Membran sel -->
-          <circle cx="228" cy="176" r="112" fill="url(#refCellBg)" stroke="#1d1b33" stroke-width="4" />
-
-          <!-- Pancaran aster & gentian gelendong -->
-          <g stroke="#b63173" stroke-width="2.4" stroke-linecap="round" opacity="0.9">
-            <line x1="184" y1="106" x2="138" y2="86" />
-            <line x1="184" y1="106" x2="164" y2="70" />
-            <line x1="184" y1="106" x2="206" y2="72" />
-            <line x1="184" y1="106" x2="238" y2="88" />
-            <line x1="184" y1="106" x2="132" y2="128" />
-            <line x1="184" y1="106" x2="218" y2="134" />
-            <line x1="176" y1="242" x2="132" y2="226" />
-            <line x1="176" y1="242" x2="146" y2="266" />
-            <line x1="176" y1="242" x2="188" y2="278" />
-            <line x1="176" y1="242" x2="226" y2="266" />
-            <line x1="176" y1="242" x2="208" y2="214" />
-          </g>
-
-          <!-- Membran nukleus berputus-putus -->
-          <ellipse cx="236" cy="178" rx="86" ry="80" fill="rgba(255,255,255,0.12)" stroke="#4c235c" stroke-width="2.8" stroke-dasharray="7 7" />
-
-          <!-- Nukleolus berputus-putus -->
-          <circle cx="204" cy="216" r="18" fill="rgba(255,255,255,0.22)" stroke="#4c235c" stroke-width="2.4" stroke-dasharray="4 4" />
-
-          <!-- Kromosom gelap & cerah + sentromer -->
-          <g transform="translate(226,144) rotate(-32)">
-            <path d="M-24,-13 Q-5,-3 0,0 Q5,3 24,13" fill="none" stroke="#181936" stroke-width="11" stroke-linecap="round" />
-            <path d="M-24,13 Q-5,3 0,0 Q5,-3 24,-13" fill="none" stroke="#181936" stroke-width="11" stroke-linecap="round" />
-            <circle cx="0" cy="0" r="5" fill="#ffd43b" stroke="#181936" stroke-width="1.5" />
-          </g>
-
-          <g transform="translate(264,162) rotate(16)">
-            <path d="M-22,-11 Q-5,-3 0,0 Q5,3 22,11" fill="none" stroke="#ffffff" stroke-width="10.5" stroke-linecap="round" />
-            <path d="M-22,11 Q-5,3 0,0 Q5,-3 22,-11" fill="none" stroke="#ffffff" stroke-width="10.5" stroke-linecap="round" />
-            <path d="M-22,-11 Q-5,-3 0,0 Q5,3 22,11" fill="none" stroke="#3c3363" stroke-width="1.8" stroke-linecap="round" />
-            <path d="M-22,11 Q-5,3 0,0 Q5,-3 22,-11" fill="none" stroke="#3c3363" stroke-width="1.8" stroke-linecap="round" />
-            <circle cx="0" cy="0" r="4.5" fill="#ffd43b" stroke="#3c3363" stroke-width="1.4" />
-          </g>
-
-          <g transform="translate(258,198) rotate(-14)">
-            <path d="M-26,-12 Q-6,-3 0,0 Q6,3 26,12" fill="none" stroke="#ffffff" stroke-width="11.5" stroke-linecap="round" />
-            <path d="M-26,12 Q-6,3 0,0 Q6,-3 26,-12" fill="none" stroke="#ffffff" stroke-width="11.5" stroke-linecap="round" />
-            <path d="M-26,-12 Q-6,-3 0,0 Q6,3 26,12" fill="none" stroke="#3c3363" stroke-width="1.8" stroke-linecap="round" />
-            <path d="M-26,12 Q-6,3 0,0 Q6,-3 26,-12" fill="none" stroke="#3c3363" stroke-width="1.8" stroke-linecap="round" />
-            <circle cx="0" cy="0" r="4.8" fill="#ffd43b" stroke="#3c3363" stroke-width="1.4" />
-          </g>
-
-          <g transform="translate(232,238) rotate(26)">
-            <path d="M-22,-13 Q-5,-3 0,0 Q5,3 22,13" fill="none" stroke="#181936" stroke-width="10.5" stroke-linecap="round" />
-            <path d="M-22,13 Q-5,3 0,0 Q5,-3 22,-13" fill="none" stroke="#181936" stroke-width="10.5" stroke-linecap="round" />
-            <circle cx="0" cy="0" r="4.8" fill="#ffd43b" stroke="#181936" stroke-width="1.5" />
-          </g>
-
-          <!-- Pasangan sentriol kuning -->
-          <circle cx="178" cy="103" r="6.8" fill="#ffd43b" stroke="#1d1b33" stroke-width="2" />
-          <circle cx="192" cy="109" r="6.8" fill="#ffd43b" stroke="#1d1b33" stroke-width="2" />
-          <circle cx="171" cy="239" r="6.8" fill="#ffd43b" stroke="#1d1b33" stroke-width="2" />
-          <circle cx="185" cy="248" r="6.8" fill="#ffd43b" stroke="#1d1b33" stroke-width="2" />
-
-          <!-- Garis & label -->
-          <g stroke="#2a396b" stroke-width="1.5" fill="none">
-            <polyline points="216,140 142,36 124,36" />
-            <polyline points="196,216 118,104 98,104" />
-            <polyline points="314,136 344,68 358,68" />
-            <polyline points="232,244 164,302 146,302" />
-          </g>
-          <g font-size="13" font-weight="700" fill="#1d223d">
-            <text x="44" y="40">Kromosom</text>
-            <text x="26" y="108">Nukleolus</text>
-            <text x="362" y="65">Membran</text>
-            <text x="362" y="81">nukleus</text>
-            <text x="78" y="306">Sentromer</text>
-          </g>
-        </svg>
-      </div>
-    </section>
-
-    <!-- INSTRUCTIONS + ANIMASI ISYARAT CUBITAN -->
-    <section id="instructions" class="card mt-20">
-      <h2>Cara Bermain</h2>
-      <p><strong>AKTIVITI 1: SUAIKAN RAJAH</strong> — 1. Perhatikan rajah sel. 2. Kenal pasti struktur. 3. Pilih struktur. 4. Rapatkan ibu jari &amp; jari telunjuk untuk mengambil. 5. Kekalkan cubitan &amp; gerakkan ke kotak kosong. 6. Lepaskan cubitan. 7. Tekan <em>Hantar Jawapan</em>.</p>
-      <p><strong>AKTIVITI 2: KUIZ PILIHAN JAWAPAN</strong> — Klik atau sentuh pilihan A, B, C atau D (tiada kamera/kursor tangan), kemudian tekan <em>Hantar Jawapan</em>.</p>
-
-      <div class="gesture-stage">
-        <svg viewBox="0 0 360 155" class="svg-full" aria-label="Animasi isyarat cubitan tangan">
-          <!-- Kotak sasaran -->
-          <rect x="242" y="42" width="96" height="72" rx="14" fill="#fff" stroke="#8462f5" stroke-width="2.2" stroke-dasharray="6 6" />
-          <text x="290" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#586082">KOTAK JAWAPAN</text>
-
-          <!-- Objek kromosom yang digerakkan -->
-          <g id="demoObj" transform="translate(88, 78)">
-            <rect x="-26" y="-20" width="52" height="40" rx="12" fill="#ffe8f3" stroke="#ea66a6" stroke-width="2.2" />
-            <path d="M-10,-10 L10,10 M10,-10 L-10,10" stroke="#5635d6" stroke-width="4.5" stroke-linecap="round" />
-          </g>
-
-          <!-- Tangan beranimasi (ibu jari + jari telunjuk) -->
-          <g id="demoHand" transform="translate(88, 52)">
-            <circle cx="0" cy="0" r="16" fill="rgba(91,141,239,0.18)" stroke="#5b8def" stroke-width="2" />
-            <!-- Ibu jari -->
-            <path id="demoThumb" d="M-16,18 Q-6,6 0,0" fill="none" stroke="#1d223d" stroke-width="6.5" stroke-linecap="round" />
-            <!-- Jari telunjuk -->
-            <path id="demoIndex" d="M16,18 Q6,6 0,0" fill="none" stroke="#1d223d" stroke-width="6.5" stroke-linecap="round" />
-            <circle id="pinchGlow" cx="0" cy="0" r="6" fill="#ffd43b" opacity="0" />
-          </g>
-        </svg>
-
-        <div class="gesture-steps">
-          <div id="step0" class="step-card active"><strong>1. Tangan terbuka</strong><br />Kursor bergerak bebas.</div>
-          <div id="step1" class="step-card"><strong>2. Cubit</strong><br />Ibu jari &amp; telunjuk rapat — objek diambil.</div>
-          <div id="step2" class="step-card"><strong>3. Seret</strong><br />Kekalkan cubitan sambil menggerakkan tangan.</div>
-          <div id="step3" class="step-card"><strong>4. Lepas</strong><br />Buka jari — objek jatuh ke kotak.</div>
+        <div>
+          <div class="camera-status-pill" id="landing-cam-status">
+            <span class="status-dot" id="landing-cam-dot"></span>
+            <span id="landing-cam-text">Status Kamera: Belum diaktifkan (Klik "AKTIFKAN KAMERA" atau guna Mod Mouse/Sentuhan)</span>
+          </div>
         </div>
       </div>
 
-      <p class="mt-20"><strong>JANGAN TAKUT UNTUK MENCUBA!</strong> Setiap cabaran ialah peluang untuk belajar sesuatu yang baharu. Selamat bermain dan semoga berjaya, saintis muda!</p>
+      <div id="instructions-anchor" class="glass-card instructions-section">
+        <h2 class="section-heading">🔬 PANDUAN &amp; CARA BERMAIN</h2>
+        <div class="instructions-grid">
+          <div class="inst-card">
+            <h3>🧩 AKTIVITI 1: SUAIKAN RAJAH</h3>
+            <ol class="inst-list">
+              <li>Perhatikan rajah sel yang dipaparkan.</li>
+              <li>Kenal pasti struktur sel yang diperlukan.</li>
+              <li>Pilih struktur daripada ruang pilihan jawapan.</li>
+              <li>Rapatkan ibu jari dan jari telunjuk untuk mengambil gambar.</li>
+              <li>Kekalkan cubitan dan gerakkan tangan ke kotak jawapan.</li>
+              <li>Lepaskan cubitan apabila berada di kotak yang dikehendaki.</li>
+              <li>Tekan butang "Hantar Jawapan" selepas selesai.</li>
+            </ol>
+          </div>
+          <div class="inst-card pink-accent">
+            <h3>📝 AKTIVITI 2: KUIZ PILIHAN JAWAPAN</h3>
+            <ol class="inst-list">
+              <li>Baca soalan yang dipaparkan.</li>
+              <li>Perhatikan empat pilihan jawapan.</li>
+              <li>Klik atau sentuh pilihan jawapan yang betul.</li>
+              <li>Tekan butang "Hantar Jawapan".</li>
+              <li>Tunggu maklum balas dan markah yang diberikan.</li>
+            </ol>
+          </div>
+          <div class="inst-card purple-accent">
+            <h3>✋ PANDUAN PENGGUNAAN TANGAN</h3>
+            <ul class="inst-bullets">
+              <li>Kamera hanya digunakan untuk aktiviti suai gambar rajah.</li>
+              <li>Benarkan akses kamera apabila diminta oleh pelayar.</li>
+              <li>Gunakan tangan kiri atau kanan secara perlahan dan jelas.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- CALIBRATION -->
-    <section id="calibrationCard" class="card mt-20 hidden">
-      <h3>Kalibrasi Tangan (Aktiviti Rajah)</h3>
-      <ol>
-        <li>Tunjukkan tangan kiri kepada kamera.</li>
-        <li>Tunjukkan tangan kanan kepada kamera.</li>
-        <li>Rapatkan ibu jari dan jari telunjuk.</li>
-        <li>Buka semula jari untuk melepaskan cubitan.</li>
-      </ol>
-      <div class="calib-row">
-        <span id="calLeft" class="pill">Tangan Kiri: Menunggu</span>
-        <span id="calRight" class="pill">Tangan Kanan: Menunggu</span>
-        <span id="calPinch" class="pill">Cubitan: Menunggu</span>
-      </div>
-      <div class="btn-row">
-        <button class="btn-primary" id="btnContinueAfterCal">Teruskan ke Soalan</button>
+    <section id="screen-calibration" class="screen">
+      <div class="glass-card calibration-card">
+        <span class="pill-badge">🖐️ UJIAN KALIBRASI PENJEJAKAN TANGAN</span>
+        <h2 style="margin-top: 12px; font-size: 1.55rem;">Sediakan Tangan Anda Sebelum Aktiviti Rajah</h2>
+        <div class="calib-preview-wrap">
+          <video id="calib-video" playsinline muted></video>
+          <canvas id="calib-canvas"></canvas>
+        </div>
+        <div class="calib-checks">
+          <div class="calib-check-item" id="chk-left">⏳ Tangan Kiri Dikesan</div>
+          <div class="calib-check-item" id="chk-right">⏳ Tangan Kanan Dikesan</div>
+          <div class="calib-check-item" id="chk-pinch">⏳ Gerakan Cubitan Dikesan</div>
+        </div>
+        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+          <button id="btn-calib-continue" class="btn btn-primary">✅ TERUSKAN KE SOALAN 1</button>
+          <button id="btn-calib-fallback" class="btn btn-soft">🖱️ GUNA MOD MOUSE / SENTUHAN</button>
+          <button id="btn-calib-back" class="btn btn-soft">⬅️ KEMBALI</button>
+        </div>
       </div>
     </section>
 
-    <!-- GAME SCREEN -->
-    <section id="gameScreen" class="card mt-20 hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-        <strong id="qCounter">Soalan 1/10</strong>
-        <span class="badge">100 MARKAH KESELURUHAN</span>
-        <strong id="scoreText">Markah: 0 / 100</strong>
+    <section id="screen-game" class="screen">
+      <div class="glass-card game-hud">
+        <div class="hud-brand">
+          <button id="btn-home-from-game" class="btn btn-soft" style="padding: 8px 14px; font-size: 0.82rem;">🏠 Kembali</button>
+          <div>
+            <div class="title-font hud-title">CELL DIVISION</div>
+            <div style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted);">CABARAN INTERAKTIF PEMBAHAGIAN SEL</div>
+          </div>
+        </div>
+        <div class="hud-progress-wrap">
+          <div class="hud-progress-label">
+            <span id="hud-q-counter">Soalan 1/10</span>
+            <span id="hud-q-category">Suaikan Rajah</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="hud-progress-bar"></div></div>
+        </div>
+        <div class="score-chip">🏆 Markah: <span id="hud-score">0</span> / 100</div>
       </div>
-      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <h3 id="qTitle"></h3>
-      <p id="qPrompt"></p>
-      <div id="qBody"></div>
 
-      <div class="btn-row">
-        <button class="btn-primary" id="btnSubmit">Hantar Jawapan</button>
-        <button class="btn-secondary hidden" id="btnExplanation">Lihat Penerangan</button>
-        <button class="btn-secondary hidden" id="btnNext">Soalan Seterusnya</button>
-        <button class="btn-secondary" id="btnBackHome">Kembali</button>
+      <div class="glass-card q-banner">
+        <div>
+          <span class="q-type-tag tag-diagram" id="q-type-badge">AKTIVITI 1: SUAIKAN RAJAH (10 MARKAH)</span>
+          <div class="q-prompt-text" id="q-prompt-text">Memuatkan soalan...</div>
+        </div>
+        <div id="q-stage-pill" class="pill-badge">Peringkat Sel</div>
       </div>
-      <div id="feedback" class="feedback hidden"></div>
+
+      <div id="view-diagram" class="diagram-workspace">
+        <div class="glass-card panel-box">
+          <div class="panel-title"><span>🧬 SEKSYEN A: PILIHAN STRUKTUR</span></div>
+          <div class="panel-sub">Cubit &amp; seret struktur yang betul ke kotak kosong dalam rajah sel.</div>
+          <div id="structure-palette" class="structure-palette"></div>
+        </div>
+
+        <div class="glass-card cell-arena-card">
+          <div class="panel-title" style="width: 100%; max-width: 620px;"><span>🔬 SEKSYEN B &amp; C: RAJAH SEL &amp; KOTAK JAWAPAN</span></div>
+          <div id="cell-stage" class="cell-stage">
+            <svg class="cell-membrane-svg" viewBox="0 0 620 450" id="cell-base-svg">
+              <ellipse cx="310" cy="225" rx="285" ry="198" fill="rgba(255,255,255,0.55)" stroke="#7c4dff" stroke-width="3.5" stroke-dasharray="10 6"/>
+              <line id="equator-guide" x1="310" y1="36" x2="310" y2="414" stroke="rgba(124,77,255,0.16)" stroke-width="2" stroke-dasharray="6 6"/>
+              <g id="spindle-links-layer"></g>
+            </svg>
+            <div id="drop-zones-layer"></div>
+          </div>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 16px;">
+            <button id="btn-submit-diagram" class="btn btn-primary">✅ Hantar Jawapan</button>
+            <button id="btn-reset-diagram" class="btn btn-soft">🔄 Kosongkan Kotak</button>
+          </div>
+        </div>
+
+        <div class="glass-card panel-box cam-panel">
+          <div class="panel-title"><span>📷 PENJEJAKAN TANGAN</span></div>
+          <div class="webcam-box">
+            <video id="game-video" playsinline muted></video>
+            <canvas id="game-canvas"></canvas>
+          </div>
+          <div class="hand-legend">
+            <div class="legend-pill left">🔵 Tangan Kiri</div>
+            <div class="legend-pill right">🩷 Tangan Kanan</div>
+          </div>
+          <div id="tracking-mode-banner" class="mode-banner">Status: Menunggu kamera...</div>
+          <button id="btn-toggle-fallback" class="btn btn-soft" style="width: 100%; font-size: 0.82rem; padding: 10px 14px;">🖱️ Tukar ke Mod Mouse / Sentuhan</button>
+        </div>
+      </div>
+
+      <div id="view-mcq" class="glass-card mcq-container" style="display: none;">
+        <div id="mcq-options-grid" class="mcq-options-grid"></div>
+        <div style="display: flex; justify-content: center; gap: 12px;">
+          <button id="btn-submit-mcq" class="btn btn-pink" disabled>✅ Hantar Jawapan</button>
+        </div>
+      </div>
+
+      <div id="feedback-panel" class="feedback-panel">
+        <div class="fb-header">
+          <div class="fb-title" id="fb-title">Keputusan</div>
+          <div class="fb-score-badge" id="fb-score-badge">+10 Markah</div>
+        </div>
+        <div class="fb-explanation" id="fb-explanation"></div>
+        <div id="solution-reveal-box" class="solution-reveal-box">
+          <strong style="color: var(--pastel-purple-deep); font-size: 1rem;">🔬 SUSUNAN RAJAH YANG BETUL:</strong>
+          <div id="solution-svg-container" style="margin: 12px auto; max-width: 540px;"></div>
+          <ul id="solution-details-list" class="solution-list"></ul>
+        </div>
+        <div class="fb-actions">
+          <button id="btn-retry-diagram" class="btn btn-soft" style="display: none;">🔄 Cuba Semula</button>
+          <button id="btn-view-explanation" class="btn btn-soft" style="display: none;">📖 Lihat Penerangan</button>
+          <button id="btn-next-question" class="btn btn-success">➡️ Soalan Seterusnya</button>
+        </div>
+      </div>
     </section>
 
-    <!-- RESULTS -->
-    <section id="resultsScreen" class="card mt-20 hidden">
-      <h2>Keputusan Akhir</h2>
-      <p id="finalScore" style="font-size:2rem;font-weight:800;margin:8px 0;"></p>
-      <p id="finalCounts"></p>
-      <p id="finalLevel" style="font-weight:700;"></p>
-      <p id="finalMsg"></p>
-      <button class="btn-primary" id="btnReplay">MAIN SEMULA</button>
+    <section id="screen-results" class="screen">
+      <div class="glass-card results-card">
+        <span class="pill-badge">🎓 KEPUTUSAN AKHIR CABARAN</span>
+        <h2 class="title-font" style="margin-top: 14px; font-size: 1.9rem;">TAHNIAH, SAINTIS MUDA!</h2>
+        <div class="final-score-ring">
+          <div class="final-score-num" id="res-total-score">0</div>
+          <div class="final-score-den">DARIPADA 100</div>
+        </div>
+        <div class="performance-badge" id="res-performance-level">Cemerlang!</div>
+        <div class="results-stats-grid">
+          <div class="stat-tile"><strong id="res-correct-count" style="color: var(--success);">0</strong><span>Jawapan Betul</span></div>
+          <div class="stat-tile"><strong id="res-wrong-count" style="color: var(--danger);">0</strong><span>Jawapan Kurang Tepat</span></div>
+          <div class="stat-tile"><strong>10</strong><span>Jumlah Soalan</span></div>
+        </div>
+        <p id="res-encouragement" style="font-size: 1.02rem; line-height: 1.6; max-width: 580px; margin: 0 auto 26px;"></p>
+        <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
+          <button id="btn-play-again" class="btn btn-primary">🔁 MAIN SEMULA</button>
+          <button id="btn-results-home" class="btn btn-soft">🏠 LAMAN UTAMA</button>
+        </div>
+      </div>
     </section>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
   <script>
-    // Animasi tutorial cubitan 4 fasa
-    (function animateGestureDemo() {
-      const obj = document.getElementById("demoObj");
-      const hand = document.getElementById("demoHand");
-      const thumb = document.getElementById("demoThumb");
-      const index = document.getElementById("demoIndex");
-      const glow = document.getElementById("pinchGlow");
-      const steps = [0, 1, 2, 3].map(i => document.getElementById("step" + i));
+    function getStructureSVG(type, customClass = "") {
+      switch (type) {
+        case "pole_left":
+          return `<svg viewBox="0 0 90 90" width="100%" height="100%" class="${customClass}">
+            <defs><radialGradient id="asterLeft" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="#fde68a" stop-opacity="0.9"/><stop offset="65%" stop-color="#f59e0b" stop-opacity="0.25"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="centLeftGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>
+            <circle cx="45" cy="45" r="36" fill="url(#asterLeft)"/>
+            <g stroke="#d97706" stroke-width="2" stroke-linecap="round" opacity="0.75"><line x1="45" y1="45" x2="14" y2="16"/><line x1="45" y1="45" x2="12" y2="45"/><line x1="45" y1="45" x2="16" y2="74"/><line x1="45" y1="45" x2="45" y2="10"/><line x1="45" y1="45" x2="45" y2="80"/><line x1="45" y1="45" x2="74" y2="20"/><line x1="45" y1="45" x2="74" y2="70"/></g>
+            <g transform="translate(45,45) rotate(-18)"><rect x="-15" y="-12" width="10" height="24" rx="4" fill="url(#centLeftGrad)" stroke="#92400e" stroke-width="1.4"/><rect x="3" y="-10" width="10" height="22" rx="4" transform="rotate(68 8 1)" fill="url(#centLeftGrad)" stroke="#92400e" stroke-width="1.4"/></g>
+          </svg>`;
+        case "pole_right":
+          return `<svg viewBox="0 0 90 90" width="100%" height="100%" class="${customClass}">
+            <defs><radialGradient id="asterRight" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="#fde68a" stop-opacity="0.9"/><stop offset="65%" stop-color="#f59e0b" stop-opacity="0.25"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="centRightGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>
+            <circle cx="45" cy="45" r="36" fill="url(#asterRight)"/>
+            <g stroke="#d97706" stroke-width="2" stroke-linecap="round" opacity="0.75"><line x1="45" y1="45" x2="76" y2="16"/><line x1="45" y1="45" x2="78" y2="45"/><line x1="45" y1="45" x2="74" y2="74"/><line x1="45" y1="45" x2="45" y2="10"/><line x1="45" y1="45" x2="45" y2="80"/><line x1="45" y1="45" x2="16" y2="20"/><line x1="45" y1="45" x2="16" y2="70"/></g>
+            <g transform="translate(45,45) rotate(18)"><rect x="5" y="-12" width="10" height="24" rx="4" fill="url(#centRightGrad)" stroke="#92400e" stroke-width="1.4"/><rect x="-13" y="-10" width="10" height="22" rx="4" transform="rotate(-68 -8 1)" fill="url(#centRightGrad)" stroke="#92400e" stroke-width="1.4"/></g>
+          </svg>`;
+        case "chromo_sister_blue":
+          return `<svg viewBox="0 0 90 90" width="100%" height="100%" class="${customClass}">
+            <defs><linearGradient id="blueChromGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1e40af"/><stop offset="35%" stop-color="#60a5fa"/><stop offset="70%" stop-color="#2563eb"/><stop offset="100%" stop-color="#172554"/></linearGradient><radialGradient id="centBlueBead" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#facc15"/><stop offset="100%" stop-color="#ca8a04"/></radialGradient></defs>
+            <path d="M29 12 C22 12, 21 24, 28 33 C33 39, 33 51, 28 57 C21 66, 22 78, 29 78 C36 78, 38 66, 36 53 C35 45, 35 45, 36 37 C38 24, 36 12, 29 12 Z" fill="url(#blueChromGrad)" stroke="#1e3a8a" stroke-width="1.6"/>
+            <path d="M61 12 C68 12, 69 24, 62 33 C57 39, 57 51, 62 57 C69 66, 68 78, 61 78 C54 78, 52 66, 54 53 C55 45, 55 45, 54 37 C52 24, 54 12, 61 12 Z" fill="url(#blueChromGrad)" stroke="#1e3a8a" stroke-width="1.6"/>
+            <circle cx="45" cy="45" r="7.5" fill="url(#centBlueBead)" stroke="#854d0e" stroke-width="1.6"/>
+          </svg>`;
+        case "chromo_sister_pink":
+          return `<svg viewBox="0 0 90 90" width="100%" height="100%" class="${customClass}">
+            <defs><linearGradient id="pinkChromGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#9d174d"/><stop offset="35%" stop-color="#f472b6"/><stop offset="70%" stop-color="#db2777"/><stop offset="100%" stop-color="#500724"/></linearGradient><radialGradient id="centPinkBead" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></radialGradient></defs>
+            <path d="M29 12 C22 12, 21 24, 28 33 C33 39, 33 51, 28 57 C21 66, 22 78, 29 78 C36 78, 38 66, 36 53 C35 45, 35 45, 36 37 C38 24, 36 12, 29 12 Z" fill="url(#pinkChromGrad)" stroke="#831843" stroke-width="1.6"/>
+            <path d="M61 12 C68 12, 69 24, 62 33 C57 39, 57 51, 62 57 C69 66, 68 78, 61 78 C54 78, 52 66, 54 53 C55 45, 55 45, 54 37 C52 24, 54 12, 61 12 Z" fill="url(#pinkChromGrad)" stroke="#831843" stroke-width="1.6"/>
+            <circle cx="45" cy="45" r="7.5" fill="url(#centPinkBead)" stroke="#0369a1" stroke-width="1.6"/>
+          </svg>`;
+        case "chromo_sister_purple":
+          return `<svg viewBox="0 0 90 90" width="100%" height="100%" class="${customClass}">
+            <defs><linearGradient id="purpleChromGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#4c1d95"/><stop offset="35%" stop-color="#a78bfa"/><stop offset="70%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#2e1065"/></linearGradient></defs>
+            <path d="M29 13 C22 13, 21 25, 28 34 C33 40, 33 50, 28 56 C21 65, 22 77, 29 77 C36 77, 38 65, 36 53 C35 45, 35 45, 36 37 C38 25, 36 13, 29 13 Z" fill="url(#purpleChromGrad)" stroke="#4c1d95" stroke-width="1.6"/>
+            <path d="M61 13 C68 13, 69 25, 62 34 C57 40, 57 50, 62 56 C69 65, 68 77, 61 77 C54 77, 52 65, 54 53 C55 45, 55 45, 54 37 C52 25, 54 13, 61 13 Z" fill="url(#purpleChromGrad)" stroke="#4c1d95" stroke-width="1.6"/>
+            <circle cx="45" cy="45" r="7.5" fill="#fb7185" stroke="#9f1239" stroke-width="1.6"/>
+          </svg>`;
+        case "chromatid_single_left":
+          return `<svg viewBox="0 0 90 90" width="100%" height="100%" class="${customClass}">
+            <path d="M68 16 C73 19, 68 27, 53 35 C42 41, 33 43, 24 45 C33 47, 42 49, 53 55 C68 63, 73 71, 68 74 C62 77, 50 67, 36 56 C27 49, 20 48, 18 45 C20 42, 27 41, 36 34 C50 23, 62 13, 68 16 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.6"/>
+            <circle cx="21" cy="45" r="6.5" fill="#facc15" stroke="#854d0e" stroke-width="1.6"/>
+          </svg>`;
+        case "chromatid_single_right":
+          return `<svg viewBox="0 0 90 90" width="100%" height="100%" class="${customClass}">
+            <path d="M22 16 C17 19, 22 27, 37 35 C48 41, 57 43, 66 45 C57 47, 48 49, 37 55 C22 63, 17 71, 22 74 C28 77, 40 67, 54 56 C63 49, 70 48, 72 45 C70 42, 63 41, 54 34 C40 23, 28 13, 22 16 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.6"/>
+            <circle cx="69" cy="45" r="6.5" fill="#facc15" stroke="#854d0e" stroke-width="1.6"/>
+          </svg>`;
+        case "spindle_fibre":
+          return `<svg viewBox="0 0 90 90" width="100%" height="100%" class="${customClass}">
+            <path d="M8 45 C32 16, 58 16, 82 45" stroke="#7c3aed" stroke-width="2.4" stroke-dasharray="5 3" fill="none"/>
+            <line x1="8" y1="45" x2="82" y2="45" stroke="#6d28d9" stroke-width="3.2"/>
+            <path d="M8 45 C32 74, 58 74, 82 45" stroke="#ec4899" stroke-width="2.4" stroke-dasharray="5 3" fill="none"/>
+          </svg>`;
+        case "distractor_nuclear_mem":
+          return `<svg viewBox="0 0 90 90" width="100%" height="100%" class="${customClass}"><circle cx="45" cy="45" r="30" fill="rgba(16,185,129,0.12)" stroke="#059669" stroke-width="3.5" stroke-dasharray="7 5"/></svg>`;
+        case "distractor_chromatin":
+          return `<svg viewBox="0 0 90 90" width="100%" height="100%" class="${customClass}"><path d="M22 48 C26 16, 62 18, 46 44 C32 66, 68 64, 60 32" stroke="#64748b" stroke-width="3.2" fill="none"/></svg>`;
+        default:
+          return "";
+      }
+    }
 
-      let phase = 0;
-      setInterval(() => {
-        steps.forEach((el, i) => el.classList.toggle("active", i === phase));
-        if (phase === 0) {
-          // Tangan terbuka
-          obj.setAttribute("transform", "translate(88, 78)");
-          hand.setAttribute("transform", "translate(88, 44)");
-          thumb.setAttribute("d", "M-22,22 Q-12,8 -6,0");
-          index.setAttribute("d", "M22,22 Q12,8 6,0");
-          glow.setAttribute("opacity", "0");
-        } else if (phase === 1) {
-          // Cubit & ambil
-          thumb.setAttribute("d", "M-14,18 Q-6,6 0,0");
-          index.setAttribute("d", "M14,18 Q6,6 0,0");
-          glow.setAttribute("opacity", "1");
-        } else if (phase === 2) {
-          // Seret sambil cubit
-          obj.setAttribute("transform", "translate(290, 78)");
-          hand.setAttribute("transform", "translate(290, 52)");
-          glow.setAttribute("opacity", "1");
-        } else {
-          // Buka jari & lepas
-          thumb.setAttribute("d", "M-22,22 Q-12,8 -6,0");
-          index.setAttribute("d", "M22,22 Q12,8 6,0");
-          glow.setAttribute("opacity", "0");
-        }
-        phase = (phase + 1) % 4;
-      }, 1150);
-    })();
-
-    const MCQ_BANK = [
+    const DIAGRAM_QUESTIONS = [
       {
-        q: "Di manakah proses mitosis berlaku pada tumbuhan?",
-        options: ["Anter dan ovari", "Hujung akar dan pucuk tumbuhan", "Sel gamet jantan dan betina", "Kromosom homolog dalam ovul"],
-        answer: 1,
-        exp: "Mitosis berlaku dalam tisu meristem seperti di hujung akar dan pucuk tumbuhan."
-      },
-      {
-        q: "Apakah peristiwa yang berlaku semasa peringkat Profasa I dalam meiosis?",
-        options: ["Sentromer membahagi dua dan kromatid kembar berpisah.", "Kromosom homolog tersusun di satah khatulistiwa.", "Kromosom homolog berpasangan dan pindah silang berlaku.", "Membran nukleus dan nukleolus terbentuk semula."],
-        answer: 2,
-        exp: "Pada Profasa I, kromosom homolog berpasangan dan pindah silang berlaku, iaitu pertukaran maklumat genetik antara kromosom homolog."
-      },
-      {
-        q: "Berapakah bilangan sel anak yang terhasil melalui proses meiosis serta sifat genetiknya?",
-        options: ["Dua sel anak yang seiras secara genetik.", "Dua sel anak yang berbeza dari segi genetik.", "Empat sel anak yang seiras secara genetik.", "Empat sel anak yang tidak seiras dan mempunyai separuh bilangan kromosom sel induk."],
-        answer: 3,
-        exp: "Meiosis menghasilkan empat sel anak yang tidak seiras secara genetik. Setiap sel anak mengandungi separuh daripada bilangan kromosom sel induk."
-      },
-      {
-        q: "Antara berikut, yang manakah merupakan persamaan antara Mitosis dengan Meiosis?",
-        options: ["Berlaku pindah silang.", "Berlaku replikasi DNA.", "Menghasilkan variasi genetik.", "Bilangan kromosom sel anak separuh daripada sel induk."],
-        answer: 1,
-        exp: "Kedua-dua Mitosis dan Meiosis melibatkan proses replikasi DNA sebelum pembahagian nukleus bermula."
-      },
-      {
-        q: "Apakah kepentingan utama proses mitosis dalam menggantikan sel-sel yang rosak atau mati apabila kulit terluka?",
-        options: ["Menghasilkan gamet untuk pembiakan seks.", "Mengurangkan bilangan kromosom kepada separuh.", "Menghasilkan sel baharu yang sama dengan sel induk.", "Meningkatkan variasi genetik antara sel anak."],
-        answer: 2,
-        exp: "Mitosis menghasilkan sel baharu yang serupa secara genetik dengan sel induk bagi menggantikan sel yang rosak atau mati serta membantu pertumbuhan organisma."
+        id: "diag_1", type: "diagram", stageName: "Metafasa (Mitosis)",
+        prompt: "Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Metafasa dalam Mitosis.",
+        explanation: "Semasa Metafasa Mitosis, kromosom tersusun secara individu di satah khatulistiwa dan berpaut pada gentian gelendong dari kedua-dua kutub.",
+        solutionBullets: ["Kutub Sel di kiri dan kanan.", "Gentian Gelendong berpaut pada sentromer.", "Kromosom tersusun di tengah (satah khatulistiwa)."],
+        palette: [
+          { id: "p_pole_l", type: "pole_left", label: "Kutub Sel (Kiri)", sub: "Sentrosom" },
+          { id: "p_pole_r", type: "pole_right", label: "Kutub Sel (Kanan)", sub: "Sentrosom" },
+          { id: "p_spindle_1", type: "spindle_fibre", label: "Gentian Gelendong", sub: "Pautan" },
+          { id: "p_spindle_2", type: "spindle_fibre", label: "Gentian Gelendong", sub: "Pautan" },
+          { id: "p_chr_1", type: "chromo_sister_blue", label: "Kromosom (Kromatid Saudara)", sub: "Khatulistiwa" },
+          { id: "p_chr_2", type: "chromo_sister_purple", label: "Kromosom (Kromatid Saudara)", sub: "Khatulistiwa" },
+          { id: "p_dist_1", type: "distractor_nuclear_mem", label: "Membran Nukleus", sub: "Pengganggu" }
+        ],
+        zones: [
+          { id: "z_pole_l", x: 38, y: 185, w: 74, h: 80, acceptedTypes: ["pole_left"], role: "pole" },
+          { id: "z_spindle_l", x: 124, y: 185, w: 125, h: 80, acceptedTypes: ["spindle_fibre"], role: "spindle", connectsTo: ["z_pole_l", "z_chr_top", "z_chr_bot"] },
+          { id: "z_chr_top", x: 266, y: 112, w: 88, h: 98, acceptedTypes: ["chromo_sister_blue", "chromo_sister_purple"], role: "chromosome" },
+          { id: "z_chr_bot", x: 266, y: 240, w: 88, h: 98, acceptedTypes: ["chromo_sister_blue", "chromo_sister_purple"], role: "chromosome" },
+          { id: "z_spindle_r", x: 371, y: 185, w: 125, h: 80, acceptedTypes: ["spindle_fibre"], role: "spindle", connectsTo: ["z_pole_r", "z_chr_top", "z_chr_bot"] },
+          { id: "z_pole_r", x: 508, y: 185, w: 74, h: 80, acceptedTypes: ["pole_right"], role: "pole" }
+        ]
       }
     ];
 
-    const DIAGRAM_BANK = [
-      { id: "meta_mito", title: "Metafasa Mitosis", prompt: "Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Metafasa dalam Mitosis.", required: ["Kromosom", "Gentian Gelendong", "Kutub Sel", "Sentromer"], distractors: ["Ribosom", "Nukleolus"], exp: "Kromosom tersusun sebaris di satah khatulistiwa dengan gentian gelendong melekat pada sentromer." },
-      { id: "ana_mito", title: "Anafasa Mitosis", prompt: "Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Anafasa dalam Mitosis.", required: ["Kromatid Saudara", "Gentian Gelendong", "Kutub Sel", "Sentromer"], distractors: ["Kromosom Homolog", "Nukleolus"], exp: "Kromatid saudara berpisah di sentromer dan ditarik ke kutub bertentangan." },
-      { id: "meta_m1", title: "Metafasa I Meiosis", prompt: "Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Metafasa I dalam Meiosis.", required: ["Kromosom Homolog", "Gentian Gelendong", "Kutub Sel", "Sentromer"], distractors: ["Ribosom", "Membran Nukleus"], exp: "Pasangan kromosom homolog tersusun di satah khatulistiwa." },
-      { id: "ana_m1", title: "Anafasa I Meiosis", prompt: "Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Anafasa I dalam Meiosis.", required: ["Kromosom Homolog", "Gentian Gelendong", "Kutub Sel", "Sentromer"], distractors: ["Ribosom", "Nukleolus"], exp: "Kromosom homolog terpisah ke kutub bertentangan sementara kromatid saudara kekal bercantum." },
-      { id: "meta_m2", title: "Metafasa II Meiosis", prompt: "Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Metafasa II dalam Meiosis.", required: ["Kromosom", "Gentian Gelendong", "Kutub Sel", "Sentromer"], distractors: ["Kromosom Homolog", "Nukleolus"], exp: "Kromosom tersusun individu di satah khatulistiwa." }
+    const MCQ_QUESTIONS = [
+      {
+        id: "mcq_1", type: "mcq", stageName: "Kuiz Konsep Mitosis",
+        prompt: "Di manakah proses mitosis berlaku pada tumbuhan?",
+        options: [
+          { key: "A", text: "Anter dan ovari" },
+          { key: "B", text: "Hujung akar dan pucuk tumbuhan" },
+          { key: "C", text: "Sel gamet jantan dan betina" },
+          { key: "D", text: "Kromosom homolog dalam ovul" }
+        ],
+        correctKey: "B",
+        explanation: "Mitosis berlaku dalam tisu meristem seperti di hujung akar dan pucuk tumbuhan."
+      }
     ];
 
-    let deck = [], idx = 0, score = 0, correctCount = 0;
-    let selectedMcq = null, slotValues = {}, submitted = false, currentExp = "";
-    let videoEl = null, streamRef = null, handsInstance = null, rafId = null, cameraActive = false;
-    let grabbedLabel = null;
-    const smoothPos = { Left: null, Right: null };
-    const pinchState = { Left: false, Right: false };
+    const state = {
+      sequence: [], currentIndex: 0, score: 0,
+      questionScores: new Array(10).fill(0), questionAnswered: new Array(10).fill(false),
+      selectedMcqKey: null, placements: {}, useFallback: true, mouseDragItem: null
+    };
 
-    const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
-
-    function buildDeck() {
-      const d = shuffle(DIAGRAM_BANK).map(q => ({ type: "diagram", ...q }));
-      const m = shuffle(MCQ_BANK).map(q => ({ type: "mcq", ...q }));
-      deck = [];
-      for (let i = 0; i < 5; i++) { deck.push(d[i]); deck.push(m[i]); }
-      idx = 0; score = 0; correctCount = 0;
+    function buildSequence() {
+      state.sequence = [...DIAGRAM_QUESTIONS, ...MCQ_QUESTIONS];
+      state.currentIndex = 0; state.score = 0;
+      state.questionScores = new Array(state.sequence.length).fill(0);
+      state.questionAnswered = new Array(state.sequence.length).fill(false);
     }
 
-    function cellSvgForStage(stageId, attachedSpindle) {
-      const strokeSpindle = attachedSpindle ? "#8462f5" : "#4b3f72";
-      const glowAttr = attachedSpindle ? 'filter="drop-shadow(0 0 6px rgba(132,98,245,0.75))"' : "";
-      const isHomolog = stageId.includes("m1");
-      const isAna = stageId.startsWith("ana");
-
-      return `
-        <svg class="svg-full" viewBox="0 0 440 240" ${glowAttr}>
-          <ellipse cx="220" cy="120" rx="198" ry="98" fill="#f7efff" stroke="#5b689c" stroke-width="3.5" />
-          <circle cx="48" cy="120" r="8" fill="#5b8def" stroke="#222" stroke-width="1.5" />
-          <circle cx="392" cy="120" r="8" fill="#ea66a6" stroke="#222" stroke-width="1.5" />
-          <g stroke="${strokeSpindle}" stroke-width="2.2" fill="none">
-            <path d="M54,116 Q135,76 205,94" />
-            <path d="M54,124 Q135,164 205,146" />
-            <path d="M386,116 Q305,76 235,94" />
-            <path d="M386,124 Q305,164 235,146" />
-          </g>
-          ${isAna ? `
-            <g fill="#5b8def"><ellipse cx="145" cy="96" rx="10" ry="5" /><ellipse cx="145" cy="144" rx="10" ry="5" /></g>
-            <g fill="#ea66a6"><ellipse cx="295" cy="96" rx="10" ry="5" /><ellipse cx="295" cy="144" rx="10" ry="5" /></g>
-          ` : isHomolog ? `
-            <g transform="translate(206,96)"><rect x="-7" y="-18" width="14" height="36" rx="6" fill="#5b8def" /><circle cx="0" cy="0" r="4" fill="#ffd43b" /></g>
-            <g transform="translate(234,96)"><rect x="-7" y="-18" width="14" height="36" rx="6" fill="#ea66a6" /><circle cx="0" cy="0" r="4" fill="#ffd43b" /></g>
-          ` : `
-            <g transform="translate(220,96)"><path d="M-12,-14 L12,14 M12,-14 L-12,14" stroke="#5b8def" stroke-width="7" stroke-linecap="round" /><circle cx="0" cy="0" r="4" fill="#ffd43b" /></g>
-            <g transform="translate(220,146)"><path d="M-12,-14 L12,14 M12,-14 L-12,14" stroke="#ea66a6" stroke-width="7" stroke-linecap="round" /><circle cx="0" cy="0" r="4" fill="#ffd43b" /></g>
-          `}
-        </svg>
-      `;
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
     }
 
-    function stopHandTracking() {
-      cameraActive = false;
-      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-      if (streamRef) { streamRef.getTracks().forEach(t => t.stop()); streamRef = null; }
-      document.getElementById("cursorLeft").style.display = "none";
-      document.getElementById("cursorRight").style.display = "none";
-      document.getElementById("modeBadge").textContent = "MOD MOUSE / SENTUHAN (ALTERNATIF)";
+    function buildCorrectDiagramSolution(q) {
+      const container = document.getElementById("solution-svg-container");
+      const list = document.getElementById("solution-details-list");
+      let boxesHtml = "";
+      q.zones.forEach((zone, idx) => {
+        const correctType = zone.acceptedTypes[idx % zone.acceptedTypes.length];
+        const item = q.palette.find(p => p.type === correctType);
+        boxesHtml += `<div style="position:absolute; left:${(zone.x/620)*100}%; top:${(zone.y/450)*100}%; width:${(zone.w/620)*100}%; height:${(zone.h/450)*100}%; border:2.5px solid #16a34a; background:rgba(220,252,231,0.9); border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2px;"><div style="width:72%; height:72%;">${getStructureSVG(correctType)}</div><span style="font-size:0.58rem; font-weight:800; color:#14532d; text-align:center;">${item ? item.label : correctType}</span></div>`;
+      });
+      container.innerHTML = `<div style="position:relative; width:100%; height:310px; border-radius:20px; background:radial-gradient(circle, #ffffff, #eef2ff); border:2px solid #86efac; overflow:hidden;"><svg viewBox="0 0 620 450" style="position:absolute; inset:0; width:100%; height:100%;"><ellipse cx="310" cy="225" rx="285" ry="198" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-dasharray="8 5"/></svg>${boxesHtml}</div>`;
+      list.innerHTML = q.solutionBullets.map(b => `<li>${b}</li>`).join("");
     }
 
-    async function startHandTracking(forCalibration = false) {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        document.getElementById("camStatus").textContent = "Kamera: Tidak disokong pelayar (Guna mod tetikus/sentuhan)";
-        return;
-      }
-      try {
-        streamRef = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
-        if (!videoEl) {
-          videoEl = document.createElement("video");
-          videoEl.className = "cam-preview";
-          videoEl.autoplay = true;
-          videoEl.playsInline = true;
-        }
-        videoEl.srcObject = streamRef;
-        await videoEl.play();
-
-        const host = document.getElementById("camSlot");
-        if (host && !host.contains(videoEl)) host.appendChild(videoEl);
-
-        if (typeof Hands !== "undefined" && !handsInstance) {
-          handsInstance = new Hands({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}` });
-          handsInstance.setOptions({ maxNumHands: 2, modelComplexity: 1, minDetectionConfidence: 0.65, minTrackingConfidence: 0.6 });
-          handsInstance.onResults(onHandResults);
-        }
-
-        cameraActive = true;
-        document.getElementById("camStatus").textContent = "Kamera: Aktif (Penjejakan Tangan)";
-        document.getElementById("modeBadge").textContent = "MOD KAMERA MEDIA-PIPE AKTIF";
-
-        const loop = async () => {
-          if (!cameraActive) return;
-          if (handsInstance && videoEl.readyState >= 2) await handsInstance.send({ image: videoEl });
-          rafId = requestAnimationFrame(loop);
-        };
-        rafId = requestAnimationFrame(loop);
-        if (forCalibration) document.getElementById("calibrationCard").classList.remove("hidden");
-      } catch {
-        document.getElementById("camStatus").textContent = "Kamera: Ditolak / tiada kamera (Mod alternatif aktif)";
-      }
-    }
-
-    function onHandResults(results) {
-      const q = deck[idx];
-      if (!q || q.type !== "diagram") return;
-      const leftCur = document.getElementById("cursorLeft");
-      const rightCur = document.getElementById("cursorRight");
-      leftCur.style.display = "none";
-      rightCur.style.display = "none";
-
-      const lms = results.multiHandLandmarks || [];
-      const handedness = results.multiHandedness || [];
-
-      lms.forEach((lm, i) => {
-        const label = handedness[i]?.label === "Left" ? "Right" : "Left";
-        const rawX = (1 - lm[8].x) * window.innerWidth;
-        const rawY = lm[8].y * window.innerHeight;
-        const prev = smoothPos[label] || { x: rawX, y: rawY };
-        const x = prev.x * 0.65 + rawX * 0.35;
-        const y = prev.y * 0.65 + rawY * 0.35;
-        smoothPos[label] = { x, y };
-
-        const pinching = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y) < 0.055;
-        const cur = label === "Left" ? leftCur : rightCur;
-        document.getElementById(label === "Left" ? "calLeft" : "calRight").classList.add("ok");
-        document.getElementById(label === "Left" ? "calLeft" : "calRight").textContent = `${label === "Left" ? "Tangan Kiri" : "Tangan Kanan"}: Dikesan`;
-        cur.style.display = "flex";
-        cur.style.left = `${x}px`;
-        cur.style.top = `${y}px`;
-        cur.classList.toggle("pinching", pinching);
-
-        if (pinching) {
-          document.getElementById("calPinch").classList.add("ok");
-          document.getElementById("calPinch").textContent = "Cubitan: Dikesan";
-        }
-
-        const target = document.elementFromPoint(x, y);
-        if (pinching && !pinchState[label]) {
-          pinchState[label] = true;
-          const chip = target?.closest(".chip");
-          if (chip && !grabbedLabel) { grabbedLabel = chip.dataset.label; chip.classList.add("grabbed"); }
-        } else if (!pinching && pinchState[label]) {
-          pinchState[label] = false;
-          const slot = target?.closest(".drop-slot");
-          if (grabbedLabel && slot && !submitted) {
-            slotValues[slot.dataset.slot] = grabbedLabel;
-            slot.textContent = grabbedLabel;
-          }
-          document.querySelectorAll(".chip.grabbed").forEach(c => c.classList.remove("grabbed"));
-          grabbedLabel = null;
-        }
+    function renderPalette() {
+      const q = state.sequence[state.currentIndex];
+      const container = document.getElementById("structure-palette");
+      container.innerHTML = "";
+      const placedIds = new Set(Object.values(state.placements).map(p => p.paletteId));
+      q.palette.forEach(item => {
+        const card = document.createElement("div");
+        card.className = `struct-card${placedIds.has(item.id) ? " placed-in-palette" : ""}`;
+        card.draggable = !placedIds.has(item.id);
+        card.innerHTML = `<div class="struct-thumb">${getStructureSVG(item.type)}</div><div class="struct-info"><strong>${item.label}</strong><span>${item.sub}</span></div>`;
+        card.addEventListener("dragstart", () => { state.mouseDragItem = { paletteId: item.id, type: item.type, label: item.label }; });
+        card.addEventListener("click", () => { state.mouseDragItem = { paletteId: item.id, type: item.type, label: item.label }; });
+        container.appendChild(card);
       });
     }
 
-    function renderQuestion() {
-      submitted = false; selectedMcq = null; slotValues = {}; currentExp = "";
-      const q = deck[idx];
-      document.getElementById("qCounter").textContent = `Soalan ${idx + 1}/10`;
-      document.getElementById("scoreText").textContent = `Markah: ${score} / 100`;
-      document.getElementById("progressBar").style.width = `${(idx / 10) * 100}%`;
-      document.getElementById("qTitle").textContent = q.type === "mcq" ? "Soalan MCQ" : `Rajah: ${q.title}`;
-      document.getElementById("qPrompt").textContent = q.type === "mcq" ? q.q : q.prompt;
-      document.getElementById("feedback").classList.add("hidden");
-      document.getElementById("btnExplanation").classList.add("hidden");
-      document.getElementById("btnNext").classList.add("hidden");
-      document.getElementById("btnSubmit").classList.remove("hidden");
-
-      const body = document.getElementById("qBody");
-      body.innerHTML = "";
-
-      if (q.type === "mcq") {
-        stopHandTracking();
-        const grid = document.createElement("div");
-        grid.className = "mcq-grid";
-        q.options.forEach((opt, i) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "mcq-card";
-          btn.innerHTML = `<strong>${["A", "B", "C", "D"][i]}.</strong> ${opt}`;
-          btn.onclick = () => {
-            if (submitted) return;
-            selectedMcq = i;
-            grid.querySelectorAll(".mcq-card").forEach(c => c.classList.remove("selected"));
-            btn.classList.add("selected");
-          };
-          grid.appendChild(btn);
-        });
-        body.appendChild(grid);
-      } else {
-        const grid = document.createElement("div");
-        grid.className = "diagram-grid";
-
-        const poolPanel = document.createElement("div");
-        poolPanel.className = "panel";
-        poolPanel.innerHTML = "<strong>Struktur Sel</strong>";
-        const list = document.createElement("div");
-        list.className = "chip-list";
-        shuffle([...q.required, ...q.distractors]).forEach(label => {
-          const chip = document.createElement("div");
-          chip.className = "chip";
-          chip.textContent = label;
-          chip.dataset.label = label;
-          chip.draggable = true;
-          chip.ondragstart = e => e.dataTransfer.setData("text/plain", label);
-          list.appendChild(chip);
-        });
-        poolPanel.appendChild(list);
-
-        const cellPanel = document.createElement("div");
-        cellPanel.className = "panel";
-        cellPanel.innerHTML = `<div id="cellSvgWrap">${cellSvgForStage(q.id, false)}</div>`;
-        const slots = document.createElement("div");
-        slots.className = "slots-grid";
-        for (let s = 0; s < 4; s++) {
-          const slot = document.createElement("div");
-          slot.className = "drop-slot";
-          slot.dataset.slot = s;
-          slot.ondragover = e => { e.preventDefault(); slot.classList.add("over"); };
-          slot.ondragleave = () => slot.classList.remove("over");
-          slot.ondrop = e => {
-            e.preventDefault();
-            slot.classList.remove("over");
-            if (submitted) return;
-            const label = e.dataTransfer.getData("text/plain");
-            slotValues[s] = label;
-            slot.textContent = label;
-          };
-          slots.appendChild(slot);
+    function renderDropZones(evalMap = null) {
+      const q = state.sequence[state.currentIndex];
+      const layer = document.getElementById("drop-zones-layer");
+      layer.innerHTML = "";
+      q.zones.forEach(zone => {
+        const dz = document.createElement("div");
+        dz.className = "drop-zone";
+        dz.style.cssText = `left:${zone.x}px; top:${zone.y}px; width:${zone.w}px; height:${zone.h}px;`;
+        const placed = state.placements[zone.id];
+        if (placed) {
+          dz.classList.add("occupied");
+          dz.innerHTML = `<div class="placed-item-visual">${getStructureSVG(placed.type)}</div>`;
         }
-        cellPanel.appendChild(slots);
+        if (evalMap && evalMap[zone.id] !== undefined) {
+          dz.classList.add(evalMap[zone.id] ? "eval-correct" : "eval-wrong");
+        }
+        dz.addEventListener("dragover", e => e.preventDefault());
+        dz.addEventListener("drop", () => {
+          if (state.mouseDragItem) { state.placements[zone.id] = state.mouseDragItem; state.mouseDragItem = null; renderDropZones(); renderPalette(); }
+        });
+        dz.addEventListener("click", () => {
+          if (state.mouseDragItem) { state.placements[zone.id] = state.mouseDragItem; state.mouseDragItem = null; renderDropZones(); renderPalette(); }
+        });
+        layer.appendChild(dz);
+      });
+    }
 
-        const camPanel = document.createElement("div");
-        camPanel.className = "panel";
-        camPanel.innerHTML = `<strong>Kamera Tangan</strong><div id="camSlot" class="mt-20"></div><p style="font-size:0.82rem;color:var(--muted);">Alternatif: seret &amp; lepas tetikus/sentuhan.</p>`;
+    function evaluateDiagramAnswer() {
+      const q = state.sequence[state.currentIndex];
+      let correctCount = 0;
+      const evalMap = {};
+      q.zones.forEach(z => {
+        const p = state.placements[z.id];
+        const ok = p && z.acceptedTypes.includes(p.type);
+        evalMap[z.id] = Boolean(ok);
+        if (ok) correctCount++;
+      });
+      renderDropZones(evalMap);
+      const earned = Math.round((correctCount / q.zones.length) * 10);
+      state.questionScores[state.currentIndex] = earned;
+      state.score = state.questionScores.reduce((a, b) => a + b, 0);
+      document.getElementById("hud-score").textContent = state.score;
 
-        grid.append(poolPanel, cellPanel, camPanel);
-        body.appendChild(grid);
-        if (streamRef && !cameraActive) startHandTracking(false);
-        else if (videoEl && camPanel.querySelector("#camSlot")) camPanel.querySelector("#camSlot").appendChild(videoEl);
+      const fb = document.getElementById("feedback-panel");
+      const solBox = document.getElementById("solution-reveal-box");
+      fb.className = "feedback-panel show " + (correctCount === q.zones.length ? "fb-success" : correctCount > 0 ? "fb-partial" : "fb-error");
+      document.getElementById("fb-title").textContent = correctCount === q.zones.length ? "🎉 TAHNIAH! SUSUNAN ANDA BETUL!" : "💡 INI SUSUNAN RAJAH YANG BETUL:";
+      document.getElementById("fb-score-badge").textContent = `${earned} / 10 Markah`;
+      document.getElementById("fb-explanation").textContent = q.explanation;
+      if (correctCount < q.zones.length) {
+        buildCorrectDiagramSolution(q);
+        solBox.classList.add("show");
+      } else {
+        solBox.classList.remove("show");
       }
     }
 
-    document.getElementById("btnStart").onclick = () => {
-      buildDeck();
-      document.getElementById("landing").classList.add("hidden");
-      document.getElementById("instructions").classList.add("hidden");
-      document.getElementById("resultsScreen").classList.add("hidden");
-      document.getElementById("gameScreen").classList.remove("hidden");
-      renderQuestion();
-    };
-    document.getElementById("btnGuide").onclick = () => document.getElementById("instructions").scrollIntoView({ behavior: "smooth" });
-    document.getElementById("btnCamera").onclick = () => startHandTracking(true);
-    document.getElementById("btnContinueAfterCal").onclick = () => document.getElementById("calibrationCard").classList.add("hidden");
-
-    document.getElementById("btnSubmit").onclick = () => {
-      if (submitted) return;
-      const q = deck[idx];
-      const fb = document.getElementById("feedback");
-
-      if (q.type === "mcq") {
-        if (selectedMcq === null) return;
-        submitted = true;
-        const ok = selectedMcq === q.answer;
-        if (ok) { score += 10; correctCount++; }
-        currentExp = q.exp;
-        fb.classList.remove("hidden");
-        fb.innerHTML = `<strong>${ok ? "TAHNIAH! JAWAPAN ANDA BETUL! (+10)" : "JAWAPAN KURANG TEPAT. CUBA FAHAMI PENERANGAN INI."}</strong><p>Jawapan betul: <strong>${["A","B","C","D"][q.answer]}</strong>. ${q.exp}</p>`;
+    function loadQuestion() {
+      const q = state.sequence[state.currentIndex];
+      document.getElementById("feedback-panel").className = "feedback-panel";
+      document.getElementById("solution-reveal-box").classList.remove("show");
+      document.getElementById("hud-q-counter").textContent = `Soalan ${state.currentIndex + 1}/${state.sequence.length}`;
+      document.getElementById("q-prompt-text").textContent = q.prompt;
+      if (q.type === "diagram") {
+        document.getElementById("view-diagram").style.display = "grid";
+        document.getElementById("view-mcq").style.display = "none";
+        state.placements = {};
+        renderPalette();
+        renderDropZones();
       } else {
-        submitted = true;
-        const chosen = Object.values(slotValues);
-        const hits = q.required.filter(r => chosen.includes(r)).length;
-        const pts = Math.round((hits / q.required.length) * 10);
-        score += pts;
-        if (pts === 10) correctCount++;
-        currentExp = `Struktur yang tepat: ${q.required.join(", ")}. ${q.exp}`;
-        document.getElementById("cellSvgWrap").innerHTML = cellSvgForStage(q.id, chosen.includes("Gentian Gelendong"));
-        fb.classList.remove("hidden");
-        fb.innerHTML = `<strong>Markah Rajah: ${pts}/10</strong><p>${currentExp}</p>`;
-        document.getElementById("btnExplanation").classList.remove("hidden");
+        document.getElementById("view-diagram").style.display = "none";
+        document.getElementById("view-mcq").style.display = "block";
+        const grid = document.getElementById("mcq-options-grid");
+        grid.innerHTML = "";
+        state.selectedMcqKey = null;
+        document.getElementById("btn-submit-mcq").disabled = true;
+        q.options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.className = "mcq-card";
+          btn.innerHTML = `<div class="mcq-letter">${opt.key}</div><div class="mcq-text">${opt.text}</div>`;
+          btn.addEventListener("click", () => {
+            state.selectedMcqKey = opt.key;
+            document.querySelectorAll(".mcq-card").forEach(c => c.classList.remove("selected"));
+            btn.classList.add("selected");
+            document.getElementById("btn-submit-mcq").disabled = false;
+          });
+          grid.appendChild(btn);
+        });
       }
+    }
 
-      document.getElementById("scoreText").textContent = `Markah: ${score} / 100`;
-      document.getElementById("btnSubmit").classList.add("hidden");
-      document.getElementById("btnNext").classList.remove("hidden");
-    };
-
-    document.getElementById("btnExplanation").onclick = () => {
-      const fb = document.getElementById("feedback");
-      fb.classList.remove("hidden");
-      fb.innerHTML += `<hr /><p><strong>Penerangan:</strong> ${currentExp}</p>`;
-    };
-
-    document.getElementById("btnNext").onclick = () => {
-      idx++;
-      if (idx < 10) renderQuestion();
-      else {
-        stopHandTracking();
-        document.getElementById("gameScreen").classList.add("hidden");
-        document.getElementById("resultsScreen").classList.remove("hidden");
-        document.getElementById("finalScore").textContent = `${score} / 100`;
-        document.getElementById("finalCounts").textContent = `Jawapan Betul/Penuh: ${correctCount} | Kurang Tepat/Separa: ${10 - correctCount}`;
-        const level = score >= 90 ? "Cemerlang!" : score >= 70 ? "Sangat Baik!" : score >= 50 ? "Baik!" : score >= 30 ? "Terus Berusaha!" : "Jangan Putus Asa!";
-        document.getElementById("finalLevel").textContent = `Tahap Pencapaian: ${level}`;
-        document.getElementById("finalMsg").textContent = "Hebat! Teruskan meneroka Biologi Tingkatan 4 KSSM.";
+    document.getElementById("btn-start-game").addEventListener("click", () => { buildSequence(); showScreen("screen-game"); loadQuestion(); });
+    document.getElementById("btn-how-to-play").addEventListener("click", () => document.getElementById("instructions-anchor").scrollIntoView({ behavior: "smooth" }));
+    document.getElementById("btn-home-from-game").addEventListener("click", () => showScreen("screen-landing"));
+    document.getElementById("btn-submit-diagram").addEventListener("click", evaluateDiagramAnswer);
+    document.getElementById("btn-reset-diagram").addEventListener("click", () => { state.placements = {}; renderDropZones(); renderPalette(); });
+    document.getElementById("btn-submit-mcq").addEventListener("click", () => {
+      const q = state.sequence[state.currentIndex];
+      const ok = state.selectedMcqKey === q.correctKey;
+      state.questionScores[state.currentIndex] = ok ? 10 : 0;
+      state.score = state.questionScores.reduce((a, b) => a + b, 0);
+      document.getElementById("hud-score").textContent = state.score;
+      const fb = document.getElementById("feedback-panel");
+      fb.className = "feedback-panel show " + (ok ? "fb-success" : "fb-error");
+      document.getElementById("fb-title").textContent = ok ? "🎉 TAHNIAH! JAWAPAN BETUL!" : `💡 JAWAPAN SEBENAR: ${q.correctKey}`;
+      document.getElementById("fb-score-badge").textContent = ok ? "+10 Markah" : "0 Markah";
+      document.getElementById("fb-explanation").textContent = q.explanation;
+    });
+    document.getElementById("btn-next-question").addEventListener("click", () => {
+      if (state.currentIndex < state.sequence.length - 1) {
+        state.currentIndex++;
+        loadQuestion();
+      } else {
+        document.getElementById("res-total-score").textContent = state.score;
+        showScreen("screen-results");
       }
-    };
-
-    document.getElementById("btnBackHome").onclick = () => {
-      stopHandTracking();
-      document.getElementById("gameScreen").classList.add("hidden");
-      document.getElementById("landing").classList.remove("hidden");
-      document.getElementById("instructions").classList.remove("hidden");
-    };
-    document.getElementById("btnReplay").onclick = () => document.getElementById("btnStart").click();
+    });
+    document.getElementById("btn-play-again").addEventListener("click", () => { buildSequence(); showScreen("screen-game"); loadQuestion(); });
+    document.getElementById("btn-results-home").addEventListener("click", () => showScreen("screen-landing"));
   </script>
 </body>
 </html>
