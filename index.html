@@ -4,58 +4,62 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CELL DIVISION – Cabaran Interaktif Pembahagian Sel</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- MediaPipe Hands & Camera Utils CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- MediaPipe Hands CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
   <style>
     :root {
-      --bg-grad-1: #eef4ff;
-      --bg-grad-2: #f4ecff;
-      --bg-grad-3: #ffeef7;
-      --pastel-blue: #cfe3ff;
-      --pastel-blue-deep: #4f7df3;
-      --pastel-purple: #e2d4ff;
-      --pastel-purple-deep: #7c4dff;
-      --pastel-pink: #ffd6ea;
-      --pastel-pink-deep: #e84a9b;
+      --blue-soft: #e0f2fe;
+      --blue-mid: #7dd3fc;
+      --blue-deep: #0284c7;
+      --purple-soft: #f3e8ff;
+      --purple-mid: #c084fc;
+      --purple-deep: #7e22ce;
+      --pink-soft: #fce7f3;
+      --pink-mid: #f472b6;
+      --pink-deep: #be185d;
       --white: #ffffff;
-      --glass: rgba(255, 255, 255, 0.84);
-      --glass-strong: rgba(255, 255, 255, 0.95);
-      --text-main: #1f2240;
-      --text-muted: #585f84;
-      --border-soft: rgba(124, 77, 255, 0.18);
-      --success: #16a34a;
-      --success-bg: #dcfce7;
-      --warning: #d97706;
+      --bg-grad: linear-gradient(135deg, #eef6ff 0%, #f5ecff 48%, #ffeef7 100%);
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --success: #10b981;
+      --success-bg: #d1fae5;
+      --warning: #f59e0b;
       --warning-bg: #fef3c7;
-      --danger: #dc2626;
+      --danger: #ef4444;
       --danger-bg: #fee2e2;
-      --left-hand: #2563eb;
-      --right-hand: #db2777;
-      --shadow-soft: 0 12px 32px rgba(79, 125, 243, 0.12);
-      --shadow-card: 0 8px 24px rgba(124, 77, 255, 0.10);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-soft: 0 12px 32px rgba(126, 34, 206, 0.10);
+      --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.07);
+      --hand-left: #3b82f6;
+      --hand-right: #ec4899;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     body {
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-grad);
       color: var(--text-main);
       min-height: 100vh;
-      background: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 50%, var(--bg-grad-3) 100%);
       overflow-x: hidden;
       position: relative;
     }
 
-    /* Animated Futuristic Lab Background */
-    .lab-bg {
+    /* Animated Science Lab Background */
+    .bg-decor {
       position: fixed;
       inset: 0;
       pointer-events: none;
@@ -63,13 +67,12 @@
       overflow: hidden;
     }
 
-    .lab-grid {
+    .bg-grid {
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(to right, rgba(124, 77, 255, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(79, 125, 243, 0.05) 1px, transparent 1px);
-      background-size: 44px 44px;
+        radial-gradient(circle at 20px 20px, rgba(147, 51, 234, 0.08) 1.5px, transparent 1.5px);
+      background-size: 40px 40px;
     }
 
     .floating-cell {
@@ -77,50 +80,270 @@
       border-radius: 50%;
       filter: blur(1px);
       opacity: 0.45;
-      animation: floatCell 16s ease-in-out infinite;
+      animation: floatCell 18s ease-in-out infinite;
     }
 
     .cell-1 {
       width: 240px;
       height: 240px;
-      top: 4%;
-      left: -40px;
-      background: radial-gradient(circle at 35% 35%, #ffffff, #cfe3ff 65%, #b5d0ff);
-      border: 2px dashed rgba(79, 125, 243, 0.35);
+      top: -60px;
+      left: -60px;
+      background: radial-gradient(circle at 35% 35%, #bae6fd, #c084fc 60%, transparent 100%);
     }
 
     .cell-2 {
       width: 300px;
       height: 300px;
-      bottom: -60px;
-      right: -50px;
-      background: radial-gradient(circle at 35% 35%, #ffffff, #ffd6ea 65%, #f8bbd8);
-      border: 2px dashed rgba(232, 74, 155, 0.3);
+      bottom: -90px;
+      right: -80px;
+      background: radial-gradient(circle at 40% 40%, #fbcfe8, #93c5fd 65%, transparent 100%);
       animation-delay: -5s;
+      animation-duration: 22s;
     }
 
     .cell-3 {
-      width: 170px;
-      height: 170px;
-      top: 45%;
+      width: 140px;
+      height: 140px;
+      top: 40%;
       right: 8%;
-      background: radial-gradient(circle at 35% 35%, #ffffff, #e2d4ff 65%, #cdb7ff);
-      border: 2px dotted rgba(124, 77, 255, 0.35);
-      animation-delay: -9s;
+      background: radial-gradient(circle at 30% 30%, #e9d5ff, #f9a8d4 70%, transparent 100%);
+      animation-delay: -10s;
     }
-
-    .bg-dna {
-      position: absolute;
-      opacity: 0.22;
-      animation: spinSlow 28s linear infinite;
-    }
-
-    .bg-dna-1 { top: 10%; right: 14%; width: 130px; }
-    .bg-dna-2 { bottom: 12%; left: 8%; width: 140px; animation-direction: reverse; }
 
     @keyframes floatCell {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-22px) scale(1.04); }
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(22px, -28px) scale(1.06); }
+    }
+
+    .floating-dna {
+      position: absolute;
+      font-size: 42px;
+      opacity: 0.16;
+      animation: drift 14s linear infinite;
+    }
+
+    @keyframes drift {
+      0% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(180deg); }
+      100% { transform: translateY(0) rotate(360deg); }
+    }
+
+    /* Main Container */
+    .app-container {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography & Buttons */
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border: none;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6 55%, #ec4899);
+      color: var(--white);
+      box-shadow: 0 8px 20px rgba(139, 92, 246, 0.32);
+    }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--purple-deep);
+      border: 2px solid #d8b4fe;
+      box-shadow: 0 6px 14px rgba(126, 34, 206, 0.10);
+    }
+
+    .btn-pink {
+      background: linear-gradient(135deg, #f472b6, #a855f7);
+      color: var(--white);
+      box-shadow: 0 8px 18px rgba(236, 72, 153, 0.28);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: var(--white);
+      box-shadow: 0 8px 18px rgba(16, 185, 129, 0.28);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+    }
+
+    /* ================= LANDING PAGE ================= */
+    .hero {
+      text-align: center;
+      padding: 40px 28px 34px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lab-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #e0f2fe, #f3e8ff);
+      color: var(--purple-deep);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      letter-spacing: 0.04em;
+      border: 1px solid #d8b4fe;
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #0284c7, #7e22ce 50%, #db2777);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.08;
+      margin-bottom: 8px;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.05rem, 2.2vw, 1.4rem);
+      font-weight: 700;
+      color: #4c1d95;
+      letter-spacing: 0.08em;
+      margin-bottom: 18px;
+    }
+
+    .welcome-pill {
+      display: inline-block;
+      background: #fdf2f8;
+      color: #be185d;
+      border: 1.5px solid #fbcfe8;
+      padding: 7px 20px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      margin-bottom: 14px;
+    }
+
+    .hero-intro {
+      max-width: 720px;
+      margin: 0 auto 12px;
+      font-size: 1.08rem;
+      color: var(--text-main);
+      line-height: 1.6;
+      font-weight: 500;
+    }
+
+    .hero-tagline {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #0284c7;
+      letter-spacing: 0.1em;
+      margin-bottom: 14px;
+    }
+
+    .hero-desc {
+      max-width: 760px;
+      margin: 0 auto 26px;
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .cam-landing-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      margin-top: 6px;
+    }
+
+    .cam-landing-status.ready {
+      background: var(--success-bg);
+      color: #065f46;
+    }
+
+    .cam-landing-status.error {
+      background: var(--danger-bg);
+      color: #991b1b;
+    }
+
+    /* Animated Cell & DNA Graphics on Landing */
+    .hero-visuals {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 28px;
+      margin: 10px auto 22px;
+      flex-wrap: wrap;
+    }
+
+    .mini-cell-svg {
+      width: 96px;
+      height: 96px;
+      animation: spinSlow 24s linear infinite;
     }
 
     @keyframes spinSlow {
@@ -128,481 +351,318 @@
       to { transform: rotate(360deg); }
     }
 
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(124, 77, 255, 0.35); }
-      50% { box-shadow: 0 0 0 10px rgba(124, 77, 255, 0); }
-    }
-
-    @keyframes spindlePull {
-      0%, 100% { stroke-dashoffset: 0; }
-      50% { stroke-dashoffset: 16; }
-    }
-
-    /* Container & Views */
-    .app-shell {
-      position: relative;
-      z-index: 2;
-      max-width: 1360px;
-      margin: 0 auto;
-      padding: 18px 22px 40px;
-    }
-
-    .screen {
-      display: none;
-      animation: fadeSlideIn 0.38s ease forwards;
-    }
-
-    .screen.active {
-      display: block;
-    }
-
-    @keyframes fadeSlideIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Typography & Badges */
-    .title-font {
-      font-family: 'Orbitron', sans-serif;
-      letter-spacing: 0.04em;
-    }
-
-    .pill-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 16px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--pastel-blue), var(--pastel-purple), var(--pastel-pink));
-      color: var(--text-main);
-      font-weight: 700;
-      font-size: 0.85rem;
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 4px 12px rgba(124, 77, 255, 0.12);
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 13px 24px;
-      border-radius: 999px;
-      border: none;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 0.98rem;
-      cursor: pointer;
-      transition: all 0.22s ease;
-      text-decoration: none;
-      user-select: none;
-    }
-
-    .btn:disabled {
-      opacity: 0.48;
-      cursor: not-allowed;
-      transform: none !important;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--pastel-blue-deep), var(--pastel-purple-deep));
-      color: #ffffff;
-      box-shadow: 0 8px 20px rgba(124, 77, 255, 0.28);
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 26px rgba(124, 77, 255, 0.36);
-    }
-
-    .btn-pink {
-      background: linear-gradient(135deg, var(--pastel-purple-deep), var(--pastel-pink-deep));
-      color: #ffffff;
-      box-shadow: 0 8px 20px rgba(232, 74, 155, 0.25);
-    }
-
-    .btn-pink:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 26px rgba(232, 74, 155, 0.34);
-    }
-
-    .btn-soft {
-      background: var(--white);
-      color: var(--text-main);
-      border: 2px solid var(--pastel-purple);
-      box-shadow: 0 4px 14px rgba(79, 125, 243, 0.08);
-    }
-
-    .btn-soft:hover:not(:disabled) {
-      background: #f8f5ff;
-      border-color: var(--pastel-purple-deep);
-      transform: translateY(-2px);
-    }
-
-    .btn-success {
-      background: linear-gradient(135deg, #16a34a, #0d9488);
-      color: #ffffff;
-      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.26);
-    }
-
-    .btn-success:hover:not(:disabled) {
-      transform: translateY(-2px);
-    }
-
-    /* Glass Cards */
-    .glass-card {
-      background: var(--glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1.5px solid rgba(255, 255, 255, 0.92);
-      border-radius: 26px;
-      box-shadow: var(--shadow-soft);
-    }
-
-    /* ================= LANDING PAGE ================= */
-    .hero-card {
-      padding: 36px 40px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-      margin-bottom: 26px;
-    }
-
-    .hero-visual-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 28px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .hero-title {
-      font-size: clamp(2.1rem, 4.2vw, 3.4rem);
-      font-weight: 800;
-      background: linear-gradient(135deg, #3b66e0 0%, #7c4dff 52%, #e84a9b 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin: 10px 0 6px;
-    }
-
-    .hero-subtitle {
-      font-size: clamp(1.05rem, 2vw, 1.38rem);
-      font-weight: 800;
-      color: var(--pastel-purple-deep);
-      letter-spacing: 0.06em;
-      margin-bottom: 16px;
-    }
-
-    .welcome-banner {
-      display: inline-block;
-      background: linear-gradient(90deg, #e7f0ff, #f2e8ff, #ffe8f4);
-      border: 1.5px solid #d9c7ff;
-      padding: 10px 24px;
-      border-radius: 16px;
-      font-weight: 800;
-      font-size: 1.08rem;
-      color: #3a2e78;
-      margin-bottom: 14px;
-    }
-
-    .hero-intro {
-      max-width: 780px;
-      margin: 0 auto 14px;
-      font-size: 1.08rem;
-      line-height: 1.65;
-      color: var(--text-main);
-      font-weight: 500;
-    }
-
-    .tagline-strip {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 22px;
-      border-radius: 999px;
-      background: var(--white);
-      border: 1.5px solid var(--pastel-pink);
-      font-weight: 800;
-      font-size: 0.95rem;
-      color: var(--pastel-pink-deep);
-      letter-spacing: 0.08em;
-      margin-bottom: 16px;
-    }
-
-    .hero-desc {
-      max-width: 820px;
-      margin: 0 auto 24px;
-      font-size: 0.98rem;
-      line-height: 1.65;
-      color: var(--text-muted);
-    }
-
-    .hero-actions {
-      display: flex;
-      justify-content: center;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
-    .camera-status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.9);
-      border: 1px solid #d8d0ff;
-      color: var(--text-muted);
-    }
-
-    .status-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #94a3b8;
-    }
-    .status-dot.ready { background: #16a34a; box-shadow: 0 0 8px #16a34a; }
-    .status-dot.warn { background: #d97706; }
-    .status-dot.err { background: #dc2626; }
-
     /* Instructions Section */
     .instructions-section {
-      padding: 30px 32px;
-      margin-bottom: 24px;
+      padding: 30px 26px;
     }
 
     .section-heading {
       text-align: center;
-      font-size: 1.55rem;
-      font-weight: 800;
-      color: var(--text-main);
+      font-size: 1.7rem;
+      color: #4c1d95;
       margin-bottom: 22px;
     }
 
     .instructions-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
       margin-bottom: 24px;
     }
 
-    @media (max-width: 980px) {
-      .instructions-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
     .inst-card {
-      background: var(--glass-strong);
-      border-radius: 22px;
-      padding: 22px;
-      border: 1.5px solid var(--border-soft);
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      border: 1.5px solid #e9d5ff;
       box-shadow: var(--shadow-card);
     }
 
     .inst-card h3 {
-      font-size: 1.06rem;
-      font-weight: 800;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid var(--pastel-blue);
-      color: var(--pastel-blue-deep);
+      font-size: 1.12rem;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
       gap: 8px;
+      color: #6b21a8;
     }
 
-    .inst-card.pink-accent h3 {
-      border-bottom-color: var(--pastel-pink);
-      color: var(--pastel-pink-deep);
-    }
-
-    .inst-card.purple-accent h3 {
-      border-bottom-color: var(--pastel-purple);
-      color: var(--pastel-purple-deep);
-    }
+    .inst-card.blue-card { border-color: #bae6fd; }
+    .inst-card.blue-card h3 { color: #0369a1; }
+    .inst-card.pink-card { border-color: #fbcfe8; }
+    .inst-card.pink-card h3 { color: #be185d; }
 
     .inst-list {
       padding-left: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 0.93rem;
-      line-height: 1.5;
-      color: var(--text-main);
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--text-muted);
     }
 
-    .inst-bullets {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 0.93rem;
-      line-height: 1.5;
+    .inst-list li {
+      margin-bottom: 6px;
     }
 
-    .inst-bullets li::before {
-      content: "✦ ";
-      color: var(--pastel-purple-deep);
-      font-weight: 800;
-    }
-
-    /* Animated Pinch Demo Widget */
+    /* Animated Pinch Demo */
     .pinch-demo-box {
-      background: linear-gradient(135deg, #f3f7ff, #f9f2ff, #fff2f8);
-      border: 1.5px solid #dccbff;
-      border-radius: 22px;
-      padding: 20px 24px;
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      gap: 24px;
+      background: linear-gradient(135deg, #f0f9ff, #faf5ff, #fdf2f8);
+      border: 2px dashed #c084fc;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
+      justify-content: space-between;
+      gap: 18px;
       margin-bottom: 22px;
     }
 
-    @media (max-width: 820px) {
-      .pinch-demo-box {
-        grid-template-columns: 1fr;
-      }
+    .pinch-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      flex: 1;
     }
 
-    .pinch-stage-canvas {
+    .pinch-step {
       background: var(--white);
-      border-radius: 18px;
-      height: 155px;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .pinch-anim-stage {
+      width: 240px;
+      height: 100px;
+      background: var(--white);
+      border-radius: var(--radius-sm);
+      border: 2px solid #bae6fd;
       position: relative;
       overflow: hidden;
-      border: 1.5px dashed #b9a4ff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      flex-shrink: 0;
     }
 
-    .demo-drop-target {
+    .demo-drop-zone {
       position: absolute;
-      right: 26px;
-      width: 66px;
-      height: 66px;
-      border-radius: 14px;
-      border: 2px dashed #7c4dff;
-      background: rgba(124, 77, 255, 0.06);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: #7c4dff;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 52px;
+      height: 52px;
+      border: 2px dashed #93c5fd;
+      border-radius: 12px;
+      background: #eff6ff;
     }
 
-    .demo-chromo {
+    .demo-chrom {
       position: absolute;
-      left: 34px;
-      width: 44px;
-      height: 44px;
-      animation: demoObjMove 5s ease-in-out infinite;
+      left: 26px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 26px;
+      animation: demoDrag 4.4s ease-in-out infinite;
     }
 
-    .demo-hand-badge {
+    .demo-hand {
       position: absolute;
-      left: 38px;
-      top: 66px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #2563eb;
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 800;
-      animation: demoHandMove 5s ease-in-out infinite;
-      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+      left: 30px;
+      top: 56%;
+      font-size: 24px;
+      animation: demoHandMove 4.4s ease-in-out infinite;
     }
 
-    @keyframes demoObjMove {
-      0%, 20% { transform: translateX(0) scale(1); }
-      30% { transform: translateX(0) scale(1.12); }
-      65%, 80% { transform: translateX(132px) scale(1.05); }
-      90%, 100% { transform: translateX(132px) scale(1); }
+    @keyframes demoDrag {
+      0%, 15% { left: 26px; transform: translateY(-50%) scale(1); }
+      25% { left: 26px; transform: translateY(-50%) scale(1.18); }
+      60%, 75% { left: 176px; transform: translateY(-50%) scale(1.05); }
+      90%, 100% { left: 26px; transform: translateY(-50%) scale(1); }
     }
 
     @keyframes demoHandMove {
-      0% { transform: translate(0, -14px); background: #2563eb; }
-      22%, 75% { transform: translate(0, 0); background: #db2777; }
-      65%, 80% { transform: translate(132px, 0); background: #db2777; }
-      90%, 100% { transform: translate(132px, -16px); background: #2563eb; }
-    }
-
-    .pinch-steps-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    .pinch-step-item {
-      background: var(--white);
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1px solid #e7dcff;
-      font-size: 0.9rem;
-    }
-
-    .pinch-step-item strong {
-      display: block;
-      color: var(--pastel-purple-deep);
-      margin-bottom: 3px;
+      0%, 15% { left: 26px; opacity: 1; }
+      25% { left: 26px; transform: scale(0.85); }
+      60%, 75% { left: 178px; transform: scale(0.85); }
+      85% { left: 178px; transform: scale(1); }
+      100% { left: 26px; transform: scale(1); }
     }
 
     .motivation-banner {
-      background: linear-gradient(135deg, #dbeafe 0%, #ede9fe 50%, #fce7f3 100%);
-      border-radius: 20px;
-      padding: 22px 26px;
+      background: linear-gradient(135deg, #dbeafe, #f3e8ff, #fce7f3);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
       text-align: center;
-      border: 1.5px solid #ffffff;
+      border: 1.5px solid #e9d5ff;
     }
 
-    .motivation-banner h4 {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: #4c1d95;
-      margin-bottom: 8px;
+    .motivation-banner h3 {
+      color: #6b21a8;
+      margin-bottom: 6px;
+      font-size: 1.2rem;
     }
 
     .motivation-banner p {
-      font-size: 0.96rem;
-      color: var(--text-main);
-      max-width: 780px;
-      margin: 0 auto 6px;
-      line-height: 1.55;
+      font-size: 0.94rem;
+      color: #334155;
+      line-height: 1.6;
+      max-width: 720px;
+      margin: 0 auto;
     }
 
-    /* ================= CALIBRATION MODAL / SCREEN ================= */
-    .calibration-card {
-      max-width: 820px;
-      margin: 24px auto;
-      padding: 32px;
+    /* ================= TOP GAME HEADER ================= */
+    .game-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      margin-bottom: 16px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #3b82f6, #a855f7, #ec4899);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+    }
+
+    .brand-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #4c1d95;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .header-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      background: var(--white);
+      border: 1.5px solid #e2e8f0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-pill.score {
+      background: #fdf2f8;
+      border-color: #fbcfe8;
+      color: #be185d;
+    }
+
+    .stat-pill.qnum {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    .stat-pill.cam-status {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .stat-pill.cam-status.active-hand {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .stat-pill.cam-status.fallback {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #f472b6);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* ================= CALIBRATION MODAL ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      max-width: 680px;
+      width: 100%;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
       text-align: center;
+      max-height: 92vh;
+      overflow-y: auto;
     }
 
     .calib-preview-wrap {
       position: relative;
       width: 100%;
-      max-width: 460px;
-      height: 290px;
-      margin: 18px auto;
-      border-radius: 22px;
+      max-width: 440px;
+      height: 240px;
+      margin: 14px auto;
+      border-radius: var(--radius-md);
       overflow: hidden;
-      background: #14172b;
-      border: 3px solid var(--pastel-purple);
-      box-shadow: var(--shadow-soft);
+      background: #0f172a;
+      border: 3px solid #c084fc;
     }
 
-    .calib-preview-wrap video,
-    .calib-preview-wrap canvas {
-      position: absolute;
-      inset: 0;
+    .calib-preview-wrap video {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -611,253 +671,196 @@
 
     .calib-checks {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin: 18px 0 22px;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 14px 0 18px;
     }
 
-    @media (max-width: 700px) {
-      .calib-checks { grid-template-columns: 1fr; }
-    }
-
-    .calib-check-item {
-      background: var(--white);
-      border-radius: 16px;
-      padding: 14px;
-      border: 2px solid #e2e8f0;
-      font-weight: 700;
-      font-size: 0.9rem;
-      transition: all 0.25s ease;
-    }
-
-    .calib-check-item.ok {
-      border-color: var(--success);
-      background: var(--success-bg);
-      color: #14532d;
-    }
-
-    /* ================= GAME HUD & HEADER ================= */
-    .game-hud {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-      padding: 14px 22px;
-      margin-bottom: 18px;
-    }
-
-    .hud-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .hud-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--pastel-purple-deep);
-    }
-
-    .hud-progress-wrap {
-      flex: 1;
-      min-width: 220px;
-      max-width: 420px;
-    }
-
-    .hud-progress-label {
-      display: flex;
-      justify-content: space-between;
+    .calib-check {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
       font-size: 0.86rem;
       font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--text-main);
+      color: #64748b;
+      transition: all 0.2s ease;
     }
 
-    .progress-track {
-      height: 11px;
-      border-radius: 999px;
-      background: rgba(124, 77, 255, 0.14);
-      overflow: hidden;
+    .calib-check.done {
+      background: #dcfce7;
+      border-color: #4ade80;
+      color: #166534;
     }
 
-    .progress-fill {
-      height: 100%;
-      width: 10%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--pastel-blue-deep), var(--pastel-purple-deep), var(--pastel-pink-deep));
-      transition: width 0.4s ease;
+    /* ================= QUESTION CARD ================= */
+    .question-box {
+      padding: 22px 24px;
     }
 
-    .hud-stats {
-      display: flex;
+    .q-type-badge {
+      display: inline-flex;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .score-chip {
-      background: linear-gradient(135deg, #eef2ff, #fae8ff);
-      border: 1.5px solid #d8b4fe;
-      padding: 8px 16px;
+      gap: 6px;
+      padding: 6px 14px;
       border-radius: 999px;
+      font-size: 0.82rem;
       font-weight: 800;
-      font-size: 0.95rem;
-      color: #4c1d95;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
     }
 
-    /* Question Header Card */
-    .q-banner {
-      padding: 18px 24px;
-      margin-bottom: 18px;
+    .q-type-badge.diagram {
+      background: #f3e8ff;
+      color: #7e22ce;
+      border: 1px solid #d8b4fe;
+    }
+
+    .q-type-badge.mcq {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+    }
+
+    .q-title {
+      font-size: clamp(1.25rem, 2.4vw, 1.65rem);
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+
+    .q-instruction {
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    /* ================= DIAGRAM INTERFACE (3 SECTIONS) ================= */
+    .diagram-toolbar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-radius: var(--radius-sm);
+      border: 1px solid #e2e8f0;
     }
 
-    .q-type-tag {
-      display: inline-block;
-      padding: 5px 13px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 6px;
-    }
-
-    .tag-diagram {
-      background: var(--pastel-blue);
-      color: #1e3a8a;
-    }
-
-    .tag-mcq {
-      background: var(--pastel-pink);
-      color: #831843;
-    }
-
-    .q-prompt-text {
-      font-size: 1.18rem;
+    .mode-switch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
       font-weight: 700;
-      color: var(--text-main);
-      line-height: 1.45;
     }
 
-    /* ================= DIAGRAM WORKSPACE (3 SECTIONS) ================= */
-    .diagram-workspace {
+    .diagram-layout {
       display: grid;
-      grid-template-columns: 300px 1fr 270px;
-      gap: 18px;
+      grid-template-columns: 270px 1fr 220px;
+      gap: 16px;
       align-items: start;
     }
 
-    @media (max-width: 1120px) {
-      .diagram-workspace {
+    @media (max-width: 1060px) {
+      .diagram-layout {
         grid-template-columns: 1fr;
       }
     }
 
+    /* Section A: Structure Pool */
     .panel-box {
-      padding: 18px;
+      background: var(--white);
+      border: 1.5px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
     }
 
     .panel-title {
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: var(--pastel-purple-deep);
-      margin-bottom: 4px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.98rem;
+      color: #4c1d95;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 6px;
     }
 
-    .panel-sub {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-bottom: 14px;
-    }
-
-    /* Section A: Structure Palette */
-    .structure-palette {
+    .structure-pool {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
       gap: 10px;
+      min-height: 180px;
     }
 
-    .struct-card {
-      background: var(--white);
-      border: 2px solid #e2d8ff;
-      border-radius: 16px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: grab;
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-      position: relative;
-      user-select: none;
-    }
-
-    .struct-card:hover {
-      border-color: var(--pastel-purple-deep);
-      box-shadow: 0 6px 16px rgba(124, 77, 255, 0.14);
-    }
-
-    .struct-card.is-grabbed {
-      border-color: #db2777;
-      background: #fff5fa;
-      transform: scale(1.03);
-      box-shadow: 0 10px 24px rgba(219, 39, 119, 0.22);
-    }
-
-    .struct-card.placed-in-palette {
-      opacity: 0.45;
-      border-style: dashed;
-    }
-
-    .struct-thumb {
-      width: 58px;
-      height: 58px;
-      flex-shrink: 0;
-      border-radius: 12px;
-      background: #f8f7ff;
-      border: 1px solid #ede9fe;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .struct-info strong {
-      display: block;
-      font-size: 0.88rem;
-      color: var(--text-main);
-      line-height: 1.25;
-    }
-
-    .struct-info span {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    /* Section B & C: Cell Diagram Arena */
-    .cell-arena-card {
-      padding: 18px;
+    .struct-item {
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+      border: 2px solid #d8b4fe;
+      border-radius: 14px;
+      padding: 8px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      position: relative;
+      touch-action: none;
+    }
+
+    .struct-item:hover {
+      border-color: #9333ea;
+      box-shadow: 0 6px 14px rgba(147, 51, 234, 0.18);
+    }
+
+    .struct-item.grabbed {
+      position: fixed !important;
+      z-index: 1500 !important;
+      pointer-events: none !important;
+      transform: translate(-50%, -50%) scale(1.12);
+      border-color: #ec4899;
+      box-shadow: 0 14px 32px rgba(236, 72, 153, 0.35);
+      background: #ffffff;
+      width: 112px;
+      cursor: grabbing;
+    }
+
+    .struct-item svg {
+      width: 68px;
+      height: 54px;
+      display: block;
+    }
+
+    .struct-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 4px;
+      line-height: 1.2;
+    }
+
+    /* Section B & C: Cell Diagram + Empty Drop Zones */
+    .cell-stage-wrap {
+      background: var(--white);
+      border: 2px solid #bae6fd;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      box-shadow: var(--shadow-card);
+      position: relative;
     }
 
     .cell-stage {
       position: relative;
       width: 100%;
-      max-width: 620px;
-      height: 450px;
-      border-radius: 26px;
-      background: radial-gradient(circle at 50% 50%, #ffffff 0%, #f3f6ff 68%, #ebe4ff 100%);
-      border: 2.5px solid #d5c6ff;
-      box-shadow: inset 0 0 36px rgba(124, 77, 255, 0.08);
+      aspect-ratio: 16 / 10;
+      min-height: 360px;
+      border-radius: 16px;
+      background: radial-gradient(ellipse at center, #fdf4ff 0%, #eff6ff 65%, #e0f2fe 100%);
+      border: 2px solid #c7d2fe;
       overflow: hidden;
     }
 
@@ -869,86 +872,100 @@
       pointer-events: none;
     }
 
-    /* Empty Placement Boxes (Drop Zones) */
     .drop-zone {
       position: absolute;
+      transform: translate(-50%, -50%);
+      width: 114px;
+      height: 92px;
+      border: 2.5px dashed #93c5fd;
       border-radius: 16px;
-      border: 2.5px dashed rgba(124, 77, 255, 0.42);
       background: rgba(255, 255, 255, 0.62);
-      transition: all 0.2s ease;
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+      z-index: 3;
     }
 
-    .drop-zone.hover-target {
-      border-color: #db2777;
-      background: rgba(255, 214, 234, 0.45);
-      transform: scale(1.04);
-      box-shadow: 0 0 18px rgba(219, 39, 119, 0.25);
+    .drop-zone.highlight {
+      border-color: #ec4899;
+      background: rgba(252, 231, 243, 0.78);
+      transform: translate(-50%, -50%) scale(1.06);
+      box-shadow: 0 0 18px rgba(236, 72, 153, 0.3);
     }
 
-    .drop-zone.occupied {
+    .drop-zone.correct-zone {
+      border-color: #10b981;
       border-style: solid;
-      border-color: rgba(79, 125, 243, 0.55);
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(209, 250, 229, 0.65);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
     }
 
-    .drop-zone.eval-correct {
-      border-color: var(--success) !important;
-      background: rgba(220, 252, 231, 0.85) !important;
-      box-shadow: 0 0 16px rgba(22, 163, 74, 0.3);
+    .drop-zone.wrong-zone {
+      border-color: #ef4444;
+      border-style: solid;
+      background: rgba(254, 226, 226, 0.65);
     }
 
-    .drop-zone.eval-wrong {
-      border-color: var(--danger) !important;
-      background: rgba(254, 226, 226, 0.85) !important;
-      box-shadow: 0 0 16px rgba(220, 38, 38, 0.25);
+    .drop-zone .struct-item {
+      width: 102px;
+      height: 82px;
+      padding: 4px;
+      border-width: 1.5px;
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
     }
 
-    .placed-item-visual {
-      width: 92%;
-      height: 92%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      cursor: grab;
+    .drop-zone .struct-item svg {
+      width: 66px;
+      height: 52px;
     }
 
-    /* Spindle attachment glowing effect */
-    .spindle-connected {
-      filter: drop-shadow(0 0 8px rgba(124, 77, 255, 0.75));
-      animation: spindleAttachedPulse 1.8s ease-in-out infinite;
-    }
-
-    @keyframes spindleAttachedPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.05); }
-    }
-
-    /* Camera & Controls Column */
-    .cam-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .webcam-box {
-      position: relative;
-      width: 100%;
-      height: 185px;
-      border-radius: 18px;
-      overflow: hidden;
-      background: #16192e;
-      border: 2px solid var(--pastel-blue-deep);
-    }
-
-    .webcam-box video,
-    .webcam-box canvas {
+    /* Spindle Fibre Glow Effect Layer */
+    .spindle-fx-svg {
       position: absolute;
       inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .spindle-connected {
+      stroke: #a855f7;
+      stroke-width: 3.5;
+      stroke-dasharray: 8 5;
+      filter: drop-shadow(0 0 6px #d8b4fe);
+      animation: pullPulse 1.6s linear infinite;
+    }
+
+    @keyframes pullPulse {
+      from { stroke-dashoffset: 26; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Webcam Preview Side Panel */
+    .webcam-panel {
+      background: var(--white);
+      border: 1.5px solid #fbcfe8;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 2px solid #c084fc;
+      margin-bottom: 10px;
+    }
+
+    #webcamVideo {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -957,161 +974,84 @@
 
     .hand-legend {
       display: flex;
-      justify-content: space-between;
-      gap: 8px;
+      flex-direction: column;
+      gap: 6px;
       font-size: 0.78rem;
       font-weight: 700;
+      color: var(--text-muted);
     }
 
-    .legend-pill {
-      flex: 1;
-      padding: 6px 8px;
-      border-radius: 10px;
-      text-align: center;
-      background: var(--white);
-      border: 1.5px solid #e2e8f0;
-    }
-
-    .legend-pill.left { border-color: var(--left-hand); color: var(--left-hand); }
-    .legend-pill.right { border-color: var(--right-hand); color: var(--right-hand); }
-
-    .mode-banner {
-      padding: 10px 12px;
-      border-radius: 14px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      line-height: 1.4;
-      background: #eef4ff;
-      border: 1px solid #bfd7ff;
-      color: #1e3a8a;
-    }
-
-    .mode-banner.fallback {
-      background: #fef3c7;
-      border-color: #fcd34d;
-      color: #92400e;
-    }
-
-    /* Floating Hand Cursors & Dragged Ghost */
-    .hand-cursor {
-      position: fixed;
-      width: 34px;
-      height: 34px;
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      pointer-events: none;
-      z-index: 9999;
-      transform: translate(-50%, -50%);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: #fff;
-      transition: width 0.12s ease, height 0.12s ease, background 0.12s ease;
-    }
-
-    .hand-cursor.left-cursor {
-      background: rgba(37, 99, 235, 0.82);
-      border: 3px solid #ffffff;
-      box-shadow: 0 0 16px rgba(37, 99, 235, 0.7);
-    }
-
-    .hand-cursor.right-cursor {
-      background: rgba(219, 39, 119, 0.82);
-      border: 3px solid #ffffff;
-      box-shadow: 0 0 16px rgba(219, 39, 119, 0.7);
-    }
-
-    .hand-cursor.pinching {
-      width: 24px;
-      height: 24px;
-      box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.55), 0 0 20px rgba(124, 77, 255, 0.9);
-    }
-
-    .drag-ghost {
-      position: fixed;
-      width: 96px;
-      height: 96px;
-      pointer-events: none;
-      z-index: 9998;
-      transform: translate(-50%, -50%);
-      background: rgba(255, 255, 255, 0.94);
-      border: 2.5px solid #db2777;
-      border-radius: 18px;
-      box-shadow: 0 14px 30px rgba(31, 34, 64, 0.25);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 6px;
-    }
-
-    .drag-ghost span {
-      font-size: 0.68rem;
-      font-weight: 800;
-      color: var(--text-main);
-      text-align: center;
-      margin-top: 2px;
+      margin-right: 6px;
     }
 
     /* ================= MCQ INTERFACE ================= */
-    .mcq-container {
-      max-width: 880px;
-      margin: 0 auto;
-      padding: 28px 32px;
+    .mcq-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 20px 0 22px;
     }
 
-    .mcq-options-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-      margin: 20px 0 24px;
+    @media (max-width: 720px) {
+      .mcq-options {
+        grid-template-columns: 1fr;
+      }
     }
 
     .mcq-card {
       background: var(--white);
-      border: 2.5px solid #e2d8ff;
-      border-radius: 20px;
-      padding: 18px 22px;
+      border: 2.5px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
       display: flex;
       align-items: center;
-      gap: 16px;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      gap: 14px;
       text-align: left;
-      width: 100%;
-      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.45;
+      box-shadow: var(--shadow-card);
     }
 
     .mcq-card:hover:not(.locked) {
-      border-color: var(--pastel-purple-deep);
-      background: #faf7ff;
-      transform: translateX(4px);
+      border-color: #a855f7;
+      transform: translateY(-2px);
     }
 
     .mcq-card.selected {
-      border-color: var(--pastel-blue-deep);
-      background: linear-gradient(90deg, #eff6ff, #f5f3ff);
-      box-shadow: 0 8px 20px rgba(79, 125, 243, 0.16);
+      border-color: #7e22ce;
+      background: #f3e8ff;
+      box-shadow: 0 8px 20px rgba(126, 34, 206, 0.18);
     }
 
-    .mcq-card.correct-ans {
-      border-color: var(--success);
-      background: var(--success-bg);
+    .mcq-card.correct {
+      border-color: #10b981;
+      background: #d1fae5;
+      color: #065f46;
     }
 
-    .mcq-card.wrong-ans {
-      border-color: var(--danger);
-      background: var(--danger-bg);
+    .mcq-card.wrong {
+      border-color: #ef4444;
+      background: #fee2e2;
+      color: #991b1b;
     }
 
     .mcq-letter {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--pastel-blue), var(--pastel-purple));
-      color: var(--text-main);
-      font-weight: 800;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      color: #4c1d95;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
       font-size: 1.1rem;
       display: flex;
       align-items: center;
@@ -1120,265 +1060,263 @@
     }
 
     .mcq-card.selected .mcq-letter {
-      background: linear-gradient(135deg, var(--pastel-blue-deep), var(--pastel-purple-deep));
-      color: #ffffff;
+      background: #7e22ce;
+      color: white;
     }
 
-    .mcq-card.correct-ans .mcq-letter {
-      background: var(--success);
-      color: #ffffff;
+    .mcq-card.correct .mcq-letter {
+      background: #10b981;
+      color: white;
     }
 
-    .mcq-card.wrong-ans .mcq-letter {
-      background: var(--danger);
-      color: #ffffff;
+    .mcq-card.wrong .mcq-letter {
+      background: #ef4444;
+      color: white;
     }
 
-    .mcq-text {
-      font-size: 1.04rem;
-      font-weight: 600;
-      color: var(--text-main);
-      line-height: 1.45;
+    /* ================= FEEDBACK & ACTIONS ================= */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 18px;
     }
 
-    /* ================= FEEDBACK & SOLUTION PANEL ================= */
     .feedback-panel {
       margin-top: 18px;
-      padding: 22px 26px;
-      border-radius: 22px;
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
       display: none;
-      animation: fadeSlideIn 0.3s ease;
+      animation: fadeIn 0.3s ease;
     }
 
     .feedback-panel.show {
       display: block;
     }
 
-    .feedback-panel.fb-success {
-      background: #f0fdf4;
-      border: 2px solid #86efac;
+    .feedback-panel.success {
+      background: var(--success-bg);
+      border: 2px solid #34d399;
+      color: #065f46;
     }
 
-    .feedback-panel.fb-partial {
-      background: #fffbeb;
-      border: 2px solid #fcd34d;
+    .feedback-panel.partial {
+      background: var(--warning-bg);
+      border: 2px solid #fbbf24;
+      color: #92400e;
     }
 
-    .feedback-panel.fb-error {
-      background: #fef2f2;
-      border: 2px solid #fca5a5;
+    .feedback-panel.error {
+      background: var(--danger-bg);
+      border: 2px solid #f87171;
+      color: #991b1b;
     }
 
-    .fb-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
+    .feedback-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
+      margin-bottom: 6px;
     }
 
-    .fb-title {
-      font-size: 1.22rem;
-      font-weight: 800;
-    }
-
-    .fb-score-badge {
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 0.9rem;
-      background: var(--white);
-      border: 1.5px solid currentColor;
-    }
-
-    .fb-explanation {
-      font-size: 0.98rem;
+    .feedback-text {
+      font-size: 0.96rem;
       line-height: 1.6;
-      color: var(--text-main);
-      margin-bottom: 14px;
     }
 
-    .solution-reveal-box {
-      background: var(--white);
-      border: 1.5px solid #d8b4fe;
-      border-radius: 18px;
-      padding: 16px;
-      margin: 14px 0;
+    .answer-reveal-box {
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 14px;
+      padding: 14px;
+      border: 1.5px solid #cbd5e1;
+      color: #1e293b;
+    }
+
+    .reveal-list {
+      margin-top: 8px;
+      padding-left: 18px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    /* ================= HAND CURSORS ================= */
+    .hand-cursor {
+      position: fixed;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 3000;
+      transform: translate(-50%, -50%);
       display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: white;
+      border: 3px solid white;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      transition: transform 0.06s linear;
     }
 
-    .solution-reveal-box.show {
-      display: block;
+    .hand-cursor.left {
+      background: rgba(59, 130, 246, 0.9);
     }
 
-    .solution-list {
-      margin-top: 10px;
-      padding-left: 20px;
-      font-size: 0.92rem;
-      line-height: 1.55;
-      color: var(--text-main);
+    .hand-cursor.right {
+      background: rgba(236, 72, 153, 0.9);
     }
 
-    .fb-actions {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 12px;
+    .hand-cursor.pinching {
+      transform: translate(-50%, -50%) scale(0.75);
+      box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.65), 0 0 18px currentColor;
     }
 
     /* ================= RESULTS SCREEN ================= */
     .results-card {
-      max-width: 760px;
-      margin: 28px auto;
-      padding: 38px 34px;
+      max-width: 680px;
+      margin: 24px auto;
+      padding: 36px 28px;
       text-align: center;
     }
 
-    .final-score-ring {
+    .score-circle {
       width: 170px;
       height: 170px;
-      margin: 18px auto;
+      margin: 18px auto 20px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--pastel-blue), var(--pastel-purple), var(--pastel-pink));
+      background: linear-gradient(135deg, #38bdf8, #a855f7, #f472b6);
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 14px 36px rgba(139, 92, 246, 0.28);
+    }
+
+    .score-circle-inner {
+      width: 100%;
+      height: 100%;
+      background: white;
+      border-radius: 50%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      border: 6px solid #ffffff;
-      box-shadow: 0 14px 32px rgba(124, 77, 255, 0.22);
     }
 
-    .final-score-num {
-      font-size: 2.8rem;
-      font-weight: 800;
-      color: var(--pastel-purple-deep);
+    .score-big {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 3rem;
+      font-weight: 700;
+      color: #6b21a8;
       line-height: 1;
     }
 
-    .final-score-den {
-      font-size: 0.95rem;
+    .score-outof {
+      font-size: 0.9rem;
       font-weight: 700;
-      color: var(--text-muted);
-      margin-top: 4px;
+      color: #64748b;
     }
 
-    .performance-badge {
+    .perf-badge {
       display: inline-block;
-      padding: 10px 26px;
+      padding: 8px 22px;
       border-radius: 999px;
-      font-size: 1.35rem;
-      font-weight: 800;
-      background: linear-gradient(135deg, var(--pastel-blue-deep), var(--pastel-pink-deep));
-      color: #ffffff;
-      margin-bottom: 18px;
-    }
-
-    .results-stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin: 20px 0 24px;
-    }
-
-    @media (max-width: 640px) {
-      .results-stats-grid { grid-template-columns: 1fr; }
-    }
-
-    .stat-tile {
-      background: var(--white);
-      border-radius: 18px;
-      padding: 16px;
-      border: 1.5px solid #e4d9ff;
-    }
-
-    .stat-tile strong {
-      display: block;
-      font-size: 1.65rem;
-      color: var(--pastel-purple-deep);
-    }
-
-    .stat-tile span {
-      font-size: 0.86rem;
+      background: #f3e8ff;
+      color: #6b21a8;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
       font-weight: 700;
-      color: var(--text-muted);
+      margin-bottom: 12px;
     }
+
+    .results-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      max-width: 400px;
+      margin: 18px auto 24px;
+    }
+
+    .res-stat {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .res-stat strong {
+      display: block;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.8rem;
+    }
+
+    .res-stat.good strong { color: #10b981; }
+    .res-stat.bad strong { color: #ef4444; }
   </style>
 </head>
 <body>
-
-  <!-- Futuristic Laboratory Animated Background -->
-  <div class="lab-bg" aria-hidden="true">
-    <div class="lab-grid"></div>
+  <!-- Animated Science Lab Background -->
+  <div class="bg-decor" aria-hidden="true">
+    <div class="bg-grid"></div>
     <div class="floating-cell cell-1"></div>
     <div class="floating-cell cell-2"></div>
     <div class="floating-cell cell-3"></div>
-    <svg class="bg-dna bg-dna-1" viewBox="0 0 100 100" fill="none">
-      <path d="M25 10 C75 30, 25 70, 75 90" stroke="#7c4dff" stroke-width="4" stroke-linecap="round"/>
-      <path d="M75 10 C25 30, 75 70, 25 90" stroke="#e84a9b" stroke-width="4" stroke-linecap="round"/>
-      <line x1="35" y1="22" x2="65" y2="22" stroke="#4f7df3" stroke-width="3"/>
-      <line x1="32" y1="50" x2="68" y2="50" stroke="#4f7df3" stroke-width="3"/>
-      <line x1="35" y1="78" x2="65" y2="78" stroke="#4f7df3" stroke-width="3"/>
-    </svg>
-    <svg class="bg-dna bg-dna-2" viewBox="0 0 100 100" fill="none">
-      <circle cx="50" cy="50" r="42" stroke="#4f7df3" stroke-width="3" stroke-dasharray="8 6"/>
-      <path d="M36 32 L64 68 M64 32 L36 68" stroke="#7c4dff" stroke-width="5" stroke-linecap="round"/>
-      <circle cx="50" cy="50" r="5" fill="#e84a9b"/>
-    </svg>
+    <div class="floating-dna" style="top:14%; left:10%;">🧬</div>
+    <div class="floating-dna" style="top:72%; left:6%; animation-delay:-4s;">🔬</div>
+    <div class="floating-dna" style="top:22%; right:14%; animation-delay:-7s;">⚛️</div>
+    <div class="floating-dna" style="bottom:16%; right:20%; animation-delay:-2s;">🧬</div>
   </div>
 
-  <!-- Floating Hand Cursors (Only active during diagram arrangement questions) -->
-  <div id="cursor-left" class="hand-cursor left-cursor">KIRI</div>
-  <div id="cursor-right" class="hand-cursor right-cursor">KANAN</div>
-  <div id="drag-ghost-left" class="drag-ghost"></div>
-  <div id="drag-ghost-right" class="drag-ghost"></div>
+  <!-- Independent Hand Cursors (Shown ONLY during Diagram Questions & Calibration) -->
+  <div id="cursorLeft" class="hand-cursor left">L</div>
+  <div id="cursorRight" class="hand-cursor right">R</div>
 
-  <div class="app-shell">
+  <div class="app-container">
+    <!-- ==================== 1. LANDING PAGE ==================== -->
+    <section id="landingScreen" class="screen active">
+      <div class="glass-card hero">
+        <div class="lab-badge">🔬 MAKMAL BIOLOGI DIGITAL • TINGKATAN 4</div>
 
-    <!-- ==================== SCREEN 1: LANDING PAGE ==================== -->
-    <section id="screen-landing" class="screen active">
-      <div class="glass-card hero-card">
-        <div class="hero-visual-row">
-          <span class="pill-badge">🧬 MAKMAL BIOLOGI DIGITAL INTERAKTIF</span>
+        <div class="hero-visuals">
+          <svg class="mini-cell-svg" viewBox="0 0 100 100" aria-label="Animasi Sel">
+            <circle cx="50" cy="50" r="44" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="4" />
+            <circle cx="50" cy="50" r="22" fill="#f3e8ff" stroke="#c084fc" stroke-width="3" stroke-dasharray="6 4" />
+            <path d="M40 42 Q50 50 40 58 M60 42 Q50 50 60 58" stroke="#ec4899" stroke-width="4" stroke-linecap="round" fill="none" />
+          </svg>
         </div>
 
-        <h1 class="title-font hero-title">CELL DIVISION</h1>
+        <h1 class="hero-title">CELL DIVISION</h1>
         <div class="hero-subtitle">CABARAN INTERAKTIF PEMBAHAGIAN SEL</div>
-
-        <div class="welcome-banner">SELAMAT DATANG, SAINTIS MUDA!</div>
+        <div class="welcome-pill">SELAMAT DATANG, SAINTIS MUDA!</div>
 
         <p class="hero-intro">
           "Jom terokai dunia pembahagian sel! Uji pengetahuan, susun struktur sel dan cabar diri anda melalui permainan interaktif ini."
         </p>
-
-        <div class="tagline-strip">BELAJAR • TEROKA • SUSUN • MENANG!</div>
-
+        <div class="hero-tagline">BELAJAR • TEROKA • SUSUN • MENANG!</div>
         <p class="hero-desc">
           "Permainan ini membawa anda meneroka proses Mitosis dan Meiosis melalui aktiviti interaktif yang menyeronokkan. Gunakan pergerakan tangan untuk menyusun struktur sel dan menjawab soalan bagi menguji kefahaman anda."
         </p>
 
         <div class="hero-actions">
-          <button id="btn-start-game" class="btn btn-primary">🚀 MULA PERMAINAN</button>
-          <button id="btn-how-to-play" class="btn btn-soft">📘 CARA BERMAIN</button>
-          <button id="btn-activate-cam" class="btn btn-pink">📷 AKTIFKAN KAMERA</button>
+          <button class="btn btn-primary" id="btnStartGame">🚀 MULA PERMAINAN</button>
+          <button class="btn btn-secondary" id="btnHowToPlay">📖 CARA BERMAIN</button>
+          <button class="btn btn-pink" id="btnActivateCam">📷 AKTIFKAN KAMERA</button>
         </div>
-
-        <div>
-          <div class="camera-status-pill" id="landing-cam-status">
-            <span class="status-dot" id="landing-cam-dot"></span>
-            <span id="landing-cam-text">Status Kamera: Belum diaktifkan (Klik "AKTIFKAN KAMERA" atau guna Mod Mouse/Sentuhan)</span>
-          </div>
+        <div id="landingCamStatus" class="cam-landing-status">
+          📷 Status kamera: Belum diaktifkan (Anda juga boleh guna Mod Mouse / Sentuhan)
         </div>
       </div>
 
-      <!-- Dedicated Instructions Section -->
-      <div id="instructions-anchor" class="glass-card instructions-section">
-        <h2 class="section-heading">🔬 PANDUAN &amp; CARA BERMAIN</h2>
+      <!-- Instructions Section -->
+      <div id="instructionsSection" class="glass-card instructions-section">
+        <h2 class="section-heading">📚 Panduan &amp; Cara Bermain</h2>
 
         <div class="instructions-grid">
-          <!-- Aktiviti 1 -->
           <div class="inst-card">
-            <h3>🧩 AKTIVITI 1: SUAIKAN RAJAH</h3>
+            <h3>🖐️ AKTIVITI 1: SUAIKAN RAJAH</h3>
             <ol class="inst-list">
               <li>Perhatikan rajah sel yang dipaparkan.</li>
               <li>Kenal pasti struktur sel yang diperlukan.</li>
@@ -1390,9 +1328,8 @@
             </ol>
           </div>
 
-          <!-- Aktiviti 2 -->
-          <div class="inst-card pink-accent">
-            <h3>📝 AKTIVITI 2: KUIZ PILIHAN JAWAPAN</h3>
+          <div class="inst-card blue-card">
+            <h3>🖱️ AKTIVITI 2: KUIZ PILIHAN JAWAPAN</h3>
             <ol class="inst-list">
               <li>Baca soalan yang dipaparkan.</li>
               <li>Perhatikan empat pilihan jawapan.</li>
@@ -1402,10 +1339,9 @@
             </ol>
           </div>
 
-          <!-- Panduan Penggunaan Tangan -->
-          <div class="inst-card purple-accent">
-            <h3>✋ PANDUAN PENGGUNAAN TANGAN</h3>
-            <ul class="inst-bullets">
+          <div class="inst-card pink-card">
+            <h3>📷 PANDUAN PENGGUNAAN TANGAN</h3>
+            <ul class="inst-list">
               <li>Kamera hanya digunakan untuk aktiviti suai gambar rajah.</li>
               <li>Benarkan akses kamera apabila diminta oleh pelayar.</li>
               <li>Pastikan tangan berada dalam kawasan kamera.</li>
@@ -1417,1685 +1353,1154 @@
           </div>
         </div>
 
-        <!-- Animated Pinch Illustration -->
+        <!-- Animated Pinch Gesture Demo -->
         <div class="pinch-demo-box">
-          <div class="pinch-stage-canvas" aria-label="Animasi Gerakan Cubitan">
-            <div class="demo-drop-target">KOTAK</div>
-            <svg class="demo-chromo" viewBox="0 0 60 60">
-              <path d="M18 12 Q30 30 18 48" stroke="#4f7df3" stroke-width="7" stroke-linecap="round" fill="none"/>
-              <path d="M42 12 Q30 30 42 48" stroke="#4f7df3" stroke-width="7" stroke-linecap="round" fill="none"/>
-              <circle cx="30" cy="30" r="5" fill="#e84a9b"/>
-            </svg>
-            <div class="demo-hand-badge">👌 Cubit &amp; Seret</div>
+          <div class="pinch-steps">
+            <div class="pinch-step">✋ Tangan terbuka<br /><span style="color:#64748b;font-weight:500;">Kursor bergerak bebas</span></div>
+            <div class="pinch-step">🤏 Ibu jari &amp; telunjuk rapat<br /><span style="color:#64748b;font-weight:500;">Objek dipegang</span></div>
+            <div class="pinch-step">↔️ Gerak sambil cubit<br /><span style="color:#64748b;font-weight:500;">Objek ikut tangan</span></div>
+            <div class="pinch-step">🖐️ Buka jari<br /><span style="color:#64748b;font-weight:500;">Objek dilepaskan</span></div>
           </div>
-
-          <div class="pinch-steps-grid">
-            <div class="pinch-step-item">
-              <strong>1. Tangan Terbuka</strong>
-              Kursor bergerak bebas mengikut pergerakan tangan anda.
-            </div>
-            <div class="pinch-step-item">
-              <strong>2. Ibu Jari &amp; Telunjuk Bersentuh</strong>
-              Objek struktur sel dicubit dan dipegang dengan stabil.
-            </div>
-            <div class="pinch-step-item">
-              <strong>3. Gerak Tangan Sambil Mencubit</strong>
-              Objek mengikut pergerakan tangan ke kotak jawapan.
-            </div>
-            <div class="pinch-step-item">
-              <strong>4. Buka Semula Jari</strong>
-              Objek dilepaskan dan masuk kemas ke dalam kotak sasaran.
-            </div>
+          <div class="pinch-anim-stage" aria-label="Animasi cubitan">
+            <div class="demo-drop-zone"></div>
+            <div class="demo-chrom">🧬</div>
+            <div class="demo-hand">🤏</div>
           </div>
         </div>
 
-        <!-- Motivational Section -->
         <div class="motivation-banner">
-          <h4>🌟 JANGAN TAKUT UNTUK MENCUBA!</h4>
-          <p>"Setiap cabaran ialah peluang untuk belajar sesuatu yang baharu. Gunakan pengetahuan anda, fikir dengan teliti dan nikmati pengalaman meneroka dunia pembahagian sel!"</p>
-          <p><strong>"Selamat bermain dan semoga berjaya, saintis muda!"</strong></p>
+          <h3>✨ JANGAN TAKUT UNTUK MENCUBA!</h3>
+          <p>
+            "Setiap cabaran ialah peluang untuk belajar sesuatu yang baharu. Gunakan pengetahuan anda, fikir dengan teliti dan nikmati pengalaman meneroka dunia pembahagian sel!"<br />
+            <strong>"Selamat bermain dan semoga berjaya, saintis muda!"</strong>
+          </p>
         </div>
       </div>
     </section>
 
-    <!-- ==================== SCREEN 2: HAND CALIBRATION ==================== -->
-    <section id="screen-calibration" class="screen">
-      <div class="glass-card calibration-card">
-        <span class="pill-badge">🖐️ UJIAN KALIBRASI PENJEJAKAN TANGAN</span>
-        <h2 style="margin-top: 12px; font-size: 1.55rem;">Sediakan Tangan Anda Sebelum Aktiviti Rajah</h2>
-        <p style="color: var(--text-muted); margin-top: 6px; font-size: 0.95rem;">
-          Ikuti langkah di bawah untuk menguji pengesanan kamera. Anda juga boleh meneruskan dengan satu tangan atau Mod Mouse/Sentuhan.
+    <!-- ==================== 2. CALIBRATION MODAL ==================== -->
+    <div id="calibModal" class="modal-overlay">
+      <div class="modal-card">
+        <h2 style="color:#6b21a8; margin-bottom:6px;">🖐️ Kalibrasi Penjejakan Tangan</h2>
+        <p style="font-size:0.92rem; color:#475569;">
+          Ikut langkah ringkas ini sebelum memulakan soalan rajah pertama. Jika hanya satu tangan dikesan, anda masih boleh meneruskan permainan!
         </p>
 
         <div class="calib-preview-wrap">
-          <video id="calib-video" playsinline muted></video>
-          <canvas id="calib-canvas"></canvas>
+          <video id="calibVideo" autoplay playsinline muted></video>
         </div>
 
-        <div style="text-align: left; max-width: 540px; margin: 0 auto 14px; background: #fff; padding: 14px 18px; border-radius: 16px; border: 1px solid #e2d8ff; font-size: 0.9rem;">
-          <strong>Langkah Ujian:</strong>
-          <ol style="padding-left: 20px; margin-top: 6px; line-height: 1.55;">
-            <li>Tunjukkan tangan kiri kepada kamera.</li>
-            <li>Tunjukkan tangan kanan kepada kamera.</li>
-            <li>Rapatkan ibu jari dan jari telunjuk.</li>
-            <li>Buka semula jari untuk melepaskan cubitan.</li>
-          </ol>
-        </div>
+        <ol style="text-align:left; max-width:440px; margin:0 auto 12px; font-size:0.88rem; color:#334155; padding-left:20px; line-height:1.6;">
+          <li>Tunjukkan tangan kiri kepada kamera.</li>
+          <li>Tunjukkan tangan kanan kepada kamera.</li>
+          <li>Rapatkan ibu jari dan jari telunjuk.</li>
+          <li>Buka semula jari untuk melepaskan cubitan.</li>
+        </ol>
 
         <div class="calib-checks">
-          <div class="calib-check-item" id="chk-left">⏳ Tangan Kiri Dikesan</div>
-          <div class="calib-check-item" id="chk-right">⏳ Tangan Kanan Dikesan</div>
-          <div class="calib-check-item" id="chk-pinch">⏳ Gerakan Cubitan Dikesan</div>
+          <div id="chkLeft" class="calib-check">✋ Tangan kiri dikesan</div>
+          <div id="chkRight" class="calib-check">✋ Tangan kanan dikesan</div>
+          <div id="chkPinch" class="calib-check">🤏 Cubitan dikesan</div>
         </div>
 
-        <div id="calib-error-msg" style="display:none; margin-bottom: 16px; padding: 12px; border-radius: 14px; background: #fef3c7; color: #92400e; font-size: 0.88rem; font-weight: 700;"></div>
-
-        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
-          <button id="btn-calib-continue" class="btn btn-primary">✅ TERUSKAN KE SOALAN 1</button>
-          <button id="btn-calib-fallback" class="btn btn-soft">🖱️ GUNA MOD MOUSE / SENTUHAN (ALTERNATIF)</button>
-          <button id="btn-calib-back" class="btn btn-soft">⬅️ KEMBALI</button>
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+          <button class="btn btn-primary" id="btnFinishCalib">✅ TERUSKAN KE SOALAN</button>
+          <button class="btn btn-secondary" id="btnUseFallbackFromCalib">🖱️ Guna Mod Mouse / Sentuhan</button>
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- ==================== SCREEN 3: MAIN GAME INTERFACE ==================== -->
-    <section id="screen-game" class="screen">
-      <!-- Top HUD -->
-      <div class="glass-card game-hud">
-        <div class="hud-brand">
-          <button id="btn-home-from-game" class="btn btn-soft" style="padding: 8px 14px; font-size: 0.82rem;">🏠 Kembali</button>
+    <!-- ==================== 3. GAME SCREEN ==================== -->
+    <section id="gameScreen" class="screen">
+      <header class="glass-card game-header">
+        <div class="header-brand">
+          <div class="brand-icon">🧬</div>
           <div>
-            <div class="title-font hud-title">CELL DIVISION</div>
-            <div style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted);">CABARAN INTERAKTIF PEMBAHAGIAN SEL</div>
+            <div class="brand-title">CELL DIVISION</div>
+            <div class="brand-sub">Cabaran Interaktif Pembahagian Sel</div>
           </div>
         </div>
 
-        <div class="hud-progress-wrap">
-          <div class="hud-progress-label">
-            <span id="hud-q-counter">Soalan 1/10</span>
-            <span id="hud-q-category">Suaikan Rajah</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="hud-progress-bar"></div>
-          </div>
+        <div class="header-stats">
+          <div class="stat-pill qnum" id="qCounter">Soalan 1/10</div>
+          <div class="stat-pill score" id="scoreDisplay">Markah: 0</div>
+          <div class="stat-pill cam-status" id="headerCamStatus">📷 Kamera: Tidak Aktif</div>
+          <button class="btn btn-secondary" style="padding:8px 16px; font-size:0.85rem;" id="btnBackHome">↩ Kembali</button>
         </div>
+      </header>
 
-        <div class="hud-stats">
-          <div class="score-chip">🏆 Markah: <span id="hud-score">0</span> / 100</div>
-        </div>
+      <div class="progress-wrap">
+        <div id="progressBar" class="progress-bar"></div>
       </div>
 
-      <!-- Question Banner -->
-      <div class="glass-card q-banner">
-        <div>
-          <span class="q-type-tag tag-diagram" id="q-type-badge">AKTIVITI 1: SUAIKAN RAJAH (10 MARKAH)</span>
-          <div class="q-prompt-text" id="q-prompt-text">Memuatkan soalan...</div>
-        </div>
-        <div id="q-stage-pill" class="pill-badge">Peringkat Sel</div>
-      </div>
+      <main class="glass-card question-box">
+        <div id="qTypeBadge" class="q-type-badge diagram">🖐️ SOALAN RAJAH</div>
+        <h2 id="qTitle" class="q-title">Tajuk Soalan</h2>
+        <p id="qInstruction" class="q-instruction">Arahan soalan...</p>
 
-      <!-- ===== VIEW A: DIAGRAM ARRANGEMENT INTERFACE ===== -->
-      <div id="view-diagram" class="diagram-workspace">
-        <!-- SECTION A: DRAGGABLE STRUCTURE OPTIONS -->
-        <div class="glass-card panel-box">
-          <div class="panel-title">
-            <span>🧬 SEKSYEN A: PILIHAN STRUKTUR</span>
-          </div>
-          <div class="panel-sub">Cubit &amp; seret struktur yang betul ke kotak kosong dalam rajah sel.</div>
-          <div id="structure-palette" class="structure-palette"></div>
-        </div>
-
-        <!-- SECTION B & C: CELL DIAGRAM + EMPTY PLACEMENT BOXES -->
-        <div class="glass-card cell-arena-card">
-          <div class="panel-title" style="width: 100%; max-width: 620px;">
-            <span>🔬 SEKSYEN B &amp; C: RAJAH SEL &amp; KOTAK JAWAPAN</span>
-          </div>
-          <div class="panel-sub" style="width: 100%; max-width: 620px;">
-            Lepaskan cubitan apabila struktur berada tepat di dalam kotak jawapan yang kosong.
+        <!-- ===== DIAGRAM ARRANGEMENT AREA ===== -->
+        <div id="diagramArea" style="display:none;">
+          <div class="diagram-toolbar">
+            <div class="mode-switch">
+              <span>Mod Interaksi:</span>
+              <span id="activeModeLabel" style="color:#7e22ce;">Penjejakan Tangan / Mouse</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-secondary" style="padding:7px 14px; font-size:0.82rem;" id="btnToggleFallback">🖱️ MOD MOUSE / SENTUHAN (ALTERNATIF)</button>
+              <button class="btn btn-secondary" style="padding:7px 14px; font-size:0.82rem;" id="btnResetDiagram">🔄 Susun Semula</button>
+            </div>
           </div>
 
-          <div id="cell-stage" class="cell-stage">
-            <!-- Base Cell Outline SVG -->
-            <svg class="cell-membrane-svg" viewBox="0 0 620 450" id="cell-base-svg">
-              <!-- Outer plasma membrane -->
-              <ellipse cx="310" cy="225" rx="285" ry="198" fill="rgba(255,255,255,0.55)" stroke="#7c4dff" stroke-width="3.5" stroke-dasharray="10 6"/>
-              <ellipse cx="310" cy="225" rx="276" ry="189" fill="none" stroke="#cfe3ff" stroke-width="2"/>
-              <!-- Subtle equatorial guide line (dashed, neutral) -->
-              <line id="equator-guide" x1="310" y1="36" x2="310" y2="414" stroke="rgba(124,77,255,0.16)" stroke-width="2" stroke-dasharray="6 6"/>
-              <!-- Dynamic spindle connection lines rendered after valid placement -->
-              <g id="spindle-links-layer"></g>
-            </svg>
-            <!-- Empty Drop Zones injected dynamically -->
-            <div id="drop-zones-layer"></div>
-          </div>
+          <div class="diagram-layout">
+            <!-- Section A: Structure Pool -->
+            <div class="panel-box">
+              <div class="panel-title">🧪 Pilihan Struktur Sel</div>
+              <div id="structurePool" class="structure-pool"></div>
+            </div>
 
-          <!-- Action Buttons for Diagram -->
-          <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 16px;">
-            <button id="btn-submit-diagram" class="btn btn-primary">✅ Hantar Jawapan</button>
-            <button id="btn-reset-diagram" class="btn btn-soft">🔄 Kosongkan Kotak</button>
-          </div>
-        </div>
+            <!-- Section B & C: Cell Diagram + Blank Drop Zones -->
+            <div class="cell-stage-wrap">
+              <div id="cellStage" class="cell-stage">
+                <svg class="cell-membrane-svg" viewBox="0 0 640 400" preserveAspectRatio="none">
+                  <ellipse cx="320" cy="200" rx="295" ry="178" fill="none" stroke="#93c5fd" stroke-width="5" />
+                  <ellipse cx="320" cy="200" rx="284" ry="167" fill="none" stroke="#d8b4fe" stroke-width="2" stroke-dasharray="10 8" />
+                </svg>
+                <svg id="spindleFxSvg" class="spindle-fx-svg" viewBox="0 0 640 400"></svg>
+                <div id="dropZonesLayer"></div>
+              </div>
+            </div>
 
-        <!-- CAMERA PREVIEW & TRACKING CONTROLS -->
-        <div class="glass-card panel-box cam-panel">
-          <div class="panel-title">
-            <span>📷 PENJEJAKAN TANGAN</span>
-          </div>
-          <div class="webcam-box">
-            <video id="game-video" playsinline muted></video>
-            <canvas id="game-canvas"></canvas>
-          </div>
-
-          <div class="hand-legend">
-            <div class="legend-pill left">🔵 Tangan Kiri</div>
-            <div class="legend-pill right">🩷 Tangan Kanan</div>
-          </div>
-
-          <div id="tracking-mode-banner" class="mode-banner">
-            Status: Menunggu kamera...
-          </div>
-
-          <button id="btn-toggle-fallback" class="btn btn-soft" style="width: 100%; font-size: 0.82rem; padding: 10px 14px;">
-            🖱️ Tukar ke Mod Mouse / Sentuhan
-          </button>
-
-          <div style="background: #fff; border-radius: 14px; padding: 11px 13px; border: 1px solid #e2d8ff; font-size: 0.79rem; line-height: 1.45; color: var(--text-muted);">
-            <strong style="color: var(--text-main);">Peringatan Gerakan:</strong><br>
-            • <strong>Cubit</strong> = Ambil struktur<br>
-            • <strong>Gerak sambil cubit</strong> = Seret<br>
-            • <strong>Buka jari</strong> = Lepas ke kotak
+            <!-- Webcam Preview (Shown ONLY during Diagram Questions) -->
+            <div id="webcamPanel" class="webcam-panel">
+              <div class="panel-title">📷 Pratonton Kamera</div>
+              <div class="video-wrap">
+                <video id="webcamVideo" autoplay playsinline muted></video>
+              </div>
+              <div class="hand-legend">
+                <div><span class="legend-dot" style="background:var(--hand-left);"></span>Tangan Kiri (Biru)</div>
+                <div><span class="legend-dot" style="background:var(--hand-right);"></span>Tangan Kanan (Merah Jambu)</div>
+                <div style="margin-top:4px; color:#64748b; font-weight:500;">Cubit untuk pegang, gerak sambil cubit, lepas untuk letak.</div>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- ===== VIEW B: MULTIPLE CHOICE INTERFACE (NO CAMERA) ===== -->
-      <div id="view-mcq" class="glass-card mcq-container" style="display: none;">
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
-          <span style="font-size: 0.85rem; font-weight: 700; color: var(--pastel-pink-deep);">
-            🖱️ Mod Interaksi Skrin: Klik atau sentuh satu pilihan jawapan di bawah
-          </span>
-          <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">
-            Kamera dijeda semasa soalan MCQ
-          </span>
+        <!-- ===== MCQ AREA (Normal Click/Tap Only) ===== -->
+        <div id="mcqArea" style="display:none;">
+          <div id="mcqOptions" class="mcq-options"></div>
         </div>
 
-        <div id="mcq-options-grid" class="mcq-options-grid"></div>
-
-        <div style="display: flex; justify-content: center; gap: 12px;">
-          <button id="btn-submit-mcq" class="btn btn-pink" disabled>✅ Hantar Jawapan</button>
-        </div>
-      </div>
-
-      <!-- ===== SHARED FEEDBACK & EXPLANATION PANEL ===== -->
-      <div id="feedback-panel" class="feedback-panel">
-        <div class="fb-header">
-          <div class="fb-title" id="fb-title">Keputusan</div>
-          <div class="fb-score-badge" id="fb-score-badge">+10 Markah</div>
-        </div>
-        <div class="fb-explanation" id="fb-explanation"></div>
-
-        <!-- Correct Diagram Solution Reveal Box (Shown only after incorrect diagram submission) -->
-        <div id="solution-reveal-box" class="solution-reveal-box">
-          <strong style="color: var(--pastel-purple-deep); font-size: 1rem;">🔬 SUSUNAN RAJAH YANG BETUL:</strong>
-          <div id="solution-svg-container" style="margin: 12px auto; max-width: 540px;"></div>
-          <ul id="solution-details-list" class="solution-list"></ul>
+        <!-- Feedback Box -->
+        <div id="feedbackPanel" class="feedback-panel">
+          <div id="feedbackTitle" class="feedback-title"></div>
+          <div id="feedbackText" class="feedback-text"></div>
+          <div id="revealContainer" class="answer-reveal-box" style="display:none;"></div>
         </div>
 
-        <div class="fb-actions">
-          <button id="btn-retry-diagram" class="btn btn-soft" style="display: none;">🔄 Cuba Semula</button>
-          <button id="btn-view-explanation" class="btn btn-soft" style="display: none;">📖 Lihat Penerangan</button>
-          <button id="btn-next-question" class="btn btn-success">➡️ Soalan Seterusnya</button>
+        <!-- Buttons -->
+        <div class="action-row">
+          <button class="btn btn-secondary" id="btnRetryDiagram" style="display:none;">🔁 Cuba Semula</button>
+          <button class="btn btn-secondary" id="btnViewExplanation" style="display:none;">📖 Lihat Penerangan</button>
+          <button class="btn btn-primary" id="btnSubmitAnswer">✅ HANTAR JAWAPAN</button>
+          <button class="btn btn-success" id="btnNextQuestion" style="display:none;">➡️ SOALAN SETERUSNYA</button>
         </div>
-      </div>
+      </main>
     </section>
 
-    <!-- ==================== SCREEN 4: FINAL RESULTS ==================== -->
-    <section id="screen-results" class="screen">
+    <!-- ==================== 4. FINAL RESULTS SCREEN ==================== -->
+    <section id="resultsScreen" class="screen">
       <div class="glass-card results-card">
-        <span class="pill-badge">🎓 KEPUTUSAN AKHIR CABARAN</span>
-        <h2 class="title-font" style="margin-top: 14px; font-size: 1.9rem; color: var(--text-main);">TAHNIAH, SAINTIS MUDA!</h2>
+        <div class="lab-badge">🏆 KEPUTUSAN AKHIR</div>
+        <h2 style="font-size:2rem; color:#4c1d95;">Tahniah, Saintis Muda!</h2>
 
-        <div class="final-score-ring">
-          <div class="final-score-num" id="res-total-score">0</div>
-          <div class="final-score-den">DARIPADA 100</div>
+        <div class="score-circle">
+          <div class="score-circle-inner">
+            <div id="finalScoreNum" class="score-big">0</div>
+            <div class="score-outof">daripada 100</div>
+          </div>
         </div>
 
-        <div class="performance-badge" id="res-performance-level">Cemerlang!</div>
+        <div id="perfBadge" class="perf-badge">Cemerlang!</div>
+        <p id="finalMessage" style="font-size:1rem; color:#475569; line-height:1.6; max-width:520px; margin:0 auto;"></p>
 
-        <div class="results-stats-grid">
-          <div class="stat-tile">
-            <strong id="res-correct-count" style="color: var(--success);">0</strong>
+        <div class="results-stats">
+          <div class="res-stat good">
+            <strong id="finalCorrectCount">0</strong>
             <span>Jawapan Betul</span>
           </div>
-          <div class="stat-tile">
-            <strong id="res-wrong-count" style="color: var(--danger);">0</strong>
+          <div class="res-stat bad">
+            <strong id="finalWrongCount">0</strong>
             <span>Jawapan Kurang Tepat</span>
-          </div>
-          <div class="stat-tile">
-            <strong>10</strong>
-            <span>Jumlah Soalan</span>
           </div>
         </div>
 
-        <p id="res-encouragement" style="font-size: 1.02rem; line-height: 1.6; color: var(--text-main); max-width: 580px; margin: 0 auto 26px;">
-          Teruskan semangat meneroka ilmu Biologi! Setiap eksperimen dan latihan mengukuhkan pemahaman anda tentang Mitosis dan Meiosis.
-        </p>
-
-        <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
-          <button id="btn-play-again" class="btn btn-primary">🔁 MAIN SEMULA</button>
-          <button id="btn-results-home" class="btn btn-soft">🏠 LAMAN UTAMA</button>
+        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btnPlayAgain">🔄 MAIN SEMULA</button>
+          <button class="btn btn-secondary" id="btnResultsHome">🏠 LAMAN UTAMA</button>
         </div>
       </div>
     </section>
-
   </div>
 
   <script>
-    /* =========================================================================
-       1. BIOLOGICAL SVG GENERATOR (Scientifically Accurate Illustrations)
-       ========================================================================= */
-    function getStructureSVG(type, customClass = "") {
-      switch (type) {
-        case "pole_left":
-          return `<svg viewBox="0 0 80 80" width="100%" height="100%" class="${customClass}">
-            <g transform="translate(40,40)">
-              <line x1="-22" y1="-22" x2="22" y2="22" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="3 3"/>
-              <line x1="-22" y1="22" x2="22" y2="-22" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="3 3"/>
-              <line x1="0" y1="-28" x2="0" y2="28" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="3 3"/>
-              <rect x="-11" y="-5" width="22" height="8" rx="3" fill="#d97706"/>
-              <rect x="-4" y="-11" width="8" height="22" rx="3" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
-            </g>
-          </svg>`;
-        case "pole_right":
-          return `<svg viewBox="0 0 80 80" width="100%" height="100%" class="${customClass}">
-            <g transform="translate(40,40)">
-              <line x1="-22" y1="-22" x2="22" y2="22" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="3 3"/>
-              <line x1="-22" y1="22" x2="22" y2="-22" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="3 3"/>
-              <line x1="-28" y1="0" x2="28" y2="0" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="3 3"/>
-              <rect x="-11" y="-4" width="22" height="8" rx="3" fill="#d97706"/>
-              <rect x="-4" y="-11" width="8" height="22" rx="3" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
-            </g>
-          </svg>`;
-        case "chromo_sister_blue":
-          // Two parallel sister chromatids joined at centromere
-          return `<svg viewBox="0 0 80 80" width="100%" height="100%" class="${customClass}">
-            <path d="M27 12 C33 28, 33 52, 27 68" stroke="#3b82f6" stroke-width="8" stroke-linecap="round" fill="none"/>
-            <path d="M53 12 C47 28, 47 52, 53 68" stroke="#3b82f6" stroke-width="8" stroke-linecap="round" fill="none"/>
-            <ellipse cx="40" cy="40" rx="10" ry="6" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
-          </svg>`;
-        case "chromo_sister_pink":
-          // Matching homologous partner (pink) with two sister chromatids joined at centromere
-          return `<svg viewBox="0 0 80 80" width="100%" height="100%" class="${customClass}">
-            <path d="M27 12 C33 28, 33 52, 27 68" stroke="#ec4899" stroke-width="8" stroke-linecap="round" fill="none"/>
-            <path d="M53 12 C47 28, 47 52, 53 68" stroke="#ec4899" stroke-width="8" stroke-linecap="round" fill="none"/>
-            <ellipse cx="40" cy="40" rx="10" ry="6" fill="#be185d" stroke="#ffffff" stroke-width="2"/>
-          </svg>`;
-        case "chromo_sister_purple":
-          return `<svg viewBox="0 0 80 80" width="100%" height="100%" class="${customClass}">
-            <path d="M28 14 C34 29, 34 51, 28 66" stroke="#8b5cf6" stroke-width="8" stroke-linecap="round" fill="none"/>
-            <path d="M52 14 C46 29, 46 51, 52 66" stroke="#8b5cf6" stroke-width="8" stroke-linecap="round" fill="none"/>
-            <ellipse cx="40" cy="40" rx="10" ry="6" fill="#5b21b6" stroke="#ffffff" stroke-width="2"/>
-          </svg>`;
-        case "chromatid_single_left":
-          // Separated single chromatid (V-shape pulled toward left pole)
-          return `<svg viewBox="0 0 80 80" width="100%" height="100%" class="${customClass}">
-            <path d="M56 16 L26 40 L56 64" stroke="#3b82f6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <circle cx="26" cy="40" r="6.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
-          </svg>`;
-        case "chromatid_single_right":
-          // Separated single chromatid (V-shape pulled toward right pole)
-          return `<svg viewBox="0 0 80 80" width="100%" height="100%" class="${customClass}">
-            <path d="M24 16 L54 40 L24 64" stroke="#3b82f6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <circle cx="54" cy="40" r="6.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
-          </svg>`;
-        case "spindle_fibre":
-          return `<svg viewBox="0 0 80 80" width="100%" height="100%" class="${customClass}">
-            <path d="M8 40 Q40 24 72 40" stroke="#7c4dff" stroke-width="3.5" stroke-dasharray="6 4" fill="none"/>
-            <path d="M8 40 L72 40" stroke="#4f7df3" stroke-width="3" fill="none"/>
-            <path d="M8 40 Q40 56 72 40" stroke="#7c4dff" stroke-width="3.5" stroke-dasharray="6 4" fill="none"/>
-            <circle cx="8" cy="40" r="4.5" fill="#f59e0b"/>
-            <circle cx="72" cy="40" r="4.5" fill="#7c4dff"/>
-          </svg>`;
-        case "distractor_nuclear_mem":
-          return `<svg viewBox="0 0 80 80" width="100%" height="100%" class="${customClass}">
-            <circle cx="40" cy="40" r="28" fill="rgba(167,243,208,0.25)" stroke="#059669" stroke-width="4" stroke-dasharray="8 5"/>
-            <circle cx="40" cy="40" r="9" fill="#10b981"/>
-          </svg>`;
-        case "distractor_chromatin":
-          return `<svg viewBox="0 0 80 80" width="100%" height="100%" class="${customClass}">
-            <path d="M20 45 C25 18, 55 20, 42 42 C30 62, 62 60, 56 32 C50 15, 22 30, 34 55" stroke="#64748b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-          </svg>`;
-        default:
-          return "";
-      }
-    }
-
-    /* =========================================================================
-       2. QUESTION BANK (5 Diagram Questions + 5 Exact New MCQ Questions)
-       ========================================================================= */
-    const DIAGRAM_QUESTIONS = [
-      {
-        id: "diag_1",
-        type: "diagram",
-        stageName: "Metafasa (Mitosis)",
-        prompt: "Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Metafasa dalam Mitosis.",
-        explanation: "Semasa Metafasa Mitosis, gentian gelendong memanjang dari kedua-dua kutub sel yang bertentangan dan melekat pada sentromer setiap kromosom. Semua kromosom (yang masih terdiri daripada dua kromatid saudara) tersusun secara individu dalam satu baris di satah khatulistiwa sel.",
-        solutionBullets: [
-          "Kutub Sel (Sentriol) berada di hujung kiri dan kanan sel.",
-          "Gentian Gelendong memanjang dari kutub sel dan berpaut pada sentromer kromosom.",
-          "Kromosom (dengan dua kromatid saudara) tersusun secara individu di satah khatulistiwa (tengah sel)."
-        ],
-        palette: [
-          { id: "p_pole_l", type: "pole_left", label: "Kutub Sel (Kiri)", sub: "Sentrosom bertentangan" },
-          { id: "p_pole_r", type: "pole_right", label: "Kutub Sel (Kanan)", sub: "Sentrosom bertentangan" },
-          { id: "p_spindle_1", type: "spindle_fibre", label: "Gentian Gelendong", sub: "Pautan kutub ke sentromer" },
-          { id: "p_spindle_2", type: "spindle_fibre", label: "Gentian Gelendong", sub: "Pautan kutub ke sentromer" },
-          { id: "p_chr_1", type: "chromo_sister_blue", label: "Kromosom (Kromatid Saudara)", sub: "Tersusun di khatulistiwa" },
-          { id: "p_chr_2", type: "chromo_sister_purple", label: "Kromosom (Kromatid Saudara)", sub: "Tersusun di khatulistiwa" },
-          { id: "p_dist_1", type: "distractor_nuclear_mem", label: "Membran Nukleus", sub: "Struktur pengganggu" }
-        ],
-        zones: [
-          { id: "z_pole_l", x: 38, y: 185, w: 74, h: 80, acceptedTypes: ["pole_left"], role: "pole" },
-          { id: "z_spindle_l", x: 124, y: 185, w: 125, h: 80, acceptedTypes: ["spindle_fibre"], role: "spindle", connectsTo: ["z_pole_l", "z_chr_top", "z_chr_bot"] },
-          { id: "z_chr_top", x: 266, y: 112, w: 88, h: 98, acceptedTypes: ["chromo_sister_blue", "chromo_sister_purple"], role: "chromosome" },
-          { id: "z_chr_bot", x: 266, y: 240, w: 88, h: 98, acceptedTypes: ["chromo_sister_blue", "chromo_sister_purple"], role: "chromosome" },
-          { id: "z_spindle_r", x: 371, y: 185, w: 125, h: 80, acceptedTypes: ["spindle_fibre"], role: "spindle", connectsTo: ["z_pole_r", "z_chr_top", "z_chr_bot"] },
-          { id: "z_pole_r", x: 508, y: 185, w: 74, h: 80, acceptedTypes: ["pole_right"], role: "pole" }
-        ]
-      },
-      {
-        id: "diag_2",
-        type: "diagram",
-        stageName: "Anafasa (Mitosis)",
-        prompt: "Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Anafasa dalam Mitosis.",
-        explanation: "Semasa Anafasa Mitosis, sentromer membahagi dua dan kromatid saudara berpisah. Setiap kromatid yang berpisah kini menjadi kromosom anak individu yang ditarik oleh gentian gelendong menuju ke kutub sel yang bertentangan.",
-        solutionBullets: [
-          "Kromatid saudara telah berpisah pada sentromer menjadi kromosom individu.",
-          "Kromosom anak bergerak menuju ke kutub kiri dan kutub kanan yang bertentangan.",
-          "Gentian gelendong memendek dan menarik setiap kromosom ke arah kutub masing-masing."
-        ],
-        palette: [
-          { id: "p_pole_l", type: "pole_left", label: "Kutub Sel (Kiri)", sub: "Kutub sasaran kiri" },
-          { id: "p_pole_r", type: "pole_right", label: "Kutub Sel (Kanan)", sub: "Kutub sasaran kanan" },
-          { id: "p_spindle_l", type: "spindle_fibre", label: "Gentian Gelendong", sub: "Menarik ke kutub kiri" },
-          { id: "p_spindle_r", type: "spindle_fibre", label: "Gentian Gelendong", sub: "Menarik ke kutub kanan" },
-          { id: "p_tid_l", type: "chromatid_single_left", label: "Kromatid Terpisah (Ke Kiri)", sub: "Kromosom anak ke kutub kiri" },
-          { id: "p_tid_r", type: "chromatid_single_right", label: "Kromatid Terpisah (Ke Kanan)", sub: "Kromosom anak ke kutub kanan" },
-          { id: "p_dist_sister", type: "chromo_sister_blue", label: "Kromatid Saudara Belum Berpisah", sub: "Struktur pengganggu" }
-        ],
-        zones: [
-          { id: "z_pole_l", x: 36, y: 185, w: 74, h: 80, acceptedTypes: ["pole_left"], role: "pole" },
-          { id: "z_spindle_l", x: 118, y: 185, w: 100, h: 80, acceptedTypes: ["spindle_fibre"], role: "spindle", connectsTo: ["z_pole_l", "z_tid_l"] },
-          { id: "z_tid_l", x: 224, y: 175, w: 80, h: 100, acceptedTypes: ["chromatid_single_left"], role: "chromosome" },
-          { id: "z_tid_r", x: 316, y: 175, w: 80, h: 100, acceptedTypes: ["chromatid_single_right"], role: "chromosome" },
-          { id: "z_spindle_r", x: 402, y: 185, w: 100, h: 80, acceptedTypes: ["spindle_fibre"], role: "spindle", connectsTo: ["z_pole_r", "z_tid_r"] },
-          { id: "z_pole_r", x: 510, y: 185, w: 74, h: 80, acceptedTypes: ["pole_right"], role: "pole" }
-        ]
-      },
-      {
-        id: "diag_3",
-        type: "diagram",
-        stageName: "Metafasa I (Meiosis)",
-        prompt: "Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Metafasa I dalam Meiosis.",
-        explanation: "Semasa Metafasa I Meiosis, pasangan kromosom homolog (bivalen/tetrad) tersusun secara berpasangan di satah khatulistiwa sel. Setiap kromosom homolog masih terdiri daripada dua kromatid saudara dan berpaut pada gentian gelendong dari kutub bertentangan.",
-        solutionBullets: [
-          "Kromosom homolog (warna biru dan merah jambu) tersusun secara berpasangan di satah khatulistiwa.",
-          "Setiap kromosom masih mengekalkan dua kromatid saudara yang bercantum pada sentromer.",
-          "Gentian gelendong dari kutub bertentangan berpaut pada setiap kromosom homolog dalam pasangan tersebut."
-        ],
-        palette: [
-          { id: "p_pole_l", type: "pole_left", label: "Kutub Sel (Kiri)", sub: "Kutub sel bertentangan" },
-          { id: "p_pole_r", type: "pole_right", label: "Kutub Sel (Kanan)", sub: "Kutub sel bertentangan" },
-          { id: "p_spindle_l", type: "spindle_fibre", label: "Gentian Gelendong", sub: "Pautan ke kromosom homolog kiri" },
-          { id: "p_spindle_r", type: "spindle_fibre", label: "Gentian Gelendong", sub: "Pautan ke kromosom homolog kanan" },
-          { id: "p_hom_blue", type: "chromo_sister_blue", label: "Kromosom Homolog (Paternal)", sub: "2 kromatid saudara" },
-          { id: "p_hom_pink", type: "chromo_sister_pink", label: "Kromosom Homolog (Maternal)", sub: "2 kromatid saudara" },
-          { id: "p_dist_chromatin", type: "distractor_chromatin", label: "Benang Kromatin", sub: "Struktur pengganggu" }
-        ],
-        zones: [
-          { id: "z_pole_l", x: 36, y: 185, w: 74, h: 80, acceptedTypes: ["pole_left"], role: "pole" },
-          { id: "z_spindle_l", x: 118, y: 185, w: 102, h: 80, acceptedTypes: ["spindle_fibre"], role: "spindle", connectsTo: ["z_pole_l", "z_hom_l"] },
-          { id: "z_hom_l", x: 226, y: 170, w: 80, h: 110, acceptedTypes: ["chromo_sister_blue", "chromo_sister_pink"], role: "chromosome" },
-          { id: "z_hom_r", x: 314, y: 170, w: 80, h: 110, acceptedTypes: ["chromo_sister_blue", "chromo_sister_pink"], role: "chromosome" },
-          { id: "z_spindle_r", x: 400, y: 185, w: 102, h: 80, acceptedTypes: ["spindle_fibre"], role: "spindle", connectsTo: ["z_pole_r", "z_hom_r"] },
-          { id: "z_pole_r", x: 510, y: 185, w: 74, h: 80, acceptedTypes: ["pole_right"], role: "pole" }
-        ]
-      },
-      {
-        id: "diag_4",
-        type: "diagram",
-        stageName: "Anafasa I (Meiosis)",
-        prompt: "Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Anafasa I dalam Meiosis.",
-        explanation: "Semasa Anafasa I Meiosis, pasangan kromosom homolog berpisah dan ditarik ke kutub sel yang bertentangan. Penting: kromatid saudara TIDAK berpisah pada peringkat ini dan masih kekal bercantum pada sentromer.",
-        solutionBullets: [
-          "Kromosom homolog berpisah menuju ke kutub kiri dan kutub kanan.",
-          "Setiap kromosom masih terdiri daripada DUA kromatid saudara yang bercantum pada sentromer.",
-          "Gentian gelendong memendek dan menarik kromosom homolog ke arah kutub masing-masing."
-        ],
-        palette: [
-          { id: "p_pole_l", type: "pole_left", label: "Kutub Sel (Kiri)", sub: "Kutub sasaran kiri" },
-          { id: "p_pole_r", type: "pole_right", label: "Kutub Sel (Kanan)", sub: "Kutub sasaran kanan" },
-          { id: "p_spindle_l", type: "spindle_fibre", label: "Gentian Gelendong", sub: "Menarik homolog ke kiri" },
-          { id: "p_spindle_r", type: "spindle_fibre", label: "Gentian Gelendong", sub: "Menarik homolog ke kanan" },
-          { id: "p_hom_blue", type: "chromo_sister_blue", label: "Kromosom Homolog (2 Kromatid)", sub: "Bergerak ke kutub" },
-          { id: "p_hom_pink", type: "chromo_sister_pink", label: "Kromosom Homolog (2 Kromatid)", sub: "Bergerak ke kutub" },
-          { id: "p_dist_single", type: "chromatid_single_left", label: "Kromatid Tunggal Terpisah", sub: "Struktur pengganggu" }
-        ],
-        zones: [
-          { id: "z_pole_l", x: 34, y: 185, w: 72, h: 80, acceptedTypes: ["pole_left"], role: "pole" },
-          { id: "z_spindle_l", x: 112, y: 185, w: 88, h: 80, acceptedTypes: ["spindle_fibre"], role: "spindle", connectsTo: ["z_pole_l", "z_hom_l"] },
-          { id: "z_hom_l", x: 204, y: 170, w: 82, h: 110, acceptedTypes: ["chromo_sister_blue", "chromo_sister_pink"], role: "chromosome" },
-          { id: "z_hom_r", x: 334, y: 170, w: 82, h: 110, acceptedTypes: ["chromo_sister_blue", "chromo_sister_pink"], role: "chromosome" },
-          { id: "z_spindle_r", x: 420, y: 185, w: 88, h: 80, acceptedTypes: ["spindle_fibre"], role: "spindle", connectsTo: ["z_pole_r", "z_hom_r"] },
-          { id: "z_pole_r", x: 514, y: 185, w: 72, h: 80, acceptedTypes: ["pole_right"], role: "pole" }
-        ]
-      },
-      {
-        id: "diag_5",
-        type: "diagram",
-        stageName: "Metafasa II (Meiosis)",
-        prompt: "Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Metafasa II dalam Meiosis.",
-        explanation: "Semasa Metafasa II Meiosis, kromosom (masing-masing masih mempunyai dua kromatid saudara) tersusun secara individu di satah khatulistiwa sel haploid. Gentian gelendong dari kedua-dua kutub berpaut pada sentromer setiap kromosom.",
-        solutionBullets: [
-          "Kromosom tersusun secara individu (satu barisan) di satah khatulistiwa sel.",
-          "Setiap kromosom masih terdiri daripada dua kromatid saudara.",
-          "Gentian gelendong memanjang dari kutub bertentangan dan berpaut pada sentromer kromosom."
-        ],
-        palette: [
-          { id: "p_pole_l", type: "pole_left", label: "Kutub Sel (Kiri)", sub: "Kutub sel bertentangan" },
-          { id: "p_pole_r", type: "pole_right", label: "Kutub Sel (Kanan)", sub: "Kutub sel bertentangan" },
-          { id: "p_spindle_l", type: "spindle_fibre", label: "Gentian Gelendong", sub: "Dari kutub kiri ke sentromer" },
-          { id: "p_spindle_r", type: "spindle_fibre", label: "Gentian Gelendong", sub: "Dari kutub kanan ke sentromer" },
-          { id: "p_chr_1", type: "chromo_sister_pink", label: "Kromosom (Kromatid Saudara)", sub: "Tersusun di satah khatulistiwa" },
-          { id: "p_chr_2", type: "chromo_sister_blue", label: "Kromosom (Kromatid Saudara)", sub: "Tersusun di satah khatulistiwa" },
-          { id: "p_dist_nuc", type: "distractor_nuclear_mem", label: "Membran Nukleus", sub: "Struktur pengganggu" }
-        ],
-        zones: [
-          { id: "z_pole_l", x: 38, y: 185, w: 74, h: 80, acceptedTypes: ["pole_left"], role: "pole" },
-          { id: "z_spindle_l", x: 124, y: 185, w: 125, h: 80, acceptedTypes: ["spindle_fibre"], role: "spindle", connectsTo: ["z_pole_l", "z_chr_top", "z_chr_bot"] },
-          { id: "z_chr_top", x: 266, y: 112, w: 88, h: 98, acceptedTypes: ["chromo_sister_pink", "chromo_sister_blue"], role: "chromosome" },
-          { id: "z_chr_bot", x: 266, y: 240, w: 88, h: 98, acceptedTypes: ["chromo_sister_pink", "chromo_sister_blue"], role: "chromosome" },
-          { id: "z_spindle_r", x: 371, y: 185, w: 125, h: 80, acceptedTypes: ["spindle_fibre"], role: "spindle", connectsTo: ["z_pole_r", "z_chr_top", "z_chr_bot"] },
-          { id: "z_pole_r", x: 508, y: 185, w: 74, h: 80, acceptedTypes: ["pole_right"], role: "pole" }
-        ]
-      }
-    ];
-
-    const MCQ_QUESTIONS = [
-      {
-        id: "mcq_1",
-        type: "mcq",
-        stageName: "Kuiz Konsep Mitosis",
-        prompt: "Di manakah proses mitosis berlaku pada tumbuhan?",
-        options: [
-          { key: "A", text: "Anter dan ovari" },
-          { key: "B", text: "Hujung akar dan pucuk tumbuhan" },
-          { key: "C", text: "Sel gamet jantan dan betina" },
-          { key: "D", text: "Kromosom homolog dalam ovul" }
-        ],
-        correctKey: "B",
-        explanation: "Mitosis berlaku dalam tisu meristem seperti di hujung akar dan pucuk tumbuhan."
-      },
-      {
-        id: "mcq_2",
-        type: "mcq",
-        stageName: "Kuiz Konsep Meiosis",
-        prompt: "Apakah peristiwa yang berlaku semasa peringkat Profasa I dalam meiosis?",
-        options: [
-          { key: "A", text: "Sentromer membahagi dua dan kromatid kembar berpisah." },
-          { key: "B", text: "Kromosom homolog tersusun di satah khatulistiwa." },
-          { key: "C", text: "Kromosom homolog berpasangan dan pindah silang berlaku." },
-          { key: "D", text: "Membran nukleus dan nukleolus terbentuk semula." }
-        ],
-        correctKey: "C",
-        explanation: "Pada Profasa I, kromosom homolog berpasangan dan pindah silang berlaku, iaitu pertukaran maklumat genetik antara kromosom homolog."
-      },
-      {
-        id: "mcq_3",
-        type: "mcq",
-        stageName: "Kuiz Hasil Meiosis",
-        prompt: "Berapakah bilangan sel anak yang terhasil melalui proses meiosis serta sifat genetiknya?",
-        options: [
-          { key: "A", text: "Dua sel anak yang seiras secara genetik." },
-          { key: "B", text: "Dua sel anak yang berbeza dari segi genetik." },
-          { key: "C", text: "Empat sel anak yang seiras secara genetik." },
-          { key: "D", text: "Empat sel anak yang tidak seiras dan mempunyai separuh bilangan kromosom sel induk." }
-        ],
-        correctKey: "D",
-        explanation: "Meiosis menghasilkan empat sel anak yang tidak seiras secara genetik. Setiap sel anak mengandungi separuh daripada bilangan kromosom sel induk."
-      },
-      {
-        id: "mcq_4",
-        type: "mcq",
-        stageName: "Perbandingan Mitosis & Meiosis",
-        prompt: "Antara berikut, yang manakah merupakan persamaan antara Mitosis dengan Meiosis?",
-        options: [
-          { key: "A", text: "Berlaku pindah silang." },
-          { key: "B", text: "Berlaku replikasi DNA." },
-          { key: "C", text: "Menghasilkan variasi genetik." },
-          { key: "D", text: "Bilangan kromosom sel anak separuh daripada sel induk." }
-        ],
-        correctKey: "B",
-        explanation: "Kedua-dua Mitosis dan Meiosis melibatkan proses replikasi DNA sebelum pembahagian nukleus bermula."
-      },
-      {
-        id: "mcq_5",
-        type: "mcq",
-        stageName: "Kepentingan Mitosis",
-        prompt: "Apakah kepentingan utama proses mitosis dalam menggantikan sel-sel yang rosak atau mati apabila kulit terluka?",
-        options: [
-          { key: "A", text: "Menghasilkan gamet untuk pembiakan seks." },
-          { key: "B", text: "Mengurangkan bilangan kromosom kepada separuh." },
-          { key: "C", text: "Menghasilkan sel baharu yang sama dengan sel induk." },
-          { key: "D", text: "Meningkatkan variasi genetik antara sel anak." }
-        ],
-        correctKey: "C",
-        explanation: "Mitosis menghasilkan sel baharu yang serupa secara genetik dengan sel induk bagi menggantikan sel yang rosak atau mati serta membantu pertumbuhan organisma."
-      }
-    ];
-
-    /* =========================================================================
-       3. GAME STATE & RANDOMIZED ALTERNATING SEQUENCE
-       ========================================================================= */
-    const state = {
-      sequence: [],
-      currentIndex: 0,
-      score: 0,
-      questionScores: new Array(10).fill(0),
-      questionAnswered: new Array(10).fill(false),
-      selectedMcqKey: null,
-      placements: {}, // zoneId -> { paletteId, type, label }
-      cameraActive: false,
-      cameraPaused: false,
-      useFallback: false,
-      calibrated: false,
-      calibChecks: { left: false, right: false, pinch: false },
-      mediapipeReady: false,
-      handsInstance: null,
-      cameraStream: null,
-      animFrameId: null,
-      // Independent hand states
-      hands: {
-        Left: {
-          visible: false,
-          x: 0,
-          y: 0,
-          rawX: 0,
-          rawY: 0,
-          isPinching: false,
-          pinchFrames: 0,
-          releaseFrames: 0,
-          grabbedItem: null, // { paletteId, type, label, fromZoneId }
-          cursorEl: null,
-          ghostEl: null
-        },
-        Right: {
-          visible: false,
-          x: 0,
-          y: 0,
-          rawX: 0,
-          rawY: 0,
-          isPinching: false,
-          pinchFrames: 0,
-          releaseFrames: 0,
-          grabbedItem: null,
-          cursorEl: null,
-          ghostEl: null
-        }
-      },
-      // Mouse/Touch fallback drag state
-      mouseDragItem: null
+    /* ============================================================
+       BIOLOGICAL SVG ILLUSTRATIONS (Scientifically Accurate)
+    ============================================================ */
+    const SVGS = {
+      pole: `
+        <svg viewBox="0 0 80 60">
+          <circle cx="40" cy="30" r="14" fill="#c084fc" opacity="0.35"/>
+          <rect x="33" y="18" width="6" height="24" rx="2" fill="#7e22ce"/>
+          <rect x="42" y="18" width="6" height="24" rx="2" fill="#9333ea" transform="rotate(20 45 30)"/>
+        </svg>`,
+      spindle: `
+        <svg viewBox="0 0 80 60">
+          <path d="M8 30 Q40 12 72 30" stroke="#7e22ce" stroke-width="3" fill="none" stroke-dasharray="5 3"/>
+          <path d="M8 30 Q40 30 72 30" stroke="#a855f7" stroke-width="3" fill="none"/>
+          <path d="M8 30 Q40 48 72 30" stroke="#c084fc" stroke-width="3" fill="none" stroke-dasharray="5 3"/>
+        </svg>`,
+      sisterChromBlue: `
+        <svg viewBox="0 0 80 60">
+          <path d="M26 10 Q38 28 26 50" stroke="#0284c7" stroke-width="7" stroke-linecap="round" fill="none"/>
+          <path d="M54 10 Q42 28 54 50" stroke="#0284c7" stroke-width="7" stroke-linecap="round" fill="none"/>
+          <circle cx="40" cy="30" r="6" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+        </svg>`,
+      sisterChromPink: `
+        <svg viewBox="0 0 80 60">
+          <path d="M26 10 Q38 28 26 50" stroke="#db2777" stroke-width="7" stroke-linecap="round" fill="none"/>
+          <path d="M54 10 Q42 28 54 50" stroke="#db2777" stroke-width="7" stroke-linecap="round" fill="none"/>
+          <circle cx="40" cy="30" r="6" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+        </svg>`,
+      singleChromLeft: `
+        <svg viewBox="0 0 80 60">
+          <path d="M52 12 L28 30 L52 48" stroke="#0284c7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle cx="28" cy="30" r="5" fill="#f59e0b"/>
+        </svg>`,
+      singleChromRight: `
+        <svg viewBox="0 0 80 60">
+          <path d="M28 12 L52 30 L28 48" stroke="#db2777" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle cx="52" cy="30" r="5" fill="#f59e0b"/>
+        </svg>`,
+      homologPair: `
+        <svg viewBox="0 0 80 60">
+          <path d="M16 12 Q25 30 16 48 M32 12 Q23 30 32 48" stroke="#0284c7" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+          <circle cx="24" cy="30" r="4" fill="#f59e0b"/>
+          <path d="M48 12 Q57 30 48 48 M64 12 Q55 30 64 48" stroke="#db2777" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+          <circle cx="56" cy="30" r="4" fill="#f59e0b"/>
+        </svg>`,
+      nucleusDistractor: `
+        <svg viewBox="0 0 80 60">
+          <circle cx="40" cy="30" r="20" fill="#e9d5ff" stroke="#7e22ce" stroke-width="3"/>
+          <circle cx="40" cy="30" r="7" fill="#a855f7"/>
+        </svg>`
     };
 
-    function shuffleArray(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
+    /* ============================================================
+       QUESTION BANK (5 Diagram + 5 Exact New MCQs)
+    ============================================================ */
+    const DIAGRAM_BANK = [
+      {
+        id: 'd1',
+        type: 'diagram',
+        title: 'Metafasa Mitosis',
+        task: 'Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Metafasa dalam Mitosis.',
+        zones: [
+          { id: 'z_pole_l', x: 14, y: 50, expected: 'pole' },
+          { id: 'z_sp_l', x: 32, y: 50, expected: 'spindle' },
+          { id: 'z_eq', x: 50, y: 50, expected: 'sisterChrom' },
+          { id: 'z_sp_r', x: 68, y: 50, expected: 'spindle' },
+          { id: 'z_pole_r', x: 86, y: 50, expected: 'pole' }
+        ],
+        options: [
+          { uid: 'o1', key: 'pole', label: 'Kutub Sel', svg: SVGS.pole },
+          { uid: 'o2', key: 'pole', label: 'Kutub Sel', svg: SVGS.pole },
+          { uid: 'o3', key: 'spindle', label: 'Gentian Gelendong', svg: SVGS.spindle },
+          { uid: 'o4', key: 'spindle', label: 'Gentian Gelendong', svg: SVGS.spindle },
+          { uid: 'o5', key: 'sisterChrom', label: 'Kromosom (Kromatid Saudara)', svg: SVGS.sisterChromBlue },
+          { uid: 'o6', key: 'homologPair', label: 'Pasangan Kromosom Homolog', svg: SVGS.homologPair },
+          { uid: 'o7', key: 'nucleus', label: 'Membran Nukleus', svg: SVGS.nucleusDistractor }
+        ],
+        spindlePairs: [['z_pole_l', 'z_eq'], ['z_pole_r', 'z_eq']],
+        explanation: 'Semasa Metafasa Mitosis, kromosom tersusun secara individu di satah khatulistiwa sel. Kromatid saudara masih bercantum pada sentromer, manakala gentian gelendong memanjang dari kedua-dua kutub sel dan melekat pada sentromer kromosom.',
+        revealLines: [
+          'Kiri & Kanan (Hujung): Kutub Sel.',
+          'Tengah (Satah Khatulistiwa): Kromosom (dua kromatid saudara bercantum pada sentromer).',
+          'Antara Kutub & Tengah: Gentian Gelendong yang melekat pada sentromer.'
+        ]
+      },
+      {
+        id: 'd2',
+        type: 'diagram',
+        title: 'Anafasa Mitosis',
+        task: 'Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Anafasa dalam Mitosis.',
+        zones: [
+          { id: 'z_pole_l', x: 14, y: 50, expected: 'pole' },
+          { id: 'z_c_l', x: 34, y: 50, expected: 'singleL' },
+          { id: 'z_sp_m', x: 50, y: 50, expected: 'spindle' },
+          { id: 'z_c_r', x: 66, y: 50, expected: 'singleR' },
+          { id: 'z_pole_r', x: 86, y: 50, expected: 'pole' }
+        ],
+        options: [
+          { uid: 'o1', key: 'pole', label: 'Kutub Sel', svg: SVGS.pole },
+          { uid: 'o2', key: 'pole', label: 'Kutub Sel', svg: SVGS.pole },
+          { uid: 'o3', key: 'singleL', label: 'Kromosom Anak (Kiri)', svg: SVGS.singleChromLeft },
+          { uid: 'o4', key: 'singleR', label: 'Kromosom Anak (Kanan)', svg: SVGS.singleChromRight },
+          { uid: 'o5', key: 'spindle', label: 'Gentian Gelendong', svg: SVGS.spindle },
+          { uid: 'o6', key: 'homologPair', label: 'Pasangan Kromosom Homolog', svg: SVGS.homologPair },
+          { uid: 'o7', key: 'nucleus', label: 'Membran Nukleus', svg: SVGS.nucleusDistractor }
+        ],
+        spindlePairs: [['z_pole_l', 'z_c_l'], ['z_pole_r', 'z_c_r']],
+        explanation: 'Semasa Anafasa Mitosis, sentromer membahagi dua dan kromatid saudara berpisah. Setiap kromatid yang berpisah menjadi kromosom individu dan ditarik oleh gentian gelendong ke kutub sel bertentangan.',
+        revealLines: [
+          'Kiri & Kanan (Hujung): Kutub Sel.',
+          'Berhampiran Kutub Kiri: Kromosom anak ditarik ke kiri.',
+          'Berhampiran Kutub Kanan: Kromosom anak ditarik ke kanan.',
+          'Tengah: Gentian Gelendong yang memendek.'
+        ]
+      },
+      {
+        id: 'd3',
+        type: 'diagram',
+        title: 'Metafasa I Meiosis',
+        task: 'Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Metafasa I dalam Meiosis.',
+        zones: [
+          { id: 'z_pole_l', x: 14, y: 50, expected: 'pole' },
+          { id: 'z_sp_l', x: 32, y: 50, expected: 'spindle' },
+          { id: 'z_eq', x: 50, y: 50, expected: 'homologPair' },
+          { id: 'z_sp_r', x: 68, y: 50, expected: 'spindle' },
+          { id: 'z_pole_r', x: 86, y: 50, expected: 'pole' }
+        ],
+        options: [
+          { uid: 'o1', key: 'pole', label: 'Kutub Sel', svg: SVGS.pole },
+          { uid: 'o2', key: 'pole', label: 'Kutub Sel', svg: SVGS.pole },
+          { uid: 'o3', key: 'spindle', label: 'Gentian Gelendong', svg: SVGS.spindle },
+          { uid: 'o4', key: 'spindle', label: 'Gentian Gelendong', svg: SVGS.spindle },
+          { uid: 'o5', key: 'homologPair', label: 'Pasangan Kromosom Homolog', svg: SVGS.homologPair },
+          { uid: 'o6', key: 'singleL', label: 'Kromatid Berpisah', svg: SVGS.singleChromLeft },
+          { uid: 'o7', key: 'nucleus', label: 'Membran Nukleus', svg: SVGS.nucleusDistractor }
+        ],
+        spindlePairs: [['z_pole_l', 'z_eq'], ['z_pole_r', 'z_eq']],
+        explanation: 'Semasa Metafasa I Meiosis, pasangan kromosom homolog tersusun bersama di satah khatulistiwa. Setiap kromosom homolog masih terdiri daripada dua kromatid saudara dan dilekatkan oleh gentian gelendong dari kutub bertentangan.',
+        revealLines: [
+          'Kiri & Kanan (Hujung): Kutub Sel.',
+          'Tengah (Satah Khatulistiwa): Pasangan Kromosom Homolog (berpasangan).',
+          'Antara Kutub & Tengah: Gentian Gelendong.'
+        ]
+      },
+      {
+        id: 'd4',
+        type: 'diagram',
+        title: 'Anafasa I Meiosis',
+        task: 'Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Anafasa I dalam Meiosis.',
+        zones: [
+          { id: 'z_pole_l', x: 14, y: 50, expected: 'pole' },
+          { id: 'z_h_l', x: 34, y: 50, expected: 'sisterChromBlue' },
+          { id: 'z_sp_m', x: 50, y: 50, expected: 'spindle' },
+          { id: 'z_h_r', x: 66, y: 50, expected: 'sisterChromPink' },
+          { id: 'z_pole_r', x: 86, y: 50, expected: 'pole' }
+        ],
+        options: [
+          { uid: 'o1', key: 'pole', label: 'Kutub Sel', svg: SVGS.pole },
+          { uid: 'o2', key: 'pole', label: 'Kutub Sel', svg: SVGS.pole },
+          { uid: 'o3', key: 'sisterChromBlue', label: 'Kromosom Homolog (Biru)', svg: SVGS.sisterChromBlue },
+          { uid: 'o4', key: 'sisterChromPink', label: 'Kromosom Homolog (Merah Jambu)', svg: SVGS.sisterChromPink },
+          { uid: 'o5', key: 'spindle', label: 'Gentian Gelendong', svg: SVGS.spindle },
+          { uid: 'o6', key: 'singleL', label: 'Kromatid Tunggal', svg: SVGS.singleChromLeft },
+          { uid: 'o7', key: 'nucleus', label: 'Membran Nukleus', svg: SVGS.nucleusDistractor }
+        ],
+        spindlePairs: [['z_pole_l', 'z_h_l'], ['z_pole_r', 'z_h_r']],
+        explanation: 'Semasa Anafasa I Meiosis, kromosom homolog berpisah dan bergerak ke kutub sel bertentangan. PENTING: Kromatid saudara masih kekal bercantum pada sentromernya dan TIDAK berpisah pada peringkat ini.',
+        revealLines: [
+          'Kiri & Kanan (Hujung): Kutub Sel.',
+          'Menuju Kutub Kiri: Kromosom homolog biru (kromatid saudara masih bercantum).',
+          'Menuju Kutub Kanan: Kromosom homolog merah jambu (kromatid saudara masih bercantum).',
+          'Tengah: Gentian Gelendong.'
+        ]
+      },
+      {
+        id: 'd5',
+        type: 'diagram',
+        title: 'Metafasa II Meiosis',
+        task: 'Susun struktur sel untuk menunjukkan keadaan kromosom semasa peringkat Metafasa II dalam Meiosis.',
+        zones: [
+          { id: 'z_pole_l', x: 14, y: 50, expected: 'pole' },
+          { id: 'z_sp_l', x: 32, y: 50, expected: 'spindle' },
+          { id: 'z_eq', x: 50, y: 50, expected: 'sisterChrom' },
+          { id: 'z_sp_r', x: 68, y: 50, expected: 'spindle' },
+          { id: 'z_pole_r', x: 86, y: 50, expected: 'pole' }
+        ],
+        options: [
+          { uid: 'o1', key: 'pole', label: 'Kutub Sel', svg: SVGS.pole },
+          { uid: 'o2', key: 'pole', label: 'Kutub Sel', svg: SVGS.pole },
+          { uid: 'o3', key: 'spindle', label: 'Gentian Gelendong', svg: SVGS.spindle },
+          { uid: 'o4', key: 'spindle', label: 'Gentian Gelendong', svg: SVGS.spindle },
+          { uid: 'o5', key: 'sisterChrom', label: 'Kromosom (Kromatid Saudara)', svg: SVGS.sisterChromPink },
+          { uid: 'o6', key: 'homologPair', label: 'Pasangan Kromosom Homolog', svg: SVGS.homologPair },
+          { uid: 'o7', key: 'nucleus', label: 'Membran Nukleus', svg: SVGS.nucleusDistractor }
+        ],
+        spindlePairs: [['z_pole_l', 'z_eq'], ['z_pole_r', 'z_eq']],
+        explanation: 'Semasa Metafasa II Meiosis, kromosom tersusun secara individu di satah khatulistiwa sel. Setiap kromosom masih terdiri daripada dua kromatid saudara dan gentian gelendong melekat pada sentromer dari kutub bertentangan.',
+        revealLines: [
+          'Kiri & Kanan (Hujung): Kutub Sel.',
+          'Tengah (Satah Khatulistiwa): Kromosom individu dengan dua kromatid saudara.',
+          'Antara Kutub & Tengah: Gentian Gelendong.'
+        ]
       }
-      return copy;
+    ];
+
+    const MCQ_BANK = [
+      {
+        id: 'm1',
+        type: 'mcq',
+        question: 'Di manakah proses mitosis berlaku pada tumbuhan?',
+        options: [
+          'Anter dan ovari',
+          'Hujung akar dan pucuk tumbuhan',
+          'Sel gamet jantan dan betina',
+          'Kromosom homolog dalam ovul'
+        ],
+        correctIndex: 1,
+        explanation: 'Mitosis berlaku dalam tisu meristem seperti di hujung akar dan pucuk tumbuhan.'
+      },
+      {
+        id: 'm2',
+        type: 'mcq',
+        question: 'Apakah peristiwa yang berlaku semasa peringkat Profasa I dalam meiosis?',
+        options: [
+          'Sentromer membahagi dua dan kromatid kembar berpisah.',
+          'Kromosom homolog tersusun di satah khatulistiwa.',
+          'Kromosom homolog berpasangan dan pindah silang berlaku.',
+          'Membran nukleus dan nukleolus terbentuk semula.'
+        ],
+        correctIndex: 2,
+        explanation: 'Pada Profasa I, kromosom homolog berpasangan dan pindah silang berlaku, iaitu pertukaran maklumat genetik antara kromosom homolog.'
+      },
+      {
+        id: 'm3',
+        type: 'mcq',
+        question: 'Berapakah bilangan sel anak yang terhasil melalui proses meiosis serta sifat genetiknya?',
+        options: [
+          'Dua sel anak yang seiras secara genetik.',
+          'Dua sel anak yang berbeza dari segi genetik.',
+          'Empat sel anak yang seiras secara genetik.',
+          'Empat sel anak yang tidak seiras dan mempunyai separuh bilangan kromosom sel induk.'
+        ],
+        correctIndex: 3,
+        explanation: 'Meiosis menghasilkan empat sel anak yang tidak seiras secara genetik. Setiap sel anak mengandungi separuh daripada bilangan kromosom sel induk.'
+      },
+      {
+        id: 'm4',
+        type: 'mcq',
+        question: 'Antara berikut, yang manakah merupakan persamaan antara Mitosis dengan Meiosis?',
+        options: [
+          'Berlaku pindah silang.',
+          'Berlaku replikasi DNA.',
+          'Menghasilkan variasi genetik.',
+          'Bilangan kromosom sel anak separuh daripada sel induk.'
+        ],
+        correctIndex: 1,
+        explanation: 'Kedua-dua Mitosis dan Meiosis melibatkan proses replikasi DNA sebelum pembahagian nukleus bermula.'
+      },
+      {
+        id: 'm5',
+        type: 'mcq',
+        question: 'Apakah kepentingan utama proses mitosis dalam menggantikan sel-sel yang rosak atau mati apabila kulit terluka?',
+        options: [
+          'Menghasilkan gamet untuk pembiakan seks.',
+          'Mengurangkan bilangan kromosom kepada separuh.',
+          'Menghasilkan sel baharu yang sama dengan sel induk.',
+          'Meningkatkan variasi genetik antara sel anak.'
+        ],
+        correctIndex: 2,
+        explanation: 'Mitosis menghasilkan sel baharu yang serupa secara genetik dengan sel induk bagi menggantikan sel yang rosak atau mati serta membantu pertumbuhan organisma.'
+      }
+    ];
+
+    /* ============================================================
+       GAME STATE
+    ============================================================ */
+    let gameQuestions = [];
+    let currentIndex = 0;
+    let totalScore = 0;
+    let correctQuestionsCount = 0;
+    let wrongQuestionsCount = 0;
+    let selectedMcqIndex = null;
+    let currentQuestionSubmitted = false;
+    let placements = {}; // { zoneId: optionObj }
+
+    // Camera & Hand Tracking State
+    let mediaStream = null;
+    let handsInstance = null;
+    let trackingActive = false;
+    let calibrationDone = false;
+    let fallbackMode = false;
+    let calibState = { left: false, right: false, pinch: false };
+
+    const handStates = {
+      left: { x: 0, y: 0, smoothX: 0, smoothY: 0, pinching: false, pinchFrames: 0, releaseFrames: 0, grabbedUid: null },
+      right: { x: 0, y: 0, smoothX: 0, smoothY: 0, pinching: false, pinchFrames: 0, releaseFrames: 0, grabbedUid: null }
+    };
+    let mouseDragUid = null;
+    let mouseDragOriginZone = null;
+
+    /* ============================================================
+       DOM ELEMENTS
+    ============================================================ */
+    const screens = {
+      landing: document.getElementById('landingScreen'),
+      game: document.getElementById('gameScreen'),
+      results: document.getElementById('resultsScreen')
+    };
+
+    const cursorLeftEl = document.getElementById('cursorLeft');
+    const cursorRightEl = document.getElementById('cursorRight');
+    const landingCamStatus = document.getElementById('landingCamStatus');
+    const headerCamStatus = document.getElementById('headerCamStatus');
+    const webcamVideo = document.getElementById('webcamVideo');
+    const calibVideo = document.getElementById('calibVideo');
+
+    /* ============================================================
+       UTILITIES
+    ============================================================ */
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.remove('active'));
+      screens[name].classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function buildAlternatingSequence() {
-      const shuffledDiagrams = shuffleArray(DIAGRAM_QUESTIONS);
-      const shuffledMcqs = shuffleArray(MCQ_QUESTIONS);
+      const dShuf = shuffle(DIAGRAM_BANK);
+      const mShuf = shuffle(MCQ_BANK);
       const seq = [];
       for (let i = 0; i < 5; i++) {
-        seq.push(shuffledDiagrams[i]); // Q1, Q3, Q5, Q7, Q9
-        seq.push(shuffledMcqs[i]);     // Q2, Q4, Q6, Q8, Q10
+        seq.push(dShuf[i]); // 1, 3, 5, 7, 9
+        seq.push(mShuf[i]); // 2, 4, 6, 8, 10
       }
-      state.sequence = seq;
-      state.currentIndex = 0;
-      state.score = 0;
-      state.questionScores = new Array(10).fill(0);
-      state.questionAnswered = new Array(10).fill(false);
+      return seq;
     }
 
-    /* =========================================================================
-       4. SCREEN NAVIGATION & CAMERA CONTROL
-       ========================================================================= */
-    function showScreen(screenId) {
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.getElementById(screenId).classList.add("active");
-
-      if (screenId !== "screen-game") {
-        hideHandCursors();
-      }
-    }
-
-    function hideHandCursors() {
-      ["cursor-left", "cursor-right", "drag-ghost-left", "drag-ghost-right"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.style.display = "none";
-      });
-    }
-
-    async function initCameraAndMediaPipe() {
-      const statusDot = document.getElementById("landing-cam-dot");
-      const statusText = document.getElementById("landing-cam-text");
-
+    /* ============================================================
+       CAMERA & MEDIAPIPE HANDS
+    ============================================================ */
+    async function initCamera() {
+      if (mediaStream) return true;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        statusDot.className = "status-dot err";
-        statusText.textContent = "Pelayar tidak menyokong akses kamera. Mod Mouse / Sentuhan (Alternatif) tersedia.";
-        state.useFallback = true;
+        updateCamStatus('error', 'Pelayar tidak menyokong akses kamera. Sila guna Mod Mouse / Sentuhan.');
+        fallbackMode = true;
         return false;
       }
-
-      if (typeof Hands === "undefined") {
-        statusDot.className = "status-dot warn";
-        statusText.textContent = "Pustaka penjejakan tangan tidak dapat dimuatkan. Mod Mouse / Sentuhan (Alternatif) aktif.";
-        state.useFallback = true;
-        return false;
-      }
-
       try {
-        statusText.textContent = "Meminta kebenaran kamera...";
-        if (!state.cameraStream) {
-          state.cameraStream = await navigator.mediaDevices.getUserMedia({
-            video: { width: 640, height: 480, facingMode: "user" },
-            audio: false
-          });
-        }
-
-        const calibVid = document.getElementById("calib-video");
-        const gameVid = document.getElementById("game-video");
-        calibVid.srcObject = state.cameraStream;
-        gameVid.srcObject = state.cameraStream;
-        await calibVid.play();
-        await gameVid.play();
-
-        if (!state.handsInstance) {
-          state.handsInstance = new Hands({
-            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
-          });
-          state.handsInstance.setOptions({
-            maxNumHands: 2,
-            modelComplexity: 1,
-            minDetectionConfidence: 0.65,
-            minTrackingConfidence: 0.62
-          });
-          state.handsInstance.onResults(onMediaPipeResults);
-        }
-
-        state.mediapipeReady = true;
-        state.cameraActive = true;
-        state.useFallback = false;
-        statusDot.className = "status-dot ready";
-        statusText.textContent = "Status Kamera: Aktif & Sedia untuk Penjejakan Tangan!";
-        startTrackingLoop();
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
+          audio: false
+        });
+        webcamVideo.srcObject = mediaStream;
+        calibVideo.srcObject = mediaStream;
+        updateCamStatus('ready', '📷 Kamera diaktifkan & sedia digunakan!');
+        fallbackMode = false;
+        setupMediaPipe();
         return true;
       } catch (err) {
-        console.warn("Camera access error:", err);
-        statusDot.className = "status-dot err";
-        statusText.textContent = "Akses kamera ditolak atau tidak ditemui. Mod Mouse / Sentuhan (Alternatif) boleh digunakan.";
-        state.useFallback = true;
+        updateCamStatus('error', 'Akses kamera ditolak / tiada kamera. Mod Mouse / Sentuhan diaktifkan.');
+        fallbackMode = true;
         return false;
       }
     }
 
-    function startTrackingLoop() {
-      if (state.animFrameId) cancelAnimationFrame(state.animFrameId);
+    function updateCamStatus(type, msg) {
+      landingCamStatus.className = 'cam-landing-status ' + (type === 'ready' ? 'ready' : type === 'error' ? 'error' : '');
+      landingCamStatus.textContent = msg;
 
-      async function processFrame() {
-        const isCalib = document.getElementById("screen-calibration").classList.contains("active");
-        const isGame = document.getElementById("screen-game").classList.contains("active");
-        const currentQ = state.sequence[state.currentIndex];
-        const isDiagramTurn = isGame && currentQ && currentQ.type === "diagram";
-
-        if (state.cameraActive && !state.cameraPaused && state.mediapipeReady && (isCalib || isDiagramTurn)) {
-          const activeVideo = isCalib ? document.getElementById("calib-video") : document.getElementById("game-video");
-          if (activeVideo && activeVideo.readyState >= 2) {
-            try {
-              await state.handsInstance.send({ image: activeVideo });
-            } catch (e) {
-              // Ignore transient frame errors
-            }
-          }
-        }
-        state.animFrameId = requestAnimationFrame(processFrame);
+      if (type === 'ready') {
+        headerCamStatus.className = 'stat-pill cam-status active-hand';
+        headerCamStatus.textContent = '🖐️ Kamera & Tangan Aktif';
+      } else if (type === 'paused') {
+        headerCamStatus.className = 'stat-pill cam-status';
+        headerCamStatus.textContent = '🖱️ Mod MCQ (Kamera Dijeda)';
+      } else {
+        headerCamStatus.className = 'stat-pill cam-status fallback';
+        headerCamStatus.textContent = '🖱️ Mod Mouse / Sentuhan';
       }
-
-      state.animFrameId = requestAnimationFrame(processFrame);
     }
 
-    function pauseCameraForMcq() {
-      state.cameraPaused = true;
-      hideHandCursors();
+    function setupMediaPipe() {
+      if (handsInstance || typeof Hands === 'undefined') return;
+      handsInstance = new Hands({
+        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+      });
+      handsInstance.setOptions({
+        maxNumHands: 2,
+        modelComplexity: 1,
+        minDetectionConfidence: 0.65,
+        minTrackingConfidence: 0.6
+      });
+      handsInstance.onResults(onHandResults);
     }
 
-    function resumeCameraForDiagram() {
-      state.cameraPaused = false;
-      updateTrackingBanner();
+    let rafRunning = false;
+    async function processVideoFrame() {
+      if (!trackingActive || !mediaStream || !handsInstance) {
+        rafRunning = false;
+        return;
+      }
+      rafRunning = true;
+      const vid = document.getElementById('calibModal').classList.contains('active') ? calibVideo : webcamVideo;
+      if (vid.readyState >= 2) {
+        try {
+          await handsInstance.send({ image: vid });
+        } catch (e) {}
+      }
+      requestAnimationFrame(processVideoFrame);
     }
 
-    /* =========================================================================
-       5. REAL-TIME HAND TRACKING & PINCH-DRAG-DROP ENGINE
-       ========================================================================= */
-    function onMediaPipeResults(results) {
-      const isCalib = document.getElementById("screen-calibration").classList.contains("active");
-      const canvas = isCalib ? document.getElementById("calib-canvas") : document.getElementById("game-canvas");
-      const video = isCalib ? document.getElementById("calib-video") : document.getElementById("game-video");
+    function startHandTracking() {
+      if (fallbackMode || !mediaStream) return;
+      trackingActive = true;
+      if (!rafRunning) processVideoFrame();
+      updateCamStatus('ready');
+    }
 
-      if (!canvas || !video) return;
-      canvas.width = video.videoWidth || 640;
-      canvas.height = video.videoHeight || 480;
-      const ctx = canvas.getContext("2d");
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    function pauseHandTracking() {
+      trackingActive = false;
+      cursorLeftEl.style.display = 'none';
+      cursorRightEl.style.display = 'none';
+      releaseHandObject('left');
+      releaseHandObject('right');
+    }
 
-      // Reset visibility before reading current frame
-      state.hands.Left.visible = false;
-      state.hands.Right.visible = false;
+    function onHandResults(results) {
+      if (!trackingActive) return;
+      const inCalib = document.getElementById('calibModal').classList.contains('active');
+      const seen = { left: false, right: false };
 
       if (results.multiHandLandmarks && results.multiHandedness) {
         for (let i = 0; i < results.multiHandLandmarks.length; i++) {
-          const landmarks = results.multiHandLandmarks[i];
-          const rawLabel = results.multiHandedness[i].label; // MediaPipe label
-          // Mirror-aware hand mapping so user's physical left hand maps to Left
-          const handSide = rawLabel === "Left" ? "Right" : "Left";
-          const handObj = state.hands[handSide];
-          if (!handObj) continue;
+          const lm = results.multiHandLandmarks[i];
+          const label = results.multiHandedness[i].label;
+          // Mirrored video mapping
+          const key = label === 'Left' ? 'right' : 'left';
+          seen[key] = true;
 
-          handObj.visible = true;
+          const thumbTip = lm[4];
+          const indexTip = lm[8];
+          const dist = Math.hypot(thumbTip.x - indexTip.x, thumbTip.y - indexTip.y);
 
-          // Draw skeleton preview on webcam canvas
-          drawHandSkeleton(ctx, landmarks, canvas.width, canvas.height, handSide === "Left" ? "#3b82f6" : "#ec4899");
+          const rawX = (1 - indexTip.x) * window.innerWidth;
+          const rawY = indexTip.y * window.innerHeight;
+          const hs = handStates[key];
+          hs.smoothX = hs.smoothX ? hs.smoothX * 0.65 + rawX * 0.35 : rawX;
+          hs.smoothY = hs.smoothY ? hs.smoothY * 0.65 + rawY * 0.35 : rawY;
 
-          // Landmark 4 = Thumb tip, Landmark 8 = Index finger tip
-          const thumb = landmarks[4];
-          const index = landmarks[8];
-          const wrist = landmarks[0];
-          const middleMcp = landmarks[9];
+          // Update cursor UI
+          const curEl = key === 'left' ? cursorLeftEl : cursorRightEl;
+          curEl.style.display = 'flex';
+          curEl.style.left = hs.smoothX + 'px';
+          curEl.style.top = hs.smoothY + 'px';
 
-          // Midpoint between thumb & index (mirrored X for screen coordinates)
-          const midX = 1 - ((thumb.x + index.x) / 2);
-          const midY = (thumb.y + index.y) / 2;
+          // Pinch debounce
+          const isClose = dist < 0.055;
+          if (isClose) {
+            hs.pinchFrames++;
+            hs.releaseFrames = 0;
+          } else {
+            hs.releaseFrames++;
+            hs.pinchFrames = 0;
+          }
 
-          // Normalized pinch distance relative to hand size (wrist to middle MCP)
-          const handScale = Math.hypot(wrist.x - middleMcp.x, wrist.y - middleMcp.y) || 0.15;
-          const pinchDist = Math.hypot(thumb.x - index.x, thumb.y - index.y) / handScale;
-
-          // Hysteresis + debounce to avoid flicker & accidental drops
-          const PINCH_START_THRESH = 0.34;
-          const PINCH_RELEASE_THRESH = 0.48;
-
-          let nextPinch = handObj.isPinching;
-          if (!handObj.isPinching) {
-            if (pinchDist < PINCH_START_THRESH) {
-              handObj.pinchFrames++;
-              if (handObj.pinchFrames >= 2) {
-                nextPinch = true;
-                handObj.releaseFrames = 0;
-              }
+          if (!hs.pinching && hs.pinchFrames >= 2) {
+            hs.pinching = true;
+            curEl.classList.add('pinching');
+            if (inCalib) {
+              calibState.pinch = true;
+              document.getElementById('chkPinch').classList.add('done');
             } else {
-              handObj.pinchFrames = 0;
+              tryGrabWithHand(key);
             }
-          } else {
-            if (pinchDist > PINCH_RELEASE_THRESH) {
-              handObj.releaseFrames++;
-              if (handObj.releaseFrames >= 3) {
-                nextPinch = false;
-                handObj.pinchFrames = 0;
-              }
-            } else {
-              handObj.releaseFrames = 0;
+          } else if (hs.pinching && hs.releaseFrames >= 3) {
+            hs.pinching = false;
+            curEl.classList.remove('pinching');
+            if (!inCalib) {
+              releaseHandObject(key);
             }
           }
 
-          // Map normalized camera coords (with slight edge margin) to viewport pixels
-          const pad = 0.08;
-          const normX = Math.min(1, Math.max(0, (midX - pad) / (1 - 2 * pad)));
-          const normY = Math.min(1, Math.max(0, (midY - pad) / (1 - 2 * pad)));
-
-          const targetX = normX * window.innerWidth;
-          const targetY = normY * window.innerHeight;
-
-          // Exponential smoothing to reduce cursor jitter
-          const smoothFactor = 0.38;
-          if (handObj.x === 0 && handObj.y === 0) {
-            handObj.x = targetX;
-            handObj.y = targetY;
-          } else {
-            handObj.x += (targetX - handObj.x) * smoothFactor;
-            handObj.y += (targetY - handObj.y) * smoothFactor;
+          if (inCalib) {
+            calibState[key] = true;
+            document.getElementById(key === 'left' ? 'chkLeft' : 'chkRight').classList.add('done');
+          } else if (hs.pinching && hs.grabbedUid) {
+            moveGrabbedElement(hs.grabbedUid, hs.smoothX, hs.smoothY);
           }
-
-          if (isCalib) {
-            updateCalibrationChecks(handSide, nextPinch);
-          } else {
-            handleHandGestureStep(handSide, handObj, nextPinch);
-          }
-
-          handObj.isPinching = nextPinch;
         }
       }
 
-      // Update cursors & ghosts on screen during diagram questions
-      if (!isCalib && !state.useFallback && !state.cameraPaused) {
-        updateHandCursorsUI();
+      if (!seen.left) cursorLeftEl.style.display = 'none';
+      if (!seen.right) cursorRightEl.style.display = 'none';
+    }
+
+    function tryGrabWithHand(handKey) {
+      if (currentQuestionSubmitted) return;
+      const hs = handStates[handKey];
+      const otherKey = handKey === 'left' ? 'right' : 'left';
+      const elAtPoint = document.elementsFromPoint(hs.smoothX, hs.smoothY)
+        .find(el => el.classList && el.classList.contains('struct-item'));
+
+      if (!elAtPoint) return;
+      const uid = elAtPoint.dataset.uid;
+      // Prevent both hands grabbing same object
+      if (handStates[otherKey].grabbedUid === uid) return;
+
+      // If inside a drop zone, remove from placements first so it can be repositioned
+      const parentZone = elAtPoint.closest('.drop-zone');
+      if (parentZone) {
+        delete placements[parentZone.dataset.zoneId];
+        updateSpindleEffects();
+      }
+
+      hs.grabbedUid = uid;
+      elAtPoint.classList.add('grabbed');
+      document.body.appendChild(elAtPoint);
+      moveGrabbedElement(uid, hs.smoothX, hs.smoothY);
+    }
+
+    function moveGrabbedElement(uid, x, y) {
+      const el = document.querySelector(`.struct-item[data-uid="${uid}"]`);
+      if (!el) return;
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      highlightDropZoneAt(x, y);
+    }
+
+    function highlightDropZoneAt(x, y) {
+      document.querySelectorAll('.drop-zone').forEach(z => {
+        const r = z.getBoundingClientRect();
+        const inside = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+        z.classList.toggle('highlight', inside);
+      });
+    }
+
+    function releaseHandObject(handKey) {
+      const hs = handStates[handKey];
+      if (!hs.grabbedUid) return;
+      const uid = hs.grabbedUid;
+      hs.grabbedUid = null;
+      dropElementAt(uid, hs.smoothX, hs.smoothY);
+    }
+
+    function dropElementAt(uid, x, y) {
+      const el = document.querySelector(`.struct-item[data-uid="${uid}"]`);
+      if (!el) return;
+      el.classList.remove('grabbed');
+      el.style.left = '';
+      el.style.top = '';
+
+      let targetZone = null;
+      document.querySelectorAll('.drop-zone').forEach(z => {
+        z.classList.remove('highlight');
+        const r = z.getBoundingClientRect();
+        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+          targetZone = z;
+        }
+      });
+
+      const q = gameQuestions[currentIndex];
+      const optObj = q && q.options ? q.options.find(o => o.uid === uid) : null;
+
+      if (targetZone && optObj) {
+        const zId = targetZone.dataset.zoneId;
+        // If zone already occupied, return previous item to pool
+        if (placements[zId]) {
+          const prevEl = targetZone.querySelector('.struct-item');
+          if (prevEl) document.getElementById('structurePool').appendChild(prevEl);
+        }
+        targetZone.appendChild(el);
+        placements[zId] = optObj;
       } else {
-        hideHandCursors();
+        // Return cleanly to pool
+        document.getElementById('structurePool').appendChild(el);
       }
+      updateSpindleEffects();
     }
 
-    function drawHandSkeleton(ctx, landmarks, w, h, color) {
-      const connections = [
-        [0,1],[1,2],[2,3],[3,4],
-        [0,5],[5,6],[6,7],[7,8],
-        [5,9],[9,10],[10,11],[11,12],
-        [9,13],[13,14],[14,15],[15,16],
-        [13,17],[17,18],[18,19],[19,20],[0,17]
-      ];
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2.5;
-      connections.forEach(([a, b]) => {
-        ctx.beginPath();
-        ctx.moveTo(landmarks[a].x * w, landmarks[a].y * h);
-        ctx.lineTo(landmarks[b].x * w, landmarks[b].y * h);
-        ctx.stroke();
-      });
+    function updateSpindleEffects() {
+      const svg = document.getElementById('spindleFxSvg');
+      svg.innerHTML = '';
+      const q = gameQuestions[currentIndex];
+      if (!q || q.type !== 'diagram') return;
 
-      [4, 8].forEach(idx => {
-        ctx.fillStyle = "#facc15";
-        ctx.beginPath();
-        ctx.arc(landmarks[idx].x * w, landmarks[idx].y * h, 6, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    }
+      q.spindlePairs.forEach(([idA, idB]) => {
+        const zA = q.zones.find(z => z.id === idA);
+        const zB = q.zones.find(z => z.id === idB);
+        if (!zA || !zB) return;
 
-    function updateCalibrationChecks(handSide, isPinching) {
-      if (handSide === "Left" && !state.calibChecks.left) {
-        state.calibChecks.left = true;
-        const el = document.getElementById("chk-left");
-        el.classList.add("ok");
-        el.textContent = "✅ Tangan Kiri Dikesan";
-      }
-      if (handSide === "Right" && !state.calibChecks.right) {
-        state.calibChecks.right = true;
-        const el = document.getElementById("chk-right");
-        el.classList.add("ok");
-        el.textContent = "✅ Tangan Kanan Dikesan";
-      }
-      if (isPinching && !state.calibChecks.pinch) {
-        state.calibChecks.pinch = true;
-        const el = document.getElementById("chk-pinch");
-        el.classList.add("ok");
-        el.textContent = "✅ Gerakan Cubitan Dikesan";
-      }
-    }
-
-    function handleHandGestureStep(handSide, handObj, nextPinch) {
-      const currentQ = state.sequence[state.currentIndex];
-      if (!currentQ || currentQ.type !== "diagram") return;
-
-      const wasPinching = handObj.isPinching;
-
-      // STEP 1: PINCH TO GRAB (Edge transition: open -> pinch)
-      if (!wasPinching && nextPinch && !handObj.grabbedItem) {
-        const hit = findGrabbableAtPoint(handObj.x, handObj.y);
-        if (hit && !isItemAlreadyGrabbed(hit.paletteId)) {
-          handObj.grabbedItem = hit;
-          if (hit.fromZoneId) {
-            delete state.placements[hit.fromZoneId];
-            renderDropZones();
-            renderPalette();
-          } else {
-            renderPalette();
-          }
-        }
-      }
-
-      // STEP 2: DRAG THE OBJECT (While pinch is maintained)
-      if (nextPinch && handObj.grabbedItem) {
-        highlightHoveredDropZone(handObj.x, handObj.y);
-      }
-
-      // STEP 3: DROP THE OBJECT (Edge transition: pinch -> open)
-      if (wasPinching && !nextPinch && handObj.grabbedItem) {
-        const droppedItem = handObj.grabbedItem;
-        handObj.grabbedItem = null;
-        clearDropZoneHighlights();
-
-        const targetZone = findDropZoneAtPoint(handObj.x, handObj.y);
-        if (targetZone) {
-          // Place neatly inside the chosen answer box
-          state.placements[targetZone.id] = {
-            paletteId: droppedItem.paletteId,
-            type: droppedItem.type,
-            label: droppedItem.label
-          };
-        }
-        // If outside any valid box, item automatically returns to Section A palette
-        renderDropZones();
-        renderPalette();
-      }
-    }
-
-    function isItemAlreadyGrabbed(paletteId) {
-      return (
-        (state.hands.Left.grabbedItem && state.hands.Left.grabbedItem.paletteId === paletteId) ||
-        (state.hands.Right.grabbedItem && state.hands.Right.grabbedItem.paletteId === paletteId)
-      );
-    }
-
-    function findGrabbableAtPoint(x, y) {
-      // First check placed items inside cell drop zones (allows repositioning)
-      const zoneEls = document.querySelectorAll(".drop-zone.occupied");
-      for (const zEl of zoneEls) {
-        const rect = zEl.getBoundingClientRect();
-        if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
-          const zoneId = zEl.dataset.zoneId;
-          const placed = state.placements[zoneId];
-          if (placed) {
-            return { ...placed, fromZoneId: zoneId };
-          }
-        }
-      }
-
-      // Next check Section A palette cards
-      const cardEls = document.querySelectorAll(".struct-card:not(.placed-in-palette)");
-      for (const cEl of cardEls) {
-        const rect = cEl.getBoundingClientRect();
-        if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
-          return {
-            paletteId: cEl.dataset.paletteId,
-            type: cEl.dataset.type,
-            label: cEl.dataset.label,
-            fromZoneId: null
-          };
-        }
-      }
-      return null;
-    }
-
-    function findDropZoneAtPoint(x, y) {
-      const currentQ = state.sequence[state.currentIndex];
-      if (!currentQ || currentQ.type !== "diagram") return null;
-
-      const zoneEls = document.querySelectorAll(".drop-zone");
-      for (const zEl of zoneEls) {
-        const rect = zEl.getBoundingClientRect();
-        // Generous 12px tolerance around box edges for comfortable hand drop
-        if (x >= rect.left - 12 && x <= rect.right + 12 && y >= rect.top - 12 && y <= rect.bottom + 12) {
-          const zId = zEl.dataset.zoneId;
-          return currentQ.zones.find(z => z.id === zId) || null;
-        }
-      }
-      return null;
-    }
-
-    function highlightHoveredDropZone(x, y) {
-      clearDropZoneHighlights();
-      const target = findDropZoneAtPoint(x, y);
-      if (target) {
-        const el = document.querySelector(`.drop-zone[data-zone-id="${target.id}"]`);
-        if (el) el.classList.add("hover-target");
-      }
-    }
-
-    function clearDropZoneHighlights() {
-      document.querySelectorAll(".drop-zone.hover-target").forEach(el => el.classList.remove("hover-target"));
-    }
-
-    function updateHandCursorsUI() {
-      ["Left", "Right"].forEach(side => {
-        const h = state.hands[side];
-        const cursorEl = document.getElementById(side === "Left" ? "cursor-left" : "cursor-right");
-        const ghostEl = document.getElementById(side === "Left" ? "drag-ghost-left" : "drag-ghost-right");
-
-        if (h.visible) {
-          cursorEl.style.display = "flex";
-          cursorEl.style.left = `${h.x}px`;
-          cursorEl.style.top = `${h.y}px`;
-          cursorEl.classList.toggle("pinching", h.isPinching);
-        } else {
-          cursorEl.style.display = "none";
-        }
-
-        if (h.grabbedItem) {
-          ghostEl.style.display = "flex";
-          ghostEl.style.left = `${h.x}px`;
-          ghostEl.style.top = `${h.y}px`;
-          ghostEl.innerHTML = `${getStructureSVG(h.grabbedItem.type)}<span>${h.grabbedItem.label}</span>`;
-        } else {
-          ghostEl.style.display = "none";
+        const pA = placements[idA];
+        const pB = placements[idB];
+        // Show glowing spindle line if both connected slots are filled
+        if (pA && pB) {
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', (zA.x / 100) * 640);
+          line.setAttribute('y1', (zA.y / 100) * 400);
+          line.setAttribute('x2', (zB.x / 100) * 640);
+          line.setAttribute('y2', (zB.y / 100) * 400);
+          line.setAttribute('class', 'spindle-connected');
+          svg.appendChild(line);
         }
       });
     }
 
-    /* =========================================================================
-       6. DIAGRAM RENDERING & MOUSE/TOUCH FALLBACK
-       ========================================================================= */
-    function renderDiagramQuestion(q) {
-      document.getElementById("view-diagram").style.display = "grid";
-      document.getElementById("view-mcq").style.display = "none";
-      document.getElementById("q-type-badge").className = "q-type-tag tag-diagram";
-      document.getElementById("q-type-badge").textContent = "AKTIVITI 1: SUAIKAN RAJAH (10 MARKAH)";
-      document.getElementById("q-prompt-text").textContent = q.prompt;
-      document.getElementById("q-stage-pill").textContent = `🔬 ${q.stageName}`;
+    /* ============================================================
+       MOUSE / TOUCH FALLBACK DRAG & DROP
+    ============================================================ */
+    function bindMouseDrag(el) {
+      el.addEventListener('pointerdown', (e) => {
+        if (currentQuestionSubmitted) return;
+        e.preventDefault();
+        const uid = el.dataset.uid;
+        mouseDragUid = uid;
+        const parentZone = el.closest('.drop-zone');
+        mouseDragOriginZone = parentZone ? parentZone.dataset.zoneId : null;
+        if (mouseDragOriginZone) {
+          delete placements[mouseDragOriginZone];
+          updateSpindleEffects();
+        }
+        el.classList.add('grabbed');
+        document.body.appendChild(el);
+        moveGrabbedElement(uid, e.clientX, e.clientY);
+      });
+    }
 
-      state.placements = {};
-      state.hands.Left.grabbedItem = null;
-      state.hands.Right.grabbedItem = null;
+    window.addEventListener('pointermove', (e) => {
+      if (!mouseDragUid) return;
+      moveGrabbedElement(mouseDragUid, e.clientX, e.clientY);
+    });
 
-      if (!state.useFallback && state.cameraActive) {
-        resumeCameraForDiagram();
+    window.addEventListener('pointerup', (e) => {
+      if (!mouseDragUid) return;
+      const uid = mouseDragUid;
+      mouseDragUid = null;
+      dropElementAt(uid, e.clientX, e.clientY);
+    });
+
+    /* ============================================================
+       GAME FLOW
+    ============================================================ */
+    async function startNewGame() {
+      gameQuestions = buildAlternatingSequence();
+      currentIndex = 0;
+      totalScore = 0;
+      correctQuestionsCount = 0;
+      wrongQuestionsCount = 0;
+      updateHeaderScore();
+      showScreen('game');
+
+      if (!fallbackMode && mediaStream && !calibrationDone) {
+        document.getElementById('calibModal').classList.add('active');
+        startHandTracking();
       } else {
-        pauseCameraForMcq();
-      }
-      updateTrackingBanner();
-
-      renderPalette();
-      renderDropZones();
-    }
-
-    function updateTrackingBanner() {
-      const banner = document.getElementById("tracking-mode-banner");
-      const toggleBtn = document.getElementById("btn-toggle-fallback");
-
-      if (!state.useFallback && state.cameraActive) {
-        banner.className = "mode-banner";
-        banner.innerHTML = "✅ <strong>Penjejakan Tangan Kamera Aktif</strong><br>Gunakan tangan kiri atau kanan untuk cubit, seret &amp; lepas struktur.";
-        toggleBtn.textContent = "🖱️ Tukar ke Mod Mouse / Sentuhan";
-      } else {
-        banner.className = "mode-banner fallback";
-        banner.innerHTML = "⚠️ <strong>MOD MOUSE / SENTUHAN (ALTERNATIF)</strong><br>Seret dengan tetikus/sentuhan atau klik struktur lalu klik kotak jawapan.";
-        toggleBtn.textContent = state.cameraActive ? "📷 Kembali ke Penjejakan Tangan Kamera" : "📷 Cuba Aktifkan Kamera";
+        loadQuestion(0);
       }
     }
 
-    function renderPalette() {
-      const q = state.sequence[state.currentIndex];
-      const container = document.getElementById("structure-palette");
-      container.innerHTML = "";
-
-      const placedPaletteIds = new Set(Object.values(state.placements).map(p => p.paletteId));
-
-      q.palette.forEach(item => {
-        const isPlaced = placedPaletteIds.has(item.id);
-        const isGrabbed = isItemAlreadyGrabbed(item.id);
-
-        const card = document.createElement("div");
-        card.className = `struct-card${isPlaced ? " placed-in-palette" : ""}${isGrabbed ? " is-grabbed" : ""}`;
-        card.dataset.paletteId = item.id;
-        card.dataset.type = item.type;
-        card.dataset.label = item.label;
-        card.draggable = !isPlaced;
-
-        card.innerHTML = `
-          <div class="struct-thumb">${getStructureSVG(item.type)}</div>
-          <div class="struct-info">
-            <strong>${item.label}</strong>
-            <span>${isPlaced ? "Sudah diletakkan dalam rajah" : item.sub}</span>
-          </div>
-        `;
-
-        // Mouse/Touch fallback support (HTML5 Drag & Click-to-Select)
-        if (!isPlaced) {
-          card.addEventListener("dragstart", (e) => {
-            state.mouseDragItem = { paletteId: item.id, type: item.type, label: item.label, fromZoneId: null };
-            e.dataTransfer.setData("text/plain", item.id);
-          });
-
-          card.addEventListener("click", () => {
-            if (!state.useFallback && state.cameraActive) return;
-            if (state.mouseDragItem && state.mouseDragItem.paletteId === item.id) {
-              state.mouseDragItem = null;
-            } else {
-              state.mouseDragItem = { paletteId: item.id, type: item.type, label: item.label, fromZoneId: null };
-            }
-            document.querySelectorAll(".struct-card").forEach(c => c.classList.remove("is-grabbed"));
-            if (state.mouseDragItem) card.classList.add("is-grabbed");
-          });
-        }
-
-        container.appendChild(card);
-      });
+    function updateHeaderScore() {
+      document.getElementById('scoreDisplay').textContent = `Markah: ${totalScore}`;
+      document.getElementById('qCounter').textContent = `Soalan ${currentIndex + 1}/10`;
+      document.getElementById('progressBar').style.width = `${((currentIndex + 1) / 10) * 100}%`;
     }
 
-    function renderDropZones(evaluationMap = null) {
-      const q = state.sequence[state.currentIndex];
-      const layer = document.getElementById("drop-zones-layer");
-      layer.innerHTML = "";
+    function loadQuestion(idx) {
+      currentIndex = idx;
+      currentQuestionSubmitted = false;
+      selectedMcqIndex = null;
+      placements = {};
+      updateHeaderScore();
 
-      q.zones.forEach(zone => {
-        const placed = state.placements[zone.id];
-        const dz = document.createElement("div");
-        dz.className = "drop-zone";
-        dz.dataset.zoneId = zone.id;
-        dz.style.left = `${zone.x}px`;
-        dz.style.top = `${zone.y}px`;
-        dz.style.width = `${zone.w}px`;
-        dz.style.height = `${zone.h}px`;
+      const q = gameQuestions[idx];
+      const badge = document.getElementById('qTypeBadge');
+      const diagArea = document.getElementById('diagramArea');
+      const mcqArea = document.getElementById('mcqArea');
+      const fbPanel = document.getElementById('feedbackPanel');
 
-        if (placed) {
-          dz.classList.add("occupied");
-          const isValidSpindle = zone.role === "spindle" && zone.acceptedTypes.includes(placed.type);
-          const extraClass = isValidSpindle ? "spindle-connected" : "";
-          dz.innerHTML = `<div class="placed-item-visual" title="${placed.label}">${getStructureSVG(placed.type, extraClass)}</div>`;
-        }
+      fbPanel.className = 'feedback-panel';
+      document.getElementById('revealContainer').style.display = 'none';
+      document.getElementById('btnSubmitAnswer').style.display = 'inline-flex';
+      document.getElementById('btnNextQuestion').style.display = 'none';
+      document.getElementById('btnRetryDiagram').style.display = 'none';
+      document.getElementById('btnViewExplanation').style.display = 'none';
 
-        if (evaluationMap && evaluationMap[zone.id] !== undefined) {
-          dz.classList.add(evaluationMap[zone.id] ? "eval-correct" : "eval-wrong");
-        }
+      if (q.type === 'diagram') {
+        badge.className = 'q-type-badge diagram';
+        badge.textContent = '🖐️ SOALAN RAJAH • INTERAKSI TANGAN';
+        document.getElementById('qTitle').textContent = q.title;
+        document.getElementById('qInstruction').textContent = q.task;
 
-        // Mouse/Touch fallback dragover & drop
-        dz.addEventListener("dragover", (e) => {
-          e.preventDefault();
-          dz.classList.add("hover-target");
-        });
-        dz.addEventListener("dragleave", () => dz.classList.remove("hover-target"));
-        dz.addEventListener("drop", (e) => {
-          e.preventDefault();
-          dz.classList.remove("hover-target");
-          if (state.mouseDragItem) {
-            if (state.mouseDragItem.fromZoneId) {
-              delete state.placements[state.mouseDragItem.fromZoneId];
-            }
-            state.placements[zone.id] = {
-              paletteId: state.mouseDragItem.paletteId,
-              type: state.mouseDragItem.type,
-              label: state.mouseDragItem.label
-            };
-            state.mouseDragItem = null;
-            renderDropZones();
-            renderPalette();
-          }
-        });
+        diagArea.style.display = 'block';
+        mcqArea.style.display = 'none';
+        document.getElementById('webcamPanel').style.display = fallbackMode ? 'none' : 'block';
+        document.getElementById('activeModeLabel').textContent = fallbackMode
+          ? 'Mod Mouse / Sentuhan (Alternatif)'
+          : 'Penjejakan Tangan Kamera (Cubit, Seret & Lepas)';
 
-        // Allow dragging placed item out or clicking to place/remove in fallback mode
-        if (placed) {
-          const vis = dz.querySelector(".placed-item-visual");
-          vis.draggable = true;
-          vis.addEventListener("dragstart", (e) => {
-            state.mouseDragItem = { ...placed, fromZoneId: zone.id };
-            e.dataTransfer.setData("text/plain", placed.paletteId);
-          });
-        }
-
-        dz.addEventListener("click", () => {
-          if (!state.useFallback && state.cameraActive) return;
-          if (state.mouseDragItem) {
-            if (state.mouseDragItem.fromZoneId) {
-              delete state.placements[state.mouseDragItem.fromZoneId];
-            }
-            state.placements[zone.id] = {
-              paletteId: state.mouseDragItem.paletteId,
-              type: state.mouseDragItem.type,
-              label: state.mouseDragItem.label
-            };
-            state.mouseDragItem = null;
-            renderDropZones();
-            renderPalette();
-          } else if (placed) {
-            // Pick up placed item to reposition
-            state.mouseDragItem = { ...placed, fromZoneId: zone.id };
-            delete state.placements[zone.id];
-            renderDropZones();
-            renderPalette();
-          }
-        });
-
-        layer.appendChild(dz);
-      });
-
-      renderSpindleAttachmentLines();
-    }
-
-    function renderSpindleAttachmentLines() {
-      const q = state.sequence[state.currentIndex];
-      const svgLayer = document.getElementById("spindle-links-layer");
-      svgLayer.innerHTML = "";
-      if (!q || q.type !== "diagram") return;
-
-      q.zones.forEach(zone => {
-        if (zone.role === "spindle") {
-          const placed = state.placements[zone.id];
-          if (placed && zone.acceptedTypes.includes(placed.type) && zone.connectsTo) {
-            const sx = zone.x + zone.w / 2;
-            const sy = zone.y + zone.h / 2;
-            zone.connectsTo.forEach(targetId => {
-              const targetZone = q.zones.find(z => z.id === targetId);
-              if (targetZone && state.placements[targetId]) {
-                const tx = targetZone.x + targetZone.w / 2;
-                const ty = targetZone.y + targetZone.h / 2;
-                const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-                line.setAttribute("x1", sx);
-                line.setAttribute("y1", sy);
-                line.setAttribute("x2", tx);
-                line.setAttribute("y2", ty);
-                line.setAttribute("stroke", "#7c4dff");
-                line.setAttribute("stroke-width", "3.5");
-                line.setAttribute("stroke-dasharray", "6 4");
-                line.style.animation = "spindlePull 1.2s linear infinite";
-                svgLayer.appendChild(line);
-
-                const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                dot.setAttribute("cx", tx);
-                dot.setAttribute("cy", ty);
-                dot.setAttribute("r", "5.5");
-                dot.setAttribute("fill", "#e84a9b");
-                svgLayer.appendChild(dot);
-              }
-            });
-          }
-        }
-      });
-    }
-
-    /* =========================================================================
-       7. DIAGRAM ANSWER CHECKING & PARTIAL SCORING
-       ========================================================================= */
-    function evaluateDiagramAnswer() {
-      const q = state.sequence[state.currentIndex];
-      const totalZones = q.zones.length;
-      let correctCount = 0;
-      const evalMap = {};
-
-      q.zones.forEach(zone => {
-        const placed = state.placements[zone.id];
-        const isCorrect = placed && zone.acceptedTypes.includes(placed.type);
-        evalMap[zone.id] = Boolean(isCorrect);
-        if (isCorrect) correctCount++;
-      });
-
-      // Special check for Metafasa I: homologous pair should have two distinct homologous chromosomes (not two identical copies if both placed)
-      if (q.id === "diag_3" && state.placements["z_hom_l"] && state.placements["z_hom_r"]) {
-        if (state.placements["z_hom_l"].type === state.placements["z_hom_r"].type) {
-          evalMap["z_hom_r"] = false;
-          correctCount = Math.max(0, correctCount - 1);
-        }
-      }
-
-      renderDropZones(evalMap);
-
-      const earnedMarks = Math.round((correctCount / totalZones) * 10);
-      // Record highest score achieved for this question
-      if (earnedMarks > state.questionScores[state.currentIndex]) {
-        state.questionScores[state.currentIndex] = earnedMarks;
-      }
-      recalculateTotalScore();
-
-      const fbPanel = document.getElementById("feedback-panel");
-      const fbTitle = document.getElementById("fb-title");
-      const fbBadge = document.getElementById("fb-score-badge");
-      const fbExp = document.getElementById("fb-explanation");
-      const solBox = document.getElementById("solution-reveal-box");
-      const btnRetry = document.getElementById("btn-retry-diagram");
-      const btnViewExp = document.getElementById("btn-view-explanation");
-      const btnNext = document.getElementById("btn-next-question");
-
-      fbPanel.className = "feedback-panel show";
-      solBox.classList.remove("show");
-      btnRetry.style.display = "none";
-      btnViewExp.style.display = "none";
-
-      if (correctCount === totalZones) {
-        state.questionAnswered[state.currentIndex] = true;
-        fbPanel.classList.add("fb-success");
-        fbTitle.textContent = "🎉 TAHNIAH! SUSUNAN ANDA BETUL!";
-        fbBadge.textContent = `${earnedMarks} / 10 Markah`;
-        fbExp.textContent = q.explanation;
-        btnNext.style.display = "inline-flex";
-      } else if (correctCount > 0) {
-        state.questionAnswered[state.currentIndex] = true;
-        fbPanel.classList.add("fb-partial");
-        fbTitle.textContent = "👏 BAGUS! ANDA HAMPIR BERJAYA!";
-        fbBadge.textContent = `${earnedMarks} / 10 Markah (Separa)`;
-        fbExp.textContent = `Anda berjaya menyusun ${correctCount} daripada ${totalZones} bahagian dengan tepat. Kotak hijau menunjukkan kedudukan betul, manakala kotak merah perlu dibetulkan. ${q.explanation}`;
-        btnRetry.style.display = "inline-flex";
-        btnNext.style.display = "inline-flex";
-      } else {
-        state.questionAnswered[state.currentIndex] = true;
-        fbPanel.classList.add("fb-error");
-        fbTitle.textContent = "💡 JANGAN PUTUS ASA! MARI LIHAT SUSUNAN YANG BETUL.";
-        fbBadge.textContent = "0 / 10 Markah";
-        fbExp.textContent = q.explanation;
-        buildCorrectDiagramSolution(q);
-        solBox.classList.add("show");
-        btnViewExp.style.display = "inline-flex";
-        btnNext.style.display = "inline-flex";
-      }
-
-      fbPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    function buildCorrectDiagramSolution(q) {
-      const container = document.getElementById("solution-svg-container");
-      const list = document.getElementById("solution-details-list");
-
-      // Render a complete visual diagram showing correct placement of all structures
-      let boxesHtml = "";
-      q.zones.forEach((zone, idx) => {
-        const correctType = zone.acceptedTypes[idx % zone.acceptedTypes.length] || zone.acceptedTypes[0];
-        const matchingItem = q.palette.find(p => p.type === correctType);
-        const label = matchingItem ? matchingItem.label : correctType;
-        boxesHtml += `
-          <div style="position:absolute; left:${(zone.x / 620) * 100}%; top:${(zone.y / 450) * 100}%; width:${(zone.w / 620) * 100}%; height:${(zone.h / 450) * 100}%; border:2px solid #16a34a; background:rgba(220,252,231,0.85); border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2px;">
-            <div style="width:74%; height:74%;">${getStructureSVG(correctType)}</div>
-            <span style="font-size:0.56rem; font-weight:800; color:#14532d; text-align:center; line-height:1.05;">${label}</span>
-          </div>
-        `;
-      });
-
-      container.innerHTML = `
-        <div style="position:relative; width:100%; height:300px; border-radius:20px; background:radial-gradient(circle, #ffffff, #eef2ff); border:2px solid #a7f3d0; overflow:hidden;">
-          <svg viewBox="0 0 620 450" style="position:absolute; inset:0; width:100%; height:100%;">
-            <ellipse cx="310" cy="225" rx="285" ry="198" fill="none" stroke="#16a34a" stroke-width="3" stroke-dasharray="8 5"/>
-            <line x1="112" y1="225" x2="508" y2="225" stroke="#7c4dff" stroke-width="2.5" stroke-dasharray="5 4"/>
-          </svg>
-          ${boxesHtml}
-        </div>
-      `;
-
-      list.innerHTML = q.solutionBullets.map(b => `<li>${b}</li>`).join("");
-    }
-
-    /* =========================================================================
-       8. MCQ RENDERING & SCORING (NORMAL SCREEN INTERACTION ONLY)
-       ========================================================================= */
-    function renderMcqQuestion(q) {
-      // Strictly pause camera & hide hand cursors during MCQ
-      pauseCameraForMcq();
-
-      document.getElementById("view-diagram").style.display = "none";
-      document.getElementById("view-mcq").style.display = "block";
-      document.getElementById("q-type-badge").className = "q-type-tag tag-mcq";
-      document.getElementById("q-type-badge").textContent = "AKTIVITI 2: KUIZ PILIHAN JAWAPAN (10 MARKAH)";
-      document.getElementById("q-prompt-text").textContent = q.prompt;
-      document.getElementById("q-stage-pill").textContent = `📝 ${q.stageName}`;
-
-      state.selectedMcqKey = null;
-      const submitBtn = document.getElementById("btn-submit-mcq");
-      submitBtn.disabled = true;
-
-      const grid = document.getElementById("mcq-options-grid");
-      grid.innerHTML = "";
-
-      q.options.forEach(opt => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "mcq-card";
-        btn.dataset.key = opt.key;
-        btn.innerHTML = `
-          <div class="mcq-letter">${opt.key}</div>
-          <div class="mcq-text">${opt.text}</div>
-        `;
-
-        btn.addEventListener("click", () => {
-          if (state.questionAnswered[state.currentIndex]) return;
-          state.selectedMcqKey = opt.key;
-          document.querySelectorAll(".mcq-card").forEach(c => c.classList.remove("selected"));
-          btn.classList.add("selected");
-          submitBtn.disabled = false;
-        });
-
-        grid.appendChild(btn);
-      });
-    }
-
-    function evaluateMcqAnswer() {
-      const q = state.sequence[state.currentIndex];
-      if (!state.selectedMcqKey || state.questionAnswered[state.currentIndex]) return;
-
-      state.questionAnswered[state.currentIndex] = true;
-      const isCorrect = state.selectedMcqKey === q.correctKey;
-
-      document.getElementById("btn-submit-mcq").disabled = true;
-
-      document.querySelectorAll(".mcq-card").forEach(card => {
-        card.classList.add("locked");
-        const k = card.dataset.key;
-        if (k === q.correctKey) {
-          card.classList.add("correct-ans");
-        } else if (k === state.selectedMcqKey && !isCorrect) {
-          card.classList.add("wrong-ans");
-        }
-      });
-
-      const earned = isCorrect ? 10 : 0;
-      state.questionScores[state.currentIndex] = earned;
-      recalculateTotalScore();
-
-      const fbPanel = document.getElementById("feedback-panel");
-      const fbTitle = document.getElementById("fb-title");
-      const fbBadge = document.getElementById("fb-score-badge");
-      const fbExp = document.getElementById("fb-explanation");
-      const solBox = document.getElementById("solution-reveal-box");
-      const btnRetry = document.getElementById("btn-retry-diagram");
-      const btnViewExp = document.getElementById("btn-view-explanation");
-      const btnNext = document.getElementById("btn-next-question");
-
-      fbPanel.className = "feedback-panel show";
-      solBox.classList.remove("show");
-      btnRetry.style.display = "none";
-      btnViewExp.style.display = "none";
-      btnNext.style.display = "inline-flex";
-
-      const correctOpt = q.options.find(o => o.key === q.correctKey);
-
-      if (isCorrect) {
-        fbPanel.classList.add("fb-success");
-        fbTitle.textContent = "🎉 TAHNIAH! JAWAPAN ANDA BETUL!";
-        fbBadge.textContent = "+10 Markah";
-        fbExp.innerHTML = `<strong>Jawapan Tepat (${q.correctKey}):</strong> ${correctOpt.text}<br><br><strong>Penerangan Saintifik:</strong> ${q.explanation}`;
-      } else {
-        fbPanel.classList.add("fb-error");
-        fbTitle.textContent = "💡 JAWAPAN KURANG TEPAT. CUBA FAHAMI PENERANGAN INI.";
-        fbBadge.textContent = "0 Markah";
-        fbExp.innerHTML = `<strong>Jawapan Sebenar ialah ${q.correctKey}:</strong> ${correctOpt.text}<br><br><strong>Penerangan Saintifik:</strong> ${q.explanation}`;
-      }
-
-      fbPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    function recalculateTotalScore() {
-      state.score = state.questionScores.reduce((acc, v) => acc + v, 0);
-      document.getElementById("hud-score").textContent = state.score;
-    }
-
-    /* =========================================================================
-       9. QUESTION FLOW & RESULTS SCREEN
-       ========================================================================= */
-    function loadCurrentQuestion() {
-      const q = state.sequence[state.currentIndex];
-      const qNum = state.currentIndex + 1;
-
-      document.getElementById("hud-q-counter").textContent = `Soalan ${qNum}/10`;
-      document.getElementById("hud-q-category").textContent = q.type === "diagram" ? "Suaikan Rajah (Tangan)" : "Kuiz Pilihan Jawapan";
-      document.getElementById("hud-progress-bar").style.width = `${qNum * 10}%`;
-
-      const fbPanel = document.getElementById("feedback-panel");
-      fbPanel.className = "feedback-panel";
-      document.getElementById("solution-reveal-box").classList.remove("show");
-
-      const nextBtn = document.getElementById("btn-next-question");
-      nextBtn.textContent = qNum === 10 ? "🏁 Lihat Keputusan Akhir" : "➡️ Soalan Seterusnya";
-
-      if (q.type === "diagram") {
         renderDiagramQuestion(q);
+        if (!fallbackMode && mediaStream) startHandTracking();
       } else {
+        // MCQ: Pause camera tracking & hide cursors
+        pauseHandTracking();
+        updateCamStatus('paused');
+        badge.className = 'q-type-badge mcq';
+        badge.textContent = '🖱️ KUIZ PILIHAN JAWAPAN (MCQ)';
+        document.getElementById('qTitle').textContent = 'Soalan Objektif';
+        document.getElementById('qInstruction').textContent = q.question;
+
+        diagArea.style.display = 'none';
+        mcqArea.style.display = 'block';
         renderMcqQuestion(q);
       }
     }
 
-    function showFinalResults() {
-      pauseCameraForMcq();
-      showScreen("screen-results");
+    function renderDiagramQuestion(q) {
+      const pool = document.getElementById('structurePool');
+      const zonesLayer = document.getElementById('dropZonesLayer');
+      pool.innerHTML = '';
+      zonesLayer.innerHTML = '';
+      document.getElementById('spindleFxSvg').innerHTML = '';
 
-      const total = state.score;
-      const correctFull = state.questionScores.filter(s => s >= 7).length;
-      const wrongCount = 10 - correctFull;
+      shuffle(q.options).forEach(opt => {
+        const div = document.createElement('div');
+        div.className = 'struct-item';
+        div.dataset.uid = opt.uid;
+        div.dataset.key = opt.key;
+        div.innerHTML = `${opt.svg}<div class="struct-label">${opt.label}</div>`;
+        bindMouseDrag(div);
+        pool.appendChild(div);
+      });
 
-      document.getElementById("res-total-score").textContent = total;
-      document.getElementById("res-correct-count").textContent = correctFull;
-      document.getElementById("res-wrong-count").textContent = wrongCount;
-
-      let level = "Jangan Putus Asa!";
-      let msg = "Setiap langkah pembelajaran membawa anda lebih dekat kepada kejayaan. Cuba lagi untuk menguasai semua peringkat Mitosis dan Meiosis!";
-
-      if (total >= 90) {
-        level = "Cemerlang!";
-        msg = "Luar biasa, Saintis Muda! Penguasaan anda terhadap struktur kromosom dan fasa Mitosis serta Meiosis sangat membanggakan.";
-      } else if (total >= 70) {
-        level = "Sangat Baik!";
-        msg = "Tahniah! Anda mempunyai pemahaman yang kukuh tentang pembahagian sel. Teruskan kecemerlangan ini!";
-      } else if (total >= 50) {
-        level = "Baik!";
-        msg = "Usaha yang bagus! Anda sudah memahami asas Mitosis dan Meiosis. Ulang kaji sedikit lagi untuk skor penuh!";
-      } else if (total >= 30) {
-        level = "Terus Berusaha!";
-        msg = "Permulaan yang baik! Perhatikan semula perbezaan antara kromatid saudara dan kromosom homolog, kemudian cuba lagi.";
-      }
-
-      document.getElementById("res-performance-level").textContent = level;
-      document.getElementById("res-encouragement").textContent = msg;
+      // Blank drop zones (NO hints or labels inside)
+      q.zones.forEach(z => {
+        const dz = document.createElement('div');
+        dz.className = 'drop-zone';
+        dz.dataset.zoneId = z.id;
+        dz.style.left = z.x + '%';
+        dz.style.top = z.y + '%';
+        zonesLayer.appendChild(dz);
+      });
     }
 
-    /* =========================================================================
-       10. EVENT LISTENERS & INITIALIZATION
-       ========================================================================= */
-    document.getElementById("btn-how-to-play").addEventListener("click", () => {
-      document.getElementById("instructions-anchor").scrollIntoView({ behavior: "smooth" });
-    });
+    function renderMcqQuestion(q) {
+      const container = document.getElementById('mcqOptions');
+      container.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      q.options.forEach((optText, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mcq-card';
+        btn.innerHTML = `<span class="mcq-letter">${letters[i]}</span><span>${optText}</span>`;
+        btn.addEventListener('click', () => {
+          if (currentQuestionSubmitted) return;
+          document.querySelectorAll('.mcq-card').forEach(c => c.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedMcqIndex = i;
+        });
+        container.appendChild(btn);
+      });
+    }
 
-    document.getElementById("btn-activate-cam").addEventListener("click", async () => {
-      await initCameraAndMediaPipe();
-    });
+    function submitCurrentAnswer() {
+      const q = gameQuestions[currentIndex];
+      const fbPanel = document.getElementById('feedbackPanel');
+      const fbTitle = document.getElementById('feedbackTitle');
+      const fbText = document.getElementById('feedbackText');
+      const revealBox = document.getElementById('revealContainer');
 
-    document.getElementById("btn-start-game").addEventListener("click", async () => {
-      buildAlternatingSequence();
-      recalculateTotalScore();
+      if (q.type === 'mcq') {
+        if (selectedMcqIndex === null) {
+          alert('Sila pilih satu jawapan terlebih dahulu.');
+          return;
+        }
+        currentQuestionSubmitted = true;
+        const cards = document.querySelectorAll('.mcq-card');
+        cards.forEach(c => c.classList.add('locked'));
 
-      if (!state.cameraActive && !state.useFallback) {
-        await initCameraAndMediaPipe();
-      }
-
-      if (state.cameraActive && !state.calibrated) {
-        state.cameraPaused = false;
-        showScreen("screen-calibration");
+        if (selectedMcqIndex === q.correctIndex) {
+          cards[selectedMcqIndex].classList.add('correct');
+          totalScore += 10;
+          correctQuestionsCount++;
+          fbPanel.className = 'feedback-panel show success';
+          fbTitle.textContent = 'TAHNIAH! JAWAPAN ANDA BETUL! (+10 markah)';
+          fbText.textContent = q.explanation;
+        } else {
+          cards[selectedMcqIndex].classList.add('wrong');
+          cards[q.correctIndex].classList.add('correct');
+          wrongQuestionsCount++;
+          fbPanel.className = 'feedback-panel show error';
+          fbTitle.textContent = 'JAWAPAN KURANG TEPAT. CUBA FAHAMI PENERANGAN INI.';
+          fbText.innerHTML = `<strong>Jawapan betul:</strong> ${['A','B','C','D'][q.correctIndex]}. ${q.options[q.correctIndex]}<br/>${q.explanation}`;
+        }
+        updateHeaderScore();
+        document.getElementById('btnSubmitAnswer').style.display = 'none';
+        document.getElementById('btnNextQuestion').style.display = 'inline-flex';
       } else {
-        showScreen("screen-game");
-        loadCurrentQuestion();
+        // Diagram partial marking (10 marks total)
+        let correctCount = 0;
+        const totalZones = q.zones.length;
+
+        q.zones.forEach(z => {
+          const dz = document.querySelector(`.drop-zone[data-zone-id="${z.id}"]`);
+          const placed = placements[z.id];
+          dz.classList.remove('correct-zone', 'wrong-zone');
+          if (placed && placed.key === z.expected) {
+            correctCount++;
+            dz.classList.add('correct-zone');
+          } else {
+            dz.classList.add('wrong-zone');
+          }
+        });
+
+        const earned = Math.round((correctCount / totalZones) * 10);
+
+        if (correctCount === totalZones) {
+          currentQuestionSubmitted = true;
+          totalScore += 10;
+          correctQuestionsCount++;
+          fbPanel.className = 'feedback-panel show success';
+          fbTitle.textContent = 'TAHNIAH! SUSUNAN ANDA BETUL! (+10 markah)';
+          fbText.textContent = q.explanation;
+          document.getElementById('btnSubmitAnswer').style.display = 'none';
+          document.getElementById('btnNextQuestion').style.display = 'inline-flex';
+        } else if (correctCount > 0) {
+          fbPanel.className = 'feedback-panel show partial';
+          fbTitle.textContent = `BAGUS! ANDA HAMPIR BERJAYA! (${earned}/10 markah)`;
+          fbText.textContent = 'Beberapa struktur telah diletakkan dengan tepat. Anda boleh membetulkan kotak berwarna merah dan cuba semula, atau terus ke soalan seterusnya.';
+          document.getElementById('btnRetryDiagram').style.display = 'inline-flex';
+          document.getElementById('btnSubmitAnswer').style.display = 'none';
+          document.getElementById('btnNextQuestion').style.display = 'inline-flex';
+          // Award partial marks once on proceed
+          currentQuestionSubmitted = true;
+          totalScore += earned;
+          wrongQuestionsCount++;
+        } else {
+          currentQuestionSubmitted = true;
+          wrongQuestionsCount++;
+          fbPanel.className = 'feedback-panel show error';
+          fbTitle.textContent = 'JANGAN PUTUS ASA! MARI LIHAT SUSUNAN YANG BETUL.';
+          fbText.textContent = q.explanation;
+          revealBox.innerHTML = `<strong>Susunan Sebenar (${q.title}):</strong><ul class="reveal-list">${q.revealLines.map(l => `<li>${l}</li>`).join('')}</ul>`;
+          revealBox.style.display = 'block';
+          document.getElementById('btnViewExplanation').style.display = 'inline-flex';
+          document.getElementById('btnSubmitAnswer').style.display = 'none';
+          document.getElementById('btnNextQuestion').style.display = 'inline-flex';
+        }
+        updateHeaderScore();
+      }
+    }
+
+    function showFinalResults() {
+      pauseHandTracking();
+      showScreen('results');
+      document.getElementById('finalScoreNum').textContent = totalScore;
+      document.getElementById('finalCorrectCount').textContent = correctQuestionsCount;
+      document.getElementById('finalWrongCount').textContent = wrongQuestionsCount;
+
+      let level = 'Jangan Putus Asa!';
+      let msg = 'Teruskan mengulangkaji topik Mitosis dan Meiosis. Setiap percubaan membantu anda menjadi lebih mahir!';
+      if (totalScore >= 90) {
+        level = 'Cemerlang!';
+        msg = 'Luar biasa! Anda benar-benar menguasai konsep Mitosis dan Meiosis seperti saintis biologi sebenar!';
+      } else if (totalScore >= 70) {
+        level = 'Sangat Baik!';
+        msg = 'Tahniah! Kefahaman anda tentang pembahagian sel sangat mantap. Teruskan kecemerlangan ini!';
+      } else if (totalScore >= 50) {
+        level = 'Baik!';
+        msg = 'Usaha yang bagus! Ulang kaji semula perbezaan antara Mitosis dan Meiosis untuk skor lebih tinggi.';
+      } else if (totalScore >= 30) {
+        level = 'Terus Berusaha!';
+        msg = 'Anda sudah berada di landasan yang betul. Cuba bermain semula untuk memantapkan lagi ingatan anda!';
+      }
+
+      document.getElementById('perfBadge').textContent = level;
+      document.getElementById('finalMessage').textContent = msg;
+    }
+
+    /* ============================================================
+       EVENT LISTENERS
+    ============================================================ */
+    document.getElementById('btnStartGame').addEventListener('click', startNewGame);
+    document.getElementById('btnHowToPlay').addEventListener('click', () => {
+      document.getElementById('instructionsSection').scrollIntoView({ behavior: 'smooth' });
+    });
+    document.getElementById('btnActivateCam').addEventListener('click', initCamera);
+
+    document.getElementById('btnFinishCalib').addEventListener('click', () => {
+      calibrationDone = true;
+      document.getElementById('calibModal').classList.remove('active');
+      loadQuestion(0);
+    });
+    document.getElementById('btnUseFallbackFromCalib').addEventListener('click', () => {
+      fallbackMode = true;
+      calibrationDone = true;
+      pauseHandTracking();
+      document.getElementById('calibModal').classList.remove('active');
+      loadQuestion(0);
+    });
+
+    document.getElementById('btnToggleFallback').addEventListener('click', () => {
+      fallbackMode = !fallbackMode;
+      if (fallbackMode) {
+        pauseHandTracking();
+        document.getElementById('webcamPanel').style.display = 'none';
+        document.getElementById('activeModeLabel').textContent = 'Mod Mouse / Sentuhan (Alternatif)';
+        updateCamStatus('error');
+      } else {
+        document.getElementById('webcamPanel').style.display = 'block';
+        document.getElementById('activeModeLabel').textContent = 'Penjejakan Tangan Kamera (Cubit, Seret & Lepas)';
+        if (mediaStream) startHandTracking();
+        else initCamera();
       }
     });
 
-    document.getElementById("btn-calib-continue").addEventListener("click", () => {
-      state.calibrated = true;
-      showScreen("screen-game");
-      loadCurrentQuestion();
+    document.getElementById('btnResetDiagram').addEventListener('click', () => {
+      const q = gameQuestions[currentIndex];
+      if (q && q.type === 'diagram') {
+        placements = {};
+        renderDiagramQuestion(q);
+      }
     });
 
-    document.getElementById("btn-calib-fallback").addEventListener("click", () => {
-      state.useFallback = true;
-      state.calibrated = true;
-      showScreen("screen-game");
-      loadCurrentQuestion();
+    document.getElementById('btnSubmitAnswer').addEventListener('click', submitCurrentAnswer);
+    document.getElementById('btnRetryDiagram').addEventListener('click', () => {
+      currentQuestionSubmitted = false;
+      document.getElementById('feedbackPanel').className = 'feedback-panel';
+      document.getElementById('btnRetryDiagram').style.display = 'none';
+      document.getElementById('btnSubmitAnswer').style.display = 'inline-flex';
+      document.getElementById('btnNextQuestion').style.display = 'none';
+      document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('wrong-zone', 'correct-zone'));
     });
 
-    document.getElementById("btn-calib-back").addEventListener("click", () => {
-      showScreen("screen-landing");
+    document.getElementById('btnViewExplanation').addEventListener('click', () => {
+      document.getElementById('revealContainer').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
 
-    document.getElementById("btn-home-from-game").addEventListener("click", () => {
-      pauseCameraForMcq();
-      showScreen("screen-landing");
-    });
-
-    document.getElementById("btn-submit-diagram").addEventListener("click", () => {
-      evaluateDiagramAnswer();
-    });
-
-    document.getElementById("btn-reset-diagram").addEventListener("click", () => {
-      state.placements = {};
-      state.mouseDragItem = null;
-      document.getElementById("feedback-panel").className = "feedback-panel";
-      renderDropZones();
-      renderPalette();
-    });
-
-    document.getElementById("btn-retry-diagram").addEventListener("click", () => {
-      document.getElementById("feedback-panel").className = "feedback-panel";
-      renderDropZones();
-      renderPalette();
-    });
-
-    document.getElementById("btn-view-explanation").addEventListener("click", () => {
-      const solBox = document.getElementById("solution-reveal-box");
-      solBox.classList.toggle("show");
-    });
-
-    document.getElementById("btn-submit-mcq").addEventListener("click", () => {
-      evaluateMcqAnswer();
-    });
-
-    document.getElementById("btn-next-question").addEventListener("click", () => {
-      if (state.currentIndex < 9) {
-        state.currentIndex++;
-        loadCurrentQuestion();
+    document.getElementById('btnNextQuestion').addEventListener('click', () => {
+      if (currentIndex + 1 < gameQuestions.length) {
+        loadQuestion(currentIndex + 1);
       } else {
         showFinalResults();
       }
     });
 
-    document.getElementById("btn-toggle-fallback").addEventListener("click", async () => {
-      if (!state.useFallback && state.cameraActive) {
-        state.useFallback = true;
-        pauseCameraForMcq();
-        updateTrackingBanner();
-      } else {
-        if (!state.cameraActive) {
-          const ok = await initCameraAndMediaPipe();
-          if (ok) {
-            state.useFallback = false;
-            resumeCameraForDiagram();
-          }
-        } else {
-          state.useFallback = false;
-          resumeCameraForDiagram();
-        }
-        updateTrackingBanner();
-      }
+    document.getElementById('btnBackHome').addEventListener('click', () => {
+      pauseHandTracking();
+      showScreen('landing');
     });
-
-    document.getElementById("btn-play-again").addEventListener("click", () => {
-      buildAlternatingSequence();
-      recalculateTotalScore();
-      showScreen("screen-game");
-      loadCurrentQuestion();
-    });
-
-    document.getElementById("btn-results-home").addEventListener("click", () => {
-      showScreen("screen-landing");
-    });
-
-    // Initialize default sequence on page load
-    buildAlternatingSequence();
+    document.getElementById('btnResultsHome').addEventListener('click', () => showScreen('landing'));
+    document.getElementById('btnPlayAgain').addEventListener('click', startNewGame);
   </script>
 </body>
 </html>
-'''
-
-with open("cell_division_game.html", "w", encoding="utf-8") as f:
-    f.write(html_content)
-
-print("Generated cell_division_game.html successfully. Size:", len(html_content), "bytes")
