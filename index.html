@@ -587,68 +587,6 @@
       transform: scaleX(-1);
     }
 
-    .cam-overlay-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-
-    .cam-hud {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      right: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      pointer-events: none;
-      z-index: 4;
-    }
-
-    .cam-pinch-badge {
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.72);
-      color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      backdrop-filter: blur(4px);
-      transition: all 0.14s ease;
-    }
-
-    .cam-pinch-badge.pinching.left {
-      background: rgba(37, 99, 235, 0.94);
-      color: #ffffff;
-      border-color: #93c5fd;
-      box-shadow: 0 0 12px rgba(59, 130, 246, 0.85);
-    }
-
-    .cam-pinch-badge.pinching.right {
-      background: rgba(219, 39, 119, 0.94);
-      color: #ffffff;
-      border-color: #f9a8d4;
-      box-shadow: 0 0 12px rgba(236, 72, 153, 0.85);
-    }
-
-    .video-wrap.pinch-alert-left {
-      border-color: #3b82f6;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.35), 0 0 18px rgba(59, 130, 246, 0.55);
-    }
-
-    .video-wrap.pinch-alert-right {
-      border-color: #ec4899;
-      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.35), 0 0 18px rgba(236, 72, 153, 0.55);
-    }
-
-    .video-wrap.pinch-alert-both {
-      border-color: #a855f7;
-      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.4), 0 0 22px rgba(236, 72, 153, 0.55);
-    }
-
     .calib-checks {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -855,7 +793,6 @@
       background: #0f172a;
       border: 2px solid #c084fc;
       margin-bottom: 10px;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     #webcamVideo { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
@@ -1128,11 +1065,6 @@
         </p>
         <div class="calib-preview-wrap">
           <video id="calibVideo" autoplay playsinline muted></video>
-          <canvas id="calibOverlayCanvas" class="cam-overlay-canvas"></canvas>
-          <div class="cam-hud">
-            <span id="calibBadgeLeft" class="cam-pinch-badge">L: Tiada</span>
-            <span id="calibBadgeRight" class="cam-pinch-badge">R: Tiada</span>
-          </div>
         </div>
         <ol style="text-align:left; max-width:440px; margin:0 auto 12px; font-size:0.88rem; color:#334155; padding-left:20px; line-height:1.6;">
           <li>Tunjukkan tangan kiri kepada kamera.</li>
@@ -1210,13 +1142,8 @@
 
             <div id="webcamPanel" class="webcam-panel">
               <div class="panel-title">📷 Pratonton Kamera</div>
-              <div id="videoWrap" class="video-wrap">
+              <div class="video-wrap">
                 <video id="webcamVideo" autoplay playsinline muted></video>
-                <canvas id="webcamOverlayCanvas" class="cam-overlay-canvas"></canvas>
-                <div class="cam-hud">
-                  <span id="camBadgeLeft" class="cam-pinch-badge">L: Tiada</span>
-                  <span id="camBadgeRight" class="cam-pinch-badge">R: Tiada</span>
-                </div>
               </div>
               <div class="hand-legend">
                 <div><span class="legend-dot" style="background:var(--hand-left);"></span>Tangan Kiri (Biru)</div>
@@ -1484,14 +1411,6 @@
       }
     ];
 
-    const HAND_CONNECTIONS = [
-      [0,1],[1,2],[2,3],[3,4],
-      [0,5],[5,6],[6,7],[7,8],
-      [5,9],[9,10],[10,11],[11,12],
-      [9,13],[13,14],[14,15],[15,16],
-      [13,17],[17,18],[18,19],[19,0]
-    ];
-
     let gameQuestions = [];
     let currentIndex = 0;
     let totalScore = 0;
@@ -1508,8 +1427,8 @@
     let fallbackMode = false;
 
     const handStates = {
-      left: { smoothX: 0, smoothY: 0, pinching: false, pinchFrames: 0, releaseFrames: 0, grabbedUid: null, pulse: 0 },
-      right: { smoothX: 0, smoothY: 0, pinching: false, pinchFrames: 0, releaseFrames: 0, grabbedUid: null, pulse: 0 }
+      left: { smoothX: 0, smoothY: 0, pinching: false, pinchFrames: 0, releaseFrames: 0, grabbedUid: null },
+      right: { smoothX: 0, smoothY: 0, pinching: false, pinchFrames: 0, releaseFrames: 0, grabbedUid: null }
     };
     let mouseDragUid = null;
 
@@ -1525,13 +1444,6 @@
     const headerCamStatus = document.getElementById('headerCamStatus');
     const webcamVideo = document.getElementById('webcamVideo');
     const calibVideo = document.getElementById('calibVideo');
-    const webcamCanvas = document.getElementById('webcamOverlayCanvas');
-    const calibCanvas = document.getElementById('calibOverlayCanvas');
-    const videoWrapEl = document.getElementById('videoWrap');
-    const camBadgeLeft = document.getElementById('camBadgeLeft');
-    const camBadgeRight = document.getElementById('camBadgeRight');
-    const calibBadgeLeft = document.getElementById('calibBadgeLeft');
-    const calibBadgeRight = document.getElementById('calibBadgeRight');
 
     function shuffle(arr) {
       const a = [...arr];
@@ -1636,152 +1548,17 @@
       updateCamStatus('ready');
     }
 
-    function clearCameraOverlays() {
-      [webcamCanvas, calibCanvas].forEach(c => {
-        const ctx = c.getContext('2d');
-        ctx.clearRect(0, 0, c.width, c.height);
-      });
-      camBadgeLeft.className = 'cam-pinch-badge';
-      camBadgeRight.className = 'cam-pinch-badge';
-      camBadgeLeft.textContent = 'L: Tiada';
-      camBadgeRight.textContent = 'R: Tiada';
-      calibBadgeLeft.className = 'cam-pinch-badge';
-      calibBadgeRight.className = 'cam-pinch-badge';
-      calibBadgeLeft.textContent = 'L: Tiada';
-      calibBadgeRight.textContent = 'R: Tiada';
-      videoWrapEl.classList.remove('pinch-alert-left', 'pinch-alert-right', 'pinch-alert-both');
-    }
-
     function pauseHandTracking() {
       trackingActive = false;
       cursorLeftEl.style.display = 'none';
       cursorRightEl.style.display = 'none';
-      clearCameraOverlays();
       releaseHandObject('left');
       releaseHandObject('right');
-    }
-
-    function drawHandOnCamera(canvas, lm, key, isPinching, pulse) {
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const dpr = window.devicePixelRatio || 1;
-      const targetW = Math.round(rect.width * dpr);
-      const targetH = Math.round(rect.height * dpr);
-      if (canvas.width !== targetW || canvas.height !== targetH) {
-        canvas.width = targetW;
-        canvas.height = targetH;
-      }
-      const ctx = canvas.getContext('2d');
-      const color = key === 'left' ? '#3b82f6' : '#ec4899';
-      const glow = key === 'left' ? 'rgba(59, 130, 246, 0.5)' : 'rgba(236, 72, 153, 0.55)';
-
-      const toPt = (pt) => ({ x: (1 - pt.x) * targetW, y: pt.y * targetH });
-
-      ctx.save();
-      ctx.lineWidth = Math.max(2, 2.2 * dpr);
-      ctx.strokeStyle = isPinching ? '#ffffff' : color;
-      ctx.globalAlpha = isPinching ? 0.92 : 0.72;
-      for (const [a, b] of HAND_CONNECTIONS) {
-        const p1 = toPt(lm[a]);
-        const p2 = toPt(lm[b]);
-        ctx.beginPath();
-        ctx.moveTo(p1.x, p1.y);
-        ctx.lineTo(p2.x, p2.y);
-        ctx.stroke();
-      }
-
-      const thumb = toPt(lm[4]);
-      const index = toPt(lm[8]);
-      const midX = (thumb.x + index.x) / 2;
-      const midY = (thumb.y + index.y) / 2;
-
-      // Garis penghubung ibu jari & jari telunjuk
-      ctx.globalAlpha = 1;
-      ctx.beginPath();
-      ctx.moveTo(thumb.x, thumb.y);
-      ctx.lineTo(index.x, index.y);
-      ctx.lineWidth = isPinching ? 5 * dpr : 2.5 * dpr;
-      ctx.strokeStyle = isPinching ? '#fef08a' : color;
-      ctx.stroke();
-
-      // Kesan gelombang & cincin cubitan
-      if (isPinching) {
-        const ringR = (16 + pulse * 14) * dpr;
-        ctx.beginPath();
-        ctx.arc(midX, midY, ringR, 0, Math.PI * 2);
-        ctx.lineWidth = 3.5 * dpr;
-        ctx.strokeStyle = color;
-        ctx.fillStyle = glow;
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(midX, midY, 6.5 * dpr, 0, Math.PI * 2);
-        ctx.fillStyle = '#fef08a';
-        ctx.fill();
-      }
-
-      // Titik sendi utama
-      for (const p of [thumb, index]) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, (isPinching ? 7.5 : 5) * dpr, 0, Math.PI * 2);
-        ctx.fillStyle = color;
-        ctx.fill();
-        ctx.lineWidth = 2 * dpr;
-        ctx.strokeStyle = '#ffffff';
-        ctx.stroke();
-      }
-
-      // Label cubitan kecil pada kamera
-      if (isPinching) {
-        const tag = key === 'left' ? 'CUBIT L' : 'CUBIT R';
-        ctx.font = `800 ${Math.round(11 * dpr)}px "Plus Jakarta Sans", sans-serif`;
-        const tw = ctx.measureText(tag).width + 12 * dpr;
-        const th = 20 * dpr;
-        const tx = Math.min(Math.max(4 * dpr, midX - tw / 2), targetW - tw - 4 * dpr);
-        const ty = Math.max(4 * dpr, midY - 34 * dpr);
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.roundRect(tx, ty, tw, th, 999);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(tag, tx + tw / 2, ty + th / 2 + 0.5 * dpr);
-      }
-      ctx.restore();
-    }
-
-    function syncCameraHud(seen, inCalib) {
-      const lPinch = seen.left && handStates.left.pinching;
-      const rPinch = seen.right && handStates.right.pinching;
-
-      const setBadge = (el, side, active, pinching) => {
-        el.className = 'cam-pinch-badge' + (pinching ? ` pinching ${side}` : '');
-        if (!active) el.textContent = `${side.toUpperCase()}: Tiada`;
-        else el.textContent = pinching ? `🤏 ${side.toUpperCase()}: CUBIT!` : `✋ ${side.toUpperCase()}: Aktif`;
-      };
-
-      setBadge(camBadgeLeft, 'left', seen.left, lPinch);
-      setBadge(camBadgeRight, 'right', seen.right, rPinch);
-      setBadge(calibBadgeLeft, 'left', seen.left, lPinch);
-      setBadge(calibBadgeRight, 'right', seen.right, rPinch);
-
-      videoWrapEl.classList.remove('pinch-alert-left', 'pinch-alert-right', 'pinch-alert-both');
-      if (!inCalib) {
-        if (lPinch && rPinch) videoWrapEl.classList.add('pinch-alert-both');
-        else if (lPinch) videoWrapEl.classList.add('pinch-alert-left');
-        else if (rPinch) videoWrapEl.classList.add('pinch-alert-right');
-      }
     }
 
     function onHandResults(results) {
       if (!trackingActive) return;
       const inCalib = document.getElementById('calibModal').classList.contains('active');
-      const activeCanvas = inCalib ? calibCanvas : webcamCanvas;
-      const ctx = activeCanvas.getContext('2d');
-      ctx.clearRect(0, 0, activeCanvas.width, activeCanvas.height);
-
       const seen = { left: false, right: false };
 
       if (results.multiHandLandmarks && results.multiHandedness) {
@@ -1809,17 +1586,13 @@
 
           if (!hs.pinching && hs.pinchFrames >= 2) {
             hs.pinching = true;
-            hs.pulse = 1;
             curEl.classList.add('pinching');
             if (inCalib) document.getElementById('chkPinch').classList.add('done');
             else tryGrabWithHand(key);
           } else if (hs.pinching && hs.releaseFrames >= 3) {
             hs.pinching = false;
-            hs.pulse = 0;
             curEl.classList.remove('pinching');
             if (!inCalib) releaseHandObject(key);
-          } else if (hs.pinching) {
-            hs.pulse = Math.max(0.15, hs.pulse * 0.92);
           }
 
           if (inCalib) {
@@ -1827,23 +1600,11 @@
           } else if (hs.pinching && hs.grabbedUid) {
             moveGrabbedElement(hs.grabbedUid, hs.smoothX, hs.smoothY);
           }
-
-          drawHandOnCamera(activeCanvas, lm, key, hs.pinching, hs.pulse);
         }
       }
 
-      if (!seen.left) {
-        cursorLeftEl.style.display = 'none';
-        handStates.left.pinching = false;
-        handStates.left.pulse = 0;
-      }
-      if (!seen.right) {
-        cursorRightEl.style.display = 'none';
-        handStates.right.pinching = false;
-        handStates.right.pulse = 0;
-      }
-
-      syncCameraHud(seen, inCalib);
+      if (!seen.left) cursorLeftEl.style.display = 'none';
+      if (!seen.right) cursorRightEl.style.display = 'none';
     }
 
     function tryGrabWithHand(handKey) {
